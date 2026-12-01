@@ -4,6 +4,7 @@
 //   --win    不用道具一关能过的概率（示例：难度没有尺子量，先给一个数；有了机器人量具就换成量出来的）
 //   --items  输了以后每局最多花几样道具再打（每样把输的概率乘 0.5）
 //   --no-ads 没有广告：金币不够就买不了，只能白打
+// 关卡表按玩法块读 config/game/<玩法>/（环境变量 GAME，不给 = sort）
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -26,12 +27,21 @@ const arg = (k: string, d: string): string => process.argv.find((a) => a.startsW
 const flag = (k: string): boolean => process.argv.includes(`--${k}`);
 const ecoPath = arg('eco', join(CONFIG, 'economy.json'));
 const eco = JSON.parse(readFileSync(resolve(ecoPath), 'utf8')) as EconomyConfig;
-const levels = JSON.parse(readFileSync(join(CONFIG, 'game/levels.json'), 'utf8')) as LevelIndex;
+const GAME_DIR = join(CONFIG, 'game', process.env.GAME || 'sort');
+const levels = JSON.parse(readFileSync(join(GAME_DIR, 'levels.json'), 'utf8')) as LevelIndex;
 const cards = (JSON.parse(readFileSync(join(CONFIG, 'cards.json'), 'utf8')) as { cards: CardDef[] }).cards;
 const kindOf = (file: number): LevelKind => levels.levels[file - 1]?.kind ?? 'normal';
-/** 每关的基础金币（玩法数值表的发奖列，关卡文件的 reward.coins；没给按关卡类型的默认值） */
-const coinsOf = (file: number): number | undefined =>
-  (JSON.parse(readFileSync(join(CONFIG, 'game/levels', `${levelFileName(file)}.json`), 'utf8')) as { reward?: { coins?: number } }).reward?.coins;
+/** 每关的发奖依据：基础金币（玩法数值表的发奖列，关卡文件的 reward.coins）和目标数 target（排序玩法 = 要收几盆，配了 coinsPerPot 按盆发） */
+const fileCache = new Map<number, { coins?: number; pots: number }>();
+function rewardOf(file: number): { coins?: number; pots: number } {
+  let r = fileCache.get(file);
+  if (!r) {
+    const lv = JSON.parse(readFileSync(join(GAME_DIR, 'levels', `${levelFileName(file)}.json`), 'utf8')) as { reward?: { coins?: number }; target?: unknown };
+    r = { coins: lv.reward?.coins, pots: typeof lv.target === 'number' ? lv.target : 0 };
+    fileCache.set(file, r);
+  }
+  return r;
+}
 const PER_DAY = Number(arg('levels', '10'));
 // 默认模拟到打完全部关卡为止（关卡不循环，docs/01 4.12）
 const DAYS = Number(arg('days', String(Math.ceil(levels.total / PER_DAY))));
@@ -100,7 +110,8 @@ function run(seed: number): Tally {
       t.levels++;
       let res!: Settle.WinResult;
       earn('过关', () => {
-        res = Settle.win(save, eco, { level, challenge: kind !== 'normal', boss: kind === 'boss', day, now, coins: coinsOf(file) });
+        const rw = rewardOf(file);
+        res = Settle.win(save, eco, { level, challenge: kind !== 'normal', boss: kind === 'boss', day, now, coins: rw.coins, pots: rw.pots });
       });
       earn('过关宝箱', () => res.chest_ok && LevelChest.open(save, eco, cards, level, kind !== 'normal', rng));
       earn('结算广告', () => {

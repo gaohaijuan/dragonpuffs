@@ -11,6 +11,13 @@
   "seconds": 8.0,
   "firstSeconds": 0.6
  },
+ "auto": {
+  "_comment": "机器人代打（./run.sh auto、./run.sh record）每步停几秒：平时 pause 区间随机，think 的概率停 thinkPause 区间；录屏 ?fast=1 用 fastPause",
+  "pause": [0.45, 1.05],
+  "think": 0.12,
+  "thinkPause": [1.6, 2.8],
+  "fastPause": [0.22, 0.38]
+ },
  "tips": {
   "_comment": "第几关开局弹玩法说明（文案键，逗号隔开；配图由玩法块 tipArt 画）。默认是排序玩法的",
   "6": "TIP_HIDDEN",

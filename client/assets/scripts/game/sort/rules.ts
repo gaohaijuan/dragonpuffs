@@ -158,10 +158,17 @@ export function fromParams(row: Record<string, unknown>, seed: number): { level:
  * 像素图 → 一关：每一列像素是一根绳（从上到下），每种颜色是一种元素，最右边一列空着当白绳。
  * 透明格不挂；容量 = 最高那一列；盆色按每列最多的颜色定（没有就白盆）；过关盆数 = 能凑满一盆的颜色数。参考解交给求解器找
  */
+/** 像素图转排序关卡的上限：最多几根绳（列）、绳上最多几格（行） */
+export const PIXEL_MAX_COLS = 12;
+export const PIXEL_MAX_ROWS = 8;
+
 export function fromPixels(grid: PixelGrid, opts: Record<string, unknown>): { level: SortGameLevel | null; issues: ImportIssue[] } {
   const issues: ImportIssue[] = [];
   const id = Number(opts.id ?? 1);
   const at = `像素图（第 ${id} 关）`;
+  // 一列 = 一根绳、一行 = 绳上一格：绳和格子多了求解器跑不动（也没法玩），先让主人用 --cols / --rows 缩小
+  if (grid.w > PIXEL_MAX_COLS || grid.h > PIXEL_MAX_ROWS)
+    return { level: null, issues: [{ level: 'error', where: at, msg: `图太大：${grid.w}×${grid.h} 格（排序玩法一列 = 一根绳、一行 = 绳上一格，最多 ${PIXEL_MAX_COLS} 列 × ${PIXEL_MAX_ROWS} 行），用 --cols / --rows 缩小` }] };
   if (grid.palette.length > 10) return { level: null, issues: [{ level: 'error', where: at, msg: `颜色太多：${grid.palette.length} 种（最多 10 种），用 --colors 量化少一点` }] };
   const cols: number[][] = [];
   for (let x = 0; x < grid.w; x++) {
@@ -173,26 +180,42 @@ export function fromPixels(grid: PixelGrid, opts: Record<string, unknown>): { le
     cols.push(f);
   }
   const cap = cols.reduce((a, c) => Math.max(a, c.length), 1);
-  const ropes: RopeDef[] = cols.map((f) => {
-    const n = new Map<number, number>();
-    for (const c of f) n.set(c, (n.get(c) ?? 0) + 1);
-    let pot = PARK;
-    let best = 0;
-    n.forEach((k, c) => {
-      if (k > best) {
-        pot = c;
-        best = k;
+  const counts = grid.palette.map((p) => p.count);
+  // 盆：凑得满一盆的颜色各配一个盆，不重复。每次挑「这根绳上这种颜色最多」的一对配上；配不上的绳当停放绳（PARK），
+  // 绳不够的颜色另加一根带它的盆的空绳；最后再加一根空的停放绳
+  const pots = cols.map(() => PARK);
+  const want = counts.map((k, c) => (k >= cap ? c : -1)).filter((c) => c >= 0);
+  const left = want.slice();
+  for (;;) {
+    let bx = -1;
+    let bc = -1;
+    let bn = 0;
+    cols.forEach((f, x) => {
+      if (pots[x] !== PARK) return;
+      for (const c of left) {
+        const n = f.filter((v) => v === c).length;
+        if (n > bn) {
+          bx = x;
+          bc = c;
+          bn = n;
+        }
       }
     });
-    return { cap, pot, f };
-  });
+    if (bx < 0) break;
+    pots[bx] = bc;
+    left.splice(left.indexOf(bc), 1);
+  }
+  const ropes: RopeDef[] = cols.map((f, x) => ({ cap, pot: pots[x], f }));
+  for (const c of left) ropes.push({ cap, pot: c, f: [] });
   ropes.push({ cap, pot: PARK, f: [] });
-  const counts = grid.palette.map((p) => p.count);
-  const target = counts.filter((k) => k >= cap).length;
+  const target = want.length;
   if (target === 0) issues.push({ level: 'error', where: at, msg: `没有一种颜色凑得满一盆（容量 ${cap}）` });
   const lv: SortGameLevel = { id, kind: (opts.kind as LevelKind) ?? 'normal', colors: grid.palette.length, target: Math.max(1, target), ropes, waves: [], ref: [], seed: 0 };
   const s = GameState.fromLevel(lv);
-  const r = solve(s, 200_000);
+  // 和出题器一样：先 A*（预算 gen.json 的 solveBudget，路短），找不到再分段集束；A* 预算给大了会把内存吃满
+  const cfg = genConfig();
+  let r = solve(s, cfg.solveBudget);
+  if (!r.path) r = beamSolve(s, cfg.beam);
   if (r.path) lv.ref = lv.solution = r.path.map((m) => [m[0], m[1], m[2]] as Move);
   else issues.push({ level: 'warn', where: at, msg: '求解器没找到参考解：这张图摆出来可能过不了' });
   if (typeof opts.pass === 'number') lv.pass = opts.pass;

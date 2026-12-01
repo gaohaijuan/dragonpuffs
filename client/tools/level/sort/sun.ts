@@ -1,5 +1,5 @@
-// 主线阳光盆改编题（docs/01 2.5）：./run.sh level-gen sun 按 levels.json 的 sunAdapt，把关位上的默认题改编成阳光盆版，
-// 写 config/levels/level_XXXX_sun.json；./run.sh level-verify 最后也跑这里的 verify（关位上都有改编题、参考解能过）。
+// 主线阳光盆改编题（docs/01 2.5）：./run.sh level-gen sun 按 gen.json 的 sunAdapt，把关位上的默认题改编成阳光盆版，
+// 写 config/game/sort/levels/level_XXXX_sun.json；./run.sh level-verify 最后也跑这里的 verify（关位上都有改编题、参考解能过）。
 // 开关 sunAdapt.enabled 关着时游戏不读这些文件，但照样生成、校验：打开开关就能用
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

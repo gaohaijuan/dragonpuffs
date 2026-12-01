@@ -356,6 +356,11 @@ export interface ShellUiConfig {
   kindBanner: { slideIn: number; hold: number; fly: number };
   /** 闲着不点几秒后亮提示；前 tutorialLevels 关等 tutorialSeconds 秒；第一关一步没走时等 firstSeconds 秒（开局引导） */
   hint: { tutorialLevels: number; tutorialSeconds: number; firstSeconds: number; seconds: number };
+  /**
+   * 机器人代打（./run.sh auto、录屏）每步停多久（秒）：平时在 pause 区间里随机，think 的概率停 thinkPause 区间（像真人想一下）；
+   * 录屏带 ?fast=1 时每步停 fastPause 区间、不想
+   */
+  auto?: { pause: [number, number]; think: number; thinkPause: [number, number]; fastPause: [number, number] };
   /** 第几关开局弹哪几条说明（文案键，逗号隔开） */
   tips: Record<string, string>;
   tutorial: { delay: number };

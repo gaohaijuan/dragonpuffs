@@ -1,4 +1,4 @@
-// 特殊挑战题库（docs/01 4.16）：./run.sh level-gen special 按 config/special.json 出题，写 config/special/sc_XXXX.json；
+// 特殊挑战题库（docs/01 4.16）：./run.sh level-gen special 按 config/game/sort/special.json 出题，写 config/game/sort/special/sc_XXXX.json；
 // ./run.sh level-verify 最后也跑这里的 verify（每题都在、参考解能过）。题面格式同主线关卡。
 import { fileURLToPath } from 'node:url';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

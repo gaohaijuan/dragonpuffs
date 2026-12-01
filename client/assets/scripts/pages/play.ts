@@ -1082,8 +1082,9 @@ export class PlayPage extends Page implements GameHost {
       this.autoT += dt;
       if (this.autoT >= this.autoWait) {
         this.autoT = 0;
-        const r = Math.random();
-        this.autoWait = r < 0.12 ? 1.6 + Math.random() * 1.2 : 0.45 + Math.random() * 0.6;
+        const a = App.config.ui.auto ?? { pause: [0.45, 1.05], think: 0.12, thinkPause: [1.6, 2.8], fastPause: [0.22, 0.38] };
+        const span = App.flags.fast ? a.fastPause : Math.random() < a.think ? a.thinkPause : a.pause;
+        this.autoWait = span[0] + Math.random() * (span[1] - span[0]);
         if (!v.botStep('expert')) this.autoWait = 1;
       }
     }

@@ -1,4 +1,4 @@
-# 玩法数值表（示例玩法「点消方块」，格式见 docs/levels-format.md 第 1 节）。一行一关，改完 ./run.sh level-import levels/params.csv --pick
+# 玩法数值表（示例玩法「点消方块」，格式见 docs/levels-format.md 第 1 节）。一行一关，改完 ./run.sh level-import levels/tapclear/params.csv --pick（不带 --pick 时用关号当种子，有的种子高手也打不过，会报错）
 # id 关号；kind normal/hard/boss；w×h 棋盘；colors 颜色数；moves 步数；goals 目标（颜色:块数，crate:木箱数）；crates 撒几个木箱；
 # special 一次消几块生炸弹（0 = 没有）；coins 首次过关金币；pass 目标过关率（随手玩，0–1，不填按 5 档默认）；note 备注（不导入）
 id,kind,w,h,colors,moves,goals,crates,special,coins,pass,note
