@@ -4,7 +4,8 @@
 import { Node } from 'cc';
 import type { GameplayModule, GameView } from '../../ui/gameHost';
 import { at, box } from '../../ui/kit';
-import { after, bump, drift, jiggle, popIn } from '../../ui/motion';
+import { jiggle } from '../../ui/motion';
+import * as fx from '../../ui/fx';
 import { sortGen, sortUi } from './cfg';
 import { artIndex, drawBeam, drawFlower, drawPot, drawRope, POT_ASPECT } from './draw';
 import { rules, saveCodec, setGen, type SortGameLevel } from './rules';
@@ -38,7 +39,7 @@ function homeHero(parent: Node, w: number, h: number): Node {
     const x = xs[i];
     const pot = drawPot(root, potW, [0, 2, 1, 3][i], fc, `pot${i}`);
     at(pot, x, top + potH / 2 - 4);
-    popIn(pot, 0.05 + i * 0.06, 0.36, 0.4, 2.4);
+    fx.popIn(pot, 0.05 + i * 0.06, 0.36);
     const cell = f * 1.18;
     const line = drawRope(root, cell * 4.2, [0, 2, 1, 3][i], fc, `rope${i}`);
     at(line, x, top - beamH);
@@ -46,20 +47,20 @@ function homeHero(parent: Node, w: number, h: number): Node {
       const node = drawFlower(root, c, f, fc, `f${i}_${k}`);
       at(node, x, top - beamH - f * 0.6 - k * cell);
       all.push(node);
-      popIn(node, 0.2 + i * 0.07 + k * 0.05, 0.4, 0.4, 2.4);
-      after(node, 0.7, () => drift(node, 3 + (k % 2) * 2, 2.4 + i * 0.3, i * 0.9 + k));
+      fx.popIn(node, 0.2 + i * 0.07 + k * 0.05, 0.4);
+      fx.delay(node, 0.7, () => fx.bob(node, 3 + (k % 2) * 2, 2.4 + i * 0.3, i * 0.9 + k));
     });
   });
   let k = 0;
   const poke = (): void => {
     if (!root.isValid) return;
     const node = all[(k * 5 + 3) % all.length];
-    if (k % 3 === 2) bump(node, 1.18, 0.22);
+    if (k % 3 === 2) fx.punch(node, 1.18, 0.22);
     else jiggle(node, 7);
     k++;
-    after(root, 1.4 + (k % 3) * 0.5, poke);
+    fx.delay(root, 1.4 + (k % 3) * 0.5, poke);
   };
-  after(root, 1.6, poke);
+  fx.delay(root, 1.6, poke);
   return root;
 }
 

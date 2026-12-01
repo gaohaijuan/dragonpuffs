@@ -1,11 +1,9 @@
-// 动效数学（core/fx）：缓动、弹簧、震屏、弧线、粒子池、反馈分级。界面层的动画全靠它们，规则改了要改这里。
+// 动效数学（core/fx）：缓动、弹簧、错峰、反馈分级（UI 动效那一半；粒子、震屏、弧线飞、数字滚动是果园的 ui/fx.ts 主线，不在这里）。
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import * as E from '../assets/scripts/core/fx/easing';
 import { comboSpec, feedbackSpec, SEMITONE } from '../assets/scripts/core/fx/feedback';
-import { lookOf, ParticleSim } from '../assets/scripts/core/fx/particles';
-import { arcAt, bumpAt, fallDuration, rewardFlightAt, rollAt, staggerDelay, waveDelay } from '../assets/scripts/core/fx/path';
-import { Shake, wobble } from '../assets/scripts/core/fx/shake';
+import { fallDuration, staggerDelay, waveDelay } from '../assets/scripts/core/fx/path';
 import { dampingFor, dampingRatio, pivotOffset, Spring, squash } from '../assets/scripts/core/fx/spring';
 
 const near = (a: number, b: number, eps = 1e-6): boolean => Math.abs(a - b) <= eps;
@@ -86,85 +84,12 @@ describe('弹簧、压扁拉长', () => {
   });
 });
 
-describe('震屏、摇头', () => {
-  it('创伤值叠加不超过 1，按时间衰减到 0；幅度 = 创伤²', () => {
-    const s = new Shake({ maxOffset: 10, decay: 1 });
-    s.add(0.7);
-    s.add(0.7);
-    assert.equal(s.trauma, 1);
-    s.update(0.5);
-    assert.ok(near(s.trauma, 0.5));
-    const o = s.offset;
-    assert.ok(Math.abs(o.x) <= 10 * 0.25 + 1e-9 && Math.abs(o.y) <= 10 * 0.25 + 1e-9);
-    s.update(1);
-    assert.equal(s.active, false);
-    assert.deepEqual(s.offset, { x: 0, y: 0, rot: 0 });
-  });
-  it('拒绝摇头 0.3 秒后归零', () => {
-    assert.equal(wobble(0.31), 0);
-    assert.ok(Math.abs(wobble(0.03)) > 0);
-  });
-});
-
-describe('弧线、滚数、错峰', () => {
-  const A = { x: 0, y: 0 };
-  const B = { x: 200, y: 100 };
-  it('弧线从起点出发、停在终点，中途往上拱', () => {
-    const s0 = arcAt(A, B, 0, { height: 80 });
-    const s1 = arcAt(A, B, 1, { height: 80 });
-    assert.ok(near(s0.x, 0) && near(s0.y, 0));
-    assert.ok(near(s1.x, 200) && near(s1.y, 100));
-    const mid = arcAt(A, B, 0.5, { height: 80 });
-    assert.ok(mid.y > 50, '比直线高');
-  });
-  it('奖励飞行：先炸开到 burst 附近，最后落在目标', () => {
-    const end = rewardFlightAt(A, { x: -40, y: 40 }, B, 1);
-    assert.ok(near(end.x, 200, 1e-6) && near(end.y, 100, 1e-6));
-  });
-  it('数字滚动停在终值、整数；跳一下回到 1', () => {
-    assert.equal(rollAt(0, 37, 1), 37);
-    assert.equal(rollAt(0, 37, 0), 0);
-    assert.ok(Number.isInteger(rollAt(0, 37, 0.37)));
-    assert.ok(near(bumpAt(1), 1));
-    assert.ok(bumpAt(0.3) > 1);
-  });
+describe('错峰', () => {
   it('错峰、波浪按距离、下落越远越久但有下限', () => {
     assert.ok(near(staggerDelay(3, 0.05, 0.1), 0.25));
     assert.ok(waveDelay({ x: 3, y: 0 }, { x: 0, y: 0 }, 0.03) > waveDelay({ x: 1, y: 0 }, { x: 0, y: 0 }, 0.03));
     assert.equal(fallDuration(0, 0.07, 0.16), 0.16);
     assert.ok(fallDuration(8, 0.07, 0.16) > fallDuration(2, 0.07, 0.16));
-  });
-});
-
-describe('粒子池', () => {
-  it('同屏上限：生不出来就不生；死了的粒子复用，池子不会越涨越大', () => {
-    const sim = new ParticleSim(1, 50);
-    for (let i = 0; i < 20; i++) sim.debris(0, 0, 0xff0000, 6);
-    assert.equal(sim.count, 50);
-    const size = sim.pool.length;
-    for (let i = 0; i < 400; i++) sim.update(1 / 60);
-    assert.equal(sim.count, 0, '都死了');
-    for (let i = 0; i < 20; i++) sim.sparkle(0, 0, 4);
-    assert.equal(sim.pool.length, size, '复用旧的');
-  });
-  it('同一个种子出同样的粒子（录屏、截图可复现）', () => {
-    const run = (): string => {
-      const s = new ParticleSim(9, 100);
-      s.confettiBurst(0, 0, 30, [0xff0000, 0x00ff00]);
-      for (let i = 0; i < 10; i++) s.update(1 / 60);
-      return JSON.stringify(s.pool.filter((p) => p.alive).map((p) => [Math.round(p.x), Math.round(p.y)]));
-    };
-    assert.equal(run(), run());
-  });
-  it('碎屑受重力往下落；样子的透明度在 0–255', () => {
-    const s = new ParticleSim(2, 20);
-    s.debris(0, 0, 0x123456, 5, 14, 380);
-    for (let i = 0; i < 60; i++) s.update(1 / 60);
-    for (const p of s.pool.filter((q) => q.alive)) {
-      assert.ok(p.vy < 0, '往下（y 向上为正）');
-      const k = lookOf(p);
-      assert.ok(k.alpha >= 0 && k.alpha <= 255);
-    }
   });
 });
 

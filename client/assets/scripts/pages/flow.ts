@@ -25,7 +25,8 @@ import { gameplay } from '../ui/gameHost';
 import { tr } from '../ui/i18n';
 import { COLOR, at, button, img, text } from '../ui/kit';
 import { levelKind, potsOf } from '../ui/levelKind';
-import { after, breathe, drift, fadeTo, popIn } from '../ui/motion';
+import { fadeTo } from '../ui/motion';
+import * as fx from '../ui/fx';
 import { closeAllPopups, openPopup, popupCount } from '../ui/popup';
 import { agePopup, confirmLeave, giftPopup, livesPopup, needCoins, offerAd, revealCards, rewardGranted, settingsPopup, skillName, spend, watchAd } from '../ui/popups';
 import { ui } from '../ui/shell';
@@ -182,7 +183,7 @@ export function onLevelStart(g: PlayPage): void {
       show(i + 1);
     });
   };
-  after(g.node, App.config.ui.tutorial.delay, () => show(0));
+  fx.delay(g.node, App.config.ui.tutorial.delay, () => show(0));
 }
 
 /** 一条说明：上面一张图（玩法块拼的配图，没有就用星星），下面一句话，「知道了」 */
@@ -191,11 +192,11 @@ function tipPopup(key: string, done: () => void): void {
   const art = gameplay().tipArt(p.body, key);
   if (art) {
     at(art, 0, 112);
-    popIn(art, 0.15, 0.4, 0.6, 2.2);
+    fx.popIn(art, 0.15, 0.4);
   } else {
     const icon = img(p.body, 'icon/star', 190, 190, 'icon');
     at(icon, 0, 110);
-    breathe(icon, 0.06, 1.2);
+    fx.breathe(icon, 0.06, 1.2);
   }
   const l = text(p.body, tr(key), 32, { width: 520 });
   at(l.node, 0, -72);
@@ -300,7 +301,7 @@ function buySkill(g: PlayPage, id: string): void {
   const p = openPopup({ w: 600, h: hasAds ? 560 : 450, title: tr('SKILL_BUY_TITLE', skillName(id)) });
   const icon = img(p.body, `icon/skill_${id}`, 180, 180, 'icon');
   at(icon, 0, 100 + dy);
-  breathe(icon, 0.05, 1.3);
+  fx.breathe(icon, 0.05, 1.3);
   const price = Skills.price(eco, id);
   const buy = button(p.body, {
     color: 'green',
@@ -438,11 +439,11 @@ export function comboCard(g: PlayPage): void {
   const card = Cards.give(s, eco, Cards.pick(s, Album.pool(eco, App.config.cards, s.level), rarity, rng));
   pendingCards.push(card);
   App.save.write();
-  after(g.fxLayer(), 0.45, () => {
+  fx.delay(g.fxLayer(), 0.45, () => {
     const tip = text(g.fxLayer(), tr('UI_COMBO_CARD'), 44, { color: COLOR.yellow });
     at(tip.node, 0, -120);
-    popIn(tip.node, 0, 0.3, 0.5, 2.4);
-    drift(tip.node, 6, 1.2);
+    fx.popIn(tip.node, 0, 0.3);
+    fx.bob(tip.node, 6, 1.2);
     fadeTo(tip.node, 0, 0.3, 1.2, () => tip.node.destroy());
     sfx('card');
   });
@@ -462,7 +463,7 @@ export function lose(g: PlayPage): void {
   }
   const cfg = App.config.ui.lose;
   const v = g.view;
-  after(g.node, 0.35, () => {
+  fx.delay(g.node, 0.35, () => {
     // 卡住（没步可走）：不判输，用道具救或重来（docs/01 1.5，果园 Flow.lose）；时间到、步数用完才走复活 / 失败
     if (v?.rescueSkills && v.result().reason === 'stuck') stuckPopup(g, 'UI_LOSE_STUCK');
     else if (g.revives < cfg.reviveMax) revivePopup(g);
@@ -540,9 +541,9 @@ function revivePopup(g: PlayPage): void {
   const p = openPopup({ w: 640, h: 760, title: tr('REVIVE_TITLE'), noClose: true });
   const orb = img(p.body, 'kit/orb', 280, 280, 'orb');
   at(orb, 0, 140);
-  popIn(orb, 0.1, 0.4, 0.5, 2.2);
+  fx.popIn(orb, 0.1, 0.4);
   const hero = img(orb, 'icon/heart', 170, 170, 'hero');
-  breathe(hero, 0.06, 1);
+  fx.breathe(hero, 0.06, 1);
   const line = text(p.body, tr(mod.reviveKey(reason)), 34, { width: 540 });
   at(line.node, 0, -60);
   const done = (): void => {
@@ -578,7 +579,7 @@ function revivePopup(g: PlayPage): void {
     },
   });
   at(ad.node, 0, -180);
-  breathe(ad.node, 0.035, 1.2);
+  fx.breathe(ad.node, 0.035, 1.2);
   const give = button(p.body, {
     color: 'blue',
     w: 460,
@@ -611,7 +612,7 @@ function failPopup(g: PlayPage): void {
   (sad.getComponent(Sprite) as Sprite).grayscale = true;
   at(sad, 0, 200);
   sad.angle = -8;
-  drift(sad, 6, 2);
+  fx.bob(sad, 6, 2);
   const why = text(p.body, tr(gameplay().loseKey(reason)), 40, { width: 560 });
   at(why.node, 0, 50);
   if (lost) {
@@ -632,7 +633,7 @@ function failPopup(g: PlayPage): void {
     },
   });
   at(retry.node, 0, -148);
-  breathe(retry.node, 0.035, 1.2);
+  fx.breathe(retry.node, 0.035, 1.2);
   const home = button(p.body, {
     color: 'blue',
     w: 440,
@@ -663,6 +664,8 @@ export interface WinData {
   stats: Record<string, number>;
   /** 这一局复活过（复活过的不请求应用内评价，docs/01 4.20） */
   revived: boolean;
+  /** 结算页飞上花环的东西（图的键，玩法块的 resultItems；空 = 用金币） */
+  items: string[];
 }
 
 /**
@@ -673,7 +676,7 @@ export function won(g: PlayPage): void {
   g.ended = true;
   const show = settleWin(g);
   const wait = g.celebrate();
-  after(g.node, wait, () => (App.platform.needsAge() ? agePopup(show) : show()));
+  fx.delay(g.node, wait, () => (App.platform.needsAge() ? agePopup(show) : show()));
 }
 
 function settleWin(g: PlayPage): () => void {
@@ -734,6 +737,7 @@ function mainWin(g: PlayPage): () => void {
     stars,
     stats: res?.stats ?? {},
     revived: g.revives > 0,
+    items: g.view ? (gameplay().resultItems?.(g.view) ?? []) : [],
   };
   return () => {
     closeAllPopups();
@@ -819,7 +823,7 @@ export function startAuto(level: number): void {
 /** 代打：结算页演出播完后停一会儿，自己点「下一关」；打完最后一关回主页 */
 export function autoNext(d: WinData): void {
   if (!App.flags.autoplay) return;
-  after(ui.fx, 1.6, () => {
+  fx.delay(ui.fx, 1.6, () => {
     if (ui.currentName !== 'result') return;
     if (d.level >= autoLast()) {
       App.flags.autoplay = false;
@@ -838,5 +842,5 @@ function autoRetry(g: PlayPage): void {
   Meta.failLevel(App.save.data, App.config.eco, g.arg.level);
   App.save.write();
   const level = g.arg.level;
-  after(g.node, 1.4, () => autoStart(level));
+  fx.delay(g.node, 1.4, () => autoStart(level));
 }

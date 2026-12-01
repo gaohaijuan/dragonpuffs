@@ -23,7 +23,6 @@ import { Page, enterStagger, ui } from '../ui/shell';
 import { signInPopup } from './signin';
 import { kindTag, levelKind } from '../ui/levelKind';
 import { gameplay } from '../ui/gameHost';
-import { drift } from '../ui/motion';
 import { confettiInts, intCol } from '../ui/theme';
 
 /**
@@ -215,7 +214,7 @@ export class HomePage extends Page {
     // 背景慢慢漂（很慢、幅度很小：只是让画面不死）
     Tween.stopAllByTarget(this.bg);
     this.bg.setPosition(0, 0, 0);
-    drift(this.bg, 10, 9, 0, 14);
+    fx.bob(this.bg, 10, 9, 0);
     const nodes = Array.from(this.entries.values()).map((e) => e.node);
     enterStagger([...nodes.filter((n) => n !== this.entries.get('levelSelect')?.node), this.start.node, (this.entries.get('levelSelect') as Entry).node], 0.06);
     Tween.stopAllByTarget(this.start.node);

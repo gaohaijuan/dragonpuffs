@@ -4,7 +4,7 @@
 import type { Node } from 'cc';
 import { comboSpec, feedbackSpec, SOUND_GAP, type FeedbackKind, type FeedbackSpec } from '../core/fx/feedback';
 import { buzz, sfx } from '../services/audio';
-import { screenShake } from './motion';
+import * as fx from './fx';
 
 export type SoundHook = (name: string, pitchStep: number, volume: number) => void;
 
@@ -54,5 +54,5 @@ export function comboFeedback(n: number, stage: Node | null): FeedbackSpec {
 function play(spec: FeedbackSpec, stage: Node | null, step = 0): void {
   sound(spec.sound, step);
   haptic(spec.haptic);
-  if (stage && spec.trauma > 0) screenShake(stage, spec.trauma);
+  if (stage && spec.trauma > 0) fx.trauma(stage, spec.trauma);
 }

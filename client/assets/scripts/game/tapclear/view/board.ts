@@ -12,7 +12,7 @@ import { feedback } from '../../../ui/feedback';
 import * as fx from '../../../ui/fx';
 import type { GameHost, GameView, GoalView } from '../../../ui/gameHost';
 import { box, img, slice } from '../../../ui/kit';
-import { after, flyReward, jiggle, land, onTick, opacityOf, popIn, press, release, stopSpring, toLocal, wobbleNode } from '../../../ui/motion';
+import { jiggle, land, onTick, opacityOf, press, release, stopSpring, toLocal } from '../../../ui/motion';
 import { pieceInt } from '../../../ui/theme';
 import { chooseMove } from '../rules/bot';
 import { groupAt, hintScore, isColor, legalMoves, newState, result, revive, rngStep, tap, useHammer, useMoves, useShuffle } from '../rules/rules';
@@ -204,10 +204,10 @@ export class DemoBoard implements GameView {
     const p = this.pieces[i];
     feedback('reject');
     if (!p) return;
-    wobbleNode(p.node, 7, 0.3);
+    fx.shake(p.node, 7);
     const sp = p.node.getComponent(Sprite) as Sprite;
     sp.color = FLASH_RED;
-    after(p.node, 0.16, () => (sp.color = WHITE));
+    fx.delay(p.node, 0.16, () => (sp.color = WHITE));
   }
 
   // ---------------------------------------------------------------- 播事件
@@ -234,7 +234,7 @@ export class DemoBoard implements GameView {
           const p = this.pieces[i];
           const sp = this.stagePos(i);
           const at = Math.max(t, clearEnd - 0.05);
-          after(this.node, at, () => {
+          fx.delay(this.node, at, () => {
             feedback('big', 0.8, this.host.stage);
             fx.ring(this.host.fly, sp.x, sp.y, this.cell * 0.5, this.cell * 2.2, col(0xfff3b0), 0.42);
             fx.glowPop(this.host.fly, sp.x, sp.y, this.cell * 1.6, col(0xfff6d0), 0.3);
@@ -243,7 +243,7 @@ export class DemoBoard implements GameView {
           if (p) {
             this.pieces[i] = null;
             this.kill(p);
-            after(this.node, at, () => this.popOutPiece(p, 0));
+            fx.delay(this.node, at, () => this.popOutPiece(p, 0));
           }
           const end = this.popCells(e.cells as { i: number; c: number }[], i, at + 0.04, 1);
           clearEnd = Math.max(clearEnd, end);
@@ -258,7 +258,7 @@ export class DemoBoard implements GameView {
           this.kill(p);
           const at = Math.max(t + 0.05, clearEnd - 0.12);
           const sp = this.stagePos(i);
-          after(this.node, at, () => {
+          fx.delay(this.node, at, () => {
             this.popOutPiece(p, 0);
             fx.sparkle(this.host.fly, sp.x, sp.y, 6, this.cell * 0.9, col(CRATE_COLOR), this.cell * 0.24);
             fx.ripple(this.host.fly, sp.x, sp.y - this.cell * 0.3, this.cell * 0.8);
@@ -273,9 +273,9 @@ export class DemoBoard implements GameView {
           const p = this.makePiece(i, BOMB);
           p.node.active = false;
           this.pieces[i] = p;
-          after(this.node, at, () => {
+          fx.delay(this.node, at, () => {
             p.node.active = true;
-            popIn(p.node, 0, 0.32, 0.3, 2.6);
+            fx.popIn(p.node, 0, 0.32);
             const sp = this.stagePos(i);
             fx.ring(this.host.fly, sp.x, sp.y, this.cell * 0.3, this.cell * 1.3, undefined, 0.35);
             fx.sparkle(this.host.fly, sp.x, sp.y, 4, this.cell * 0.5, undefined, this.cell * 0.35);
@@ -312,7 +312,7 @@ export class DemoBoard implements GameView {
       if (p) {
         this.pieces[cc.i] = null;
         this.kill(p);
-        after(this.node, d, () => this.popOutPiece(p, cc.c));
+        fx.delay(this.node, d, () => this.popOutPiece(p, cc.c));
       }
       if (n < flyers) {
         // 目标飞向顶栏：数量分给前几个飞的，最后一个到时正好对上
@@ -362,15 +362,16 @@ export class DemoBoard implements GameView {
     const g = this.s.goals[gi];
     const icon = g.kind === 'crate' ? 'game/p_crate' : `game/p_${g.color}`;
     const fly = this.host.fly;
-    after(this.node, delay, () => {
+    fx.delay(this.node, delay, () => {
       const n = img(fly, icon, this.cell * 0.78, this.cell * 0.78, 'fly');
       const from = toLocal(fly, this.worldOf(i));
       n.setPosition(from.x, from.y, 0);
       const to = toLocal(fly, anchor);
-      flyReward(n, to, this.T.flySeconds ?? 0.55, 0, from.x < to.x ? 1 : -1, () => {
+      // 飞向目标：果园 fx.flyArc（弧线 + 边飞边缩小），和排序玩法收盆飞花廊同一套
+      fx.flyArc(n, to.x, to.y, this.T.flySeconds ?? 0.55, 90 + (i % 3) * 20, 'quadInOut', () => {
         n.destroy();
         this.host.goalHit(gi, amount);
-      }, this.cell * 0.6, i);
+      }, 0.7);
     });
   }
 
@@ -448,7 +449,7 @@ export class DemoBoard implements GameView {
   start(intro: boolean): void {
     if (!intro) return;
     // 入场：从下往上一排排落进来，按列错峰，落地压扁回弹
-    popIn(this.node.getChildByName('bg') as Node, 0, 0.35, 0.92, 1.6);
+    fx.popIn(this.node.getChildByName('bg') as Node, 0, 0.35);
     const stagger = this.T.introStagger ?? 0.018;
     for (let i = 0; i < this.pieces.length; i++) {
       const p = this.pieces[i];
@@ -560,7 +561,7 @@ export class DemoBoard implements GameView {
     const cells = this.s.cells[best] === BOMB ? [best] : groupAt(this.s, best);
     cells.forEach((k, n) => {
       const p = this.pieces[k];
-      if (p) after(p.node, n * 0.04, () => jiggle(p.node, 5));
+      if (p) fx.delay(p.node, n * 0.04, () => jiggle(p.node, 5));
     });
   }
 
@@ -576,7 +577,7 @@ export class DemoBoard implements GameView {
     const p = this.pieces[m];
     if (p) {
       press(p.node, 0.12);
-      after(p.node, 0.08, () => release(p.node, -3));
+      fx.delay(p.node, 0.08, () => release(p.node, -3));
     }
     this.act(m);
     return true;

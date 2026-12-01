@@ -18,7 +18,7 @@ import { gameplay, type GameHost, type GameView } from '../ui/gameHost';
 import { language, tr } from '../ui/i18n';
 import { artNumber, at, blockInput, box, capsule, COLOR, fit, fmtCoins, fxImg, img, lazyImg, onTap, opacity, plate, recycleFx, resizePlate, text, textWidth, tint, keyButton, COINS_SHOWN_MAX, type Capsule } from '../ui/kit';
 import { KIND_STYLE, kindBanner, kindTag, levelKind, potsOf } from '../ui/levelKind';
-import { bump, onTick, popIn, rollNumber, slideIn, toLocal, worldOf } from '../ui/motion';
+import { onTick, slideIn, toLocal, worldOf } from '../ui/motion';
 import { popupCount } from '../ui/popup';
 import { skillName } from '../ui/popups';
 import { boardFrames, gameFrames, loadFrames, missingFrames } from '../ui/res';
@@ -409,7 +409,7 @@ export class PlayPage extends Page implements GameHost {
     this.refreshSkills();
     if (intro) {
       if (panel) slideIn(panel, 60, 0.05, 0.38);
-      if (tray) popIn(tray, 0.2, 0.34, 0.7);
+      if (tray) fx.popIn(tray, 0.2, 0.34);
     }
   }
 
@@ -498,10 +498,10 @@ export class PlayPage extends Page implements GameHost {
       const c = Math.max(0, v.counter());
       if (snap || c < this.shownCounter) {
         counter.string = String(c);
-        if (!snap) bump(plateN, 1.12, 0.16);
+        if (!snap) fx.punch(plateN, 1.12, 0.16);
       } else if (c > this.shownCounter) {
         // 加步数（复活、道具）：数字滚上去 + 跳一下 + 闪光
-        rollNumber(counter, this.shownCounter, c, 0.45);
+        fx.countUp(counter, this.shownCounter, c, 0.45);
         const p = toLocal(this.fly, worldOf(plateN));
         fx.ring(this.fly, p.x, p.y, 40, 160, COLOR.white, 0.4);
         fx.sparkle(this.fly, p.x, p.y, 6, 80, COLOR.white, 30);
@@ -536,7 +536,7 @@ export class PlayPage extends Page implements GameHost {
     if (left <= 0 && !g.check.active) {
       g.check.active = true;
       if (pop) {
-        popIn(g.check, 0, 0.36, 0.2, 3);
+        fx.popIn(g.check, 0, 0.36);
         const p = toLocal(this.fly, worldOf(g.icon));
         fx.ring(this.fly, p.x, p.y, 30, 120, new Color(184, 255, 176, 255), 0.4);
         fx.sparkle(this.fly, p.x, p.y, 7, 90, COLOR.yellow, 30);
@@ -557,7 +557,7 @@ export class PlayPage extends Page implements GameHost {
     const g = this.goals[i];
     if (!g || !this.node?.isValid) return;
     g.shown = Math.min(g.need, g.shown + amount);
-    bump(g.icon, 1.28, 0.2);
+    fx.punch(g.icon, 1.28, 0.2);
     sfx('pop1', Math.min(6, Math.floor(g.shown / 3)), 0.6);
     this.paintGoal(g, true);
   }
@@ -611,7 +611,7 @@ export class PlayPage extends Page implements GameHost {
       this.targetHint(null);
     });
     at(x, Math.min(640, Screen.W - 40) / 2 - 44, 0);
-    popIn(bar, 0, 0.28, 0.7);
+    fx.popIn(bar, 0, 0.28);
     this.hintBar = bar;
   }
 

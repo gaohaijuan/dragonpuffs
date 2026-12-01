@@ -203,7 +203,45 @@ export function iconPieces(t: Theme): Piece[] {
     out.push({ dir: 'icon', name: 'card_back', w: 600, h: 800, kind: 'image', svg: svgDoc(600, 800, back, d) });
   }
   out.push(...checkDisc(t));
+  out.push(wreath(t));
   return out;
+}
+
+/**
+ * 结算页的花环（icon/wreath，720 见方）：叶带圆心在图高 0.46、半径 0.383 × 图宽（pages/result.ts 的 WREATH，照果园的花环图量的），
+ * 底下留口挂一个主题色的蝴蝶结；叶子之间点缀小白花
+ */
+function wreath(t: Theme): Piece {
+  const S = 720;
+  const cx = S / 2;
+  const cy = S * 0.46;
+  const R = S * 0.383;
+  const greens = ['#5FB33A', '#7CC84A', '#4E9E2F'];
+  let b = '';
+  const leaf = (x: number, y: number, r: number, rot: number, c: string): string =>
+    `<path d="M0 -1 C0.62 -0.55 0.62 0.55 0 1 C-0.62 0.55 -0.62 -0.55 0 -1 Z" transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${f(r)})" fill="${c}" stroke="${tone(c, -0.4)}" stroke-width="0.07"/>`;
+  b += `<circle cx="${f(cx)}" cy="${f(cy + 8)}" r="${f(R)}" fill="none" stroke="${t.palette.shadow}" stroke-opacity="0.25" stroke-width="64"/>`;
+  b += `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R)}" fill="none" stroke="${tone('#5FB33A', -0.25)}" stroke-width="26"/>`;
+  // 叶子：从蝴蝶结左边顺着圈到右边（SVG 的角度，y 朝下；底下 120° 附近留给蝴蝶结）
+  const n = 30;
+  for (let i = 0; i < n; i++) {
+    const th = ((118 + (i * 304) / (n - 1)) * Math.PI) / 180;
+    const tan = (th * 180) / Math.PI + 90;
+    for (const side of [-1, 1]) {
+      const rr = R + side * 22;
+      b += leaf(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr, 34, tan + side * 35, greens[(i + (side > 0 ? 1 : 0)) % 3]);
+    }
+    if (i % 3 === 1) {
+      const x = cx + Math.cos(th) * R;
+      const y = cy + Math.sin(th) * R;
+      b += `<g transform="translate(${f(x)} ${f(y)})">${[0, 72, 144, 216, 288].map((d) => `<circle cx="${f(Math.cos((d * Math.PI) / 180) * 11)}" cy="${f(Math.sin((d * Math.PI) / 180) * 11)}" r="10" fill="#fff"/>`).join('')}<circle r="8" fill="${t.palette.accent}"/></g>`;
+    }
+  }
+  // 蝴蝶结（主题的强调按钮色）
+  const bow = t.buttons.red;
+  const by = cy + R + 4;
+  b += `<g transform="translate(${f(cx)} ${f(by)})"><path d="M-14 0 L-70 -44 Q-96 0 -70 44 Z M14 0 L70 -44 Q96 0 70 44 Z" fill="${bow}" stroke="${tone(bow, -0.4)}" stroke-width="6" stroke-linejoin="round"/><path d="M-12 10 L-44 96 L-22 86 L-8 104 Z M12 10 L44 96 L22 86 L8 104 Z" fill="${tone(bow, -0.1)}" stroke="${tone(bow, -0.4)}" stroke-width="5" stroke-linejoin="round"/><circle r="22" fill="${shade(bow, 0.15)}" stroke="${tone(bow, -0.4)}" stroke-width="6"/><path d="M-60 -26 Q-70 0 -58 20" stroke="#fff" stroke-opacity="0.5" stroke-width="8" fill="none" stroke-linecap="round"/></g>`;
+  return { dir: 'icon', name: 'wreath', w: S, h: S, kind: 'image', svg: svgDoc(S, S, b) };
 }
 
 function checkDisc(t: Theme): Piece[] {

@@ -3,7 +3,8 @@
 import { Node } from 'cc';
 import type { GameplayModule } from '../../ui/gameHost';
 import { at, box } from '../../ui/kit';
-import { after, bump, drift, jiggle, popIn } from '../../ui/motion';
+import { jiggle } from '../../ui/motion';
+import * as fx from '../../ui/fx';
 import { rules, saveCodec } from './rules';
 import { BOMB, CRATE, type DemoLevel } from './rules/types';
 import { newState } from './rules/rules';
@@ -23,8 +24,8 @@ function homeHero(parent: Node, w: number, h: number): Node {
       at(n, x, y);
       n.angle = ((i * 7 + r * 5) % 9) - 4;
       all.push(n);
-      popIn(n, 0.1 + (rows.length - r) * 0.05 + i * 0.04, 0.4, 0.4, 2.4);
-      after(n, 0.6, () => drift(n, 4 + (i % 2) * 2, 2.6 + r * 0.3, i * 0.7 + r));
+      fx.popIn(n, 0.1 + (rows.length - r) * 0.05 + i * 0.04, 0.4);
+      fx.delay(n, 0.6, () => fx.bob(n, 4 + (i % 2) * 2, 2.6 + r * 0.3, i * 0.7 + r));
     });
   });
   // 每隔一会儿随机一块跳一下 / 颤一下
@@ -32,12 +33,12 @@ function homeHero(parent: Node, w: number, h: number): Node {
   const poke = (): void => {
     if (!root.isValid) return;
     const n = all[(k * 5 + 3) % all.length];
-    if (k % 3 === 2) bump(n, 1.18, 0.22);
+    if (k % 3 === 2) fx.punch(n, 1.18, 0.22);
     else jiggle(n, 7);
     k++;
-    after(root, 1.4 + (k % 3) * 0.5, poke);
+    fx.delay(root, 1.4 + (k % 3) * 0.5, poke);
   };
-  after(root, 1.6, poke);
+  fx.delay(root, 1.6, poke);
   return root;
 }
 
@@ -54,7 +55,7 @@ function tipArt(parent: Node, key: string): Node | null {
     for (let i = 0; i < 6; i++) at(pieceImg(n, 1, s * 0.84), ((i % 3) - 2.6) * s * 0.86, i < 3 ? s * 0.44 : -s * 0.44);
     const b = pieceImg(n, BOMB, s * 1.2);
     at(b, s * 1.7, 0);
-    after(b, 0.3, () => bump(b, 1.2, 0.3));
+    fx.delay(b, 0.3, () => fx.punch(b, 1.2, 0.3));
     return n;
   }
   return null;
