@@ -1,306 +1,405 @@
-// 商店（主页入口进来的子页面；docs/01）：金币买技能、金币买生命、看广告领金币。
-// 页头和别的子页面一样：返回键、标题牌，右边一条金币数（这一页花的是金币；生命数写在生命那张卡上）。
-// 技能卡两列排；技能是单数时（示例玩法是 3 个：撤销、提示、洗牌）生命做成同样大的卡补在最后一格，
-// 「免费金币」（有广告时）在最下面占满一行；技能是双数时生命和免费金币在最下面并排两张小卡。
-// 卡片同一种排法：左上名字、右上小字状态、中间图标、下面按钮。没解锁的技能换灰色锁定条和「第 N 关」。
-// 金币不够：按钮照常可点，点了弹「金币不足」（spend）。
-import { Node, Sprite, UITransform } from 'cc';
+// 商城（docs/11 第 5 节）：一列竖滑。从上往下：新手礼包大卡 → 去广告 → 金币包（两列，第二便宜和最大包打角标）→
+// 道具（金币买）→ 免费金币（看广告）和生命 → 恢复购买。价格按钮就在卡上。
+// 内购商品来自 config/offers.json（services/store）：没有内购能力的版本（微信、没接支付的包）只剩道具、免费金币、生命。
+// 买完：金币、道具弹奖励窗；去广告弹一句提示；整页按新的状态重排（买过的礼包、去广告卡消失）。
+import { Color, Node, Sprite, UITransform } from 'cc';
+import type { OfferDef } from '../core/config';
 import * as Lives from '../core/meta/lives';
 import * as Meta from '../core/meta/meta';
+import * as Offers from '../core/meta/offers';
 import * as Skills from '../core/meta/skills';
 import { App } from '../services/app';
 import { sfx } from '../services/audio';
 import { now, today } from '../services/clock';
+import * as Store from '../services/store';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { Btn, COLOR, Capsule, at, hex, button, fitPair, fmt, fmtCoins, img, lazyImg, opacity, plate, slice, text } from '../ui/kit';
-import { coinsFly, skillName, rewardGranted, spend, watchAd } from '../ui/popups';
+import { Btn, COLOR, Capsule, at, box, button, fit, fmt, fmtCoins, img, opacity, rounded, text } from '../ui/kit';
+import { coinsFly, prizeItems, rewardGranted, rewardPopup, skillName, spend, watchAd } from '../ui/popups';
+import { Scroller } from '../ui/scroll';
 import { Screen } from '../ui/screen';
 import { PAGE_BOTTOM, Page, enterStagger, headBottom, pageHead, ui } from '../ui/shell';
+import { gameplay } from '../ui/gameHost';
+
+/** 页边距、卡片间距 */
+const M = 20;
+const G = 16;
+/** 卡片上的小字：比正文淡一档 */
+const SOFT = new Color(110, 100, 150, 255);
+const INK = new Color(52, 44, 96, 255);
+const BADGE_RED = new Color(255, 78, 104, 255);
 
 interface SkillCard {
   id: string;
-  node: Node;
-  name: ReturnType<typeof text>;
-  /** 卡片里一行字能用的宽 */
-  room: number;
   icon: Node;
   owned: ReturnType<typeof text>;
   buy: Btn;
   lock: Node;
 }
 
-/** 插画的视觉大小不一样（洗牌的箭头偏小），按图微调到看起来一样大 */
-const ICON_K: Record<string, number> = { undo: 0.96, hint: 1, shuffle: 1.1, blow: 1.06, net: 1 };
-
-/** 蓝色面板上的次要文字（已有数量、今日次数）：比白色淡一档 */
-const SOFT = hex('#A07A55'); // 卡片上的小字（「已有 N 个」「今天 N/3」）：奶油卡片上用浅棕（0.3.5 起；原来浅蓝配亮蓝卡）
-
 export class ShopPage extends Page {
-  private cards: SkillCard[] = [];
-  /** 生命卡：没有生命系统（economy.json 的 lives.enabled）时不建 */
+  private coins!: Capsule;
+  private scroll!: Scroller;
+  private cards: Node[] = [];
+  private skills: SkillCard[] = [];
   private lifeBtn: Btn | null = null;
-  private lifeTitle!: ReturnType<typeof text>;
-  private adTitle!: ReturnType<typeof text>;
-  private smallRoom = 0;
-  /** 免费金币那张卡一行字能用的宽（技能是单数时它占满一行，比生命卡宽） */
-  private adRoom = 0;
-  private lifeCount!: ReturnType<typeof text>;
-  private heart!: Node;
-  /** 免费金币卡：这一版没有广告时不建 */
+  private lifeCount: ReturnType<typeof text> | null = null;
+  private heart: Node | null = null;
   private adBtn: Btn | null = null;
   private adPanel: Node | null = null;
-  private adLeft!: ReturnType<typeof text>;
-  private rows: Node[] = [];
-  private coins!: Capsule;
+  private adLeft: ReturnType<typeof text> | null = null;
 
   build(root: Node): void {
-    const eco = App.config.eco;
     const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    lazyImg(root, 'bg/home', (bgH * 1024) / 1536, bgH);
+    const stage = gameplay().backdrop;
+    if (stage) stage(root, Screen.W, bgH, 'normal');
     this.coins = pageHead(root, tr('UI_TAB_SHOP'), { coins: true }) as Capsule;
-
-    // 两列卡片 + 最下面一行小卡；页边距 20，卡片间距 16。
-    // 技能是单数：生命做成同样大的卡补在技能卡的最后一格，最下面一行只有「免费金币」（没有广告时这一行不要）；
-    // 技能是双数：最下面一行生命、免费金币并排（没有广告时生命占满一行）。
-    // 技能加到 6 个以后第三排卡被最下面那一行压住了、撤销和提示没有名字
-    const M = 20;
-    const G = 16;
-    const cardW = (Screen.W - M * 2 - G) / 2;
-    const y1 = Screen.bottom + PAGE_BOTTOM;
-    const rowH = 168;
-    const ids = Skills.ids(eco);
-    const ads = App.platform.hasCapability('ads');
-    // 没有生命系统：不放生命卡，最下面一行只有「免费金币」（没有广告时这一行也不要）
-    const lives = Lives.enabled(eco);
-    const lifeInGrid = lives && ids.length % 2 === 1;
-    const slots = ids.length + (lifeInGrid ? 1 : 0);
-    const rows = Math.ceil(slots / 2);
-    const bottomRow = lives ? !lifeInGrid || ads : ads;
-    // 页头下面（微信小游戏里金币条在胶囊那一行下面，再往下让出那一行）
-    const top = headBottom(true) - 14;
-    const room = top - y1;
-    const below = bottomRow ? rowH + G : 0;
-    const cardH = Math.min(430, (room - below - G * rows) / rows);
-    const used = cardH * rows + G * (rows - 1) + below;
-    // 屏幕高、放不满时整块略往下放，不贴着页头；微信小游戏里页头下面已经有一行金币条，不再往下推（间距太大）
-    const y0 = Screen.cap ? top : top - Math.max(0, room - used) / 3;
-    const cx = cardW / 2 + G / 2;
-    const slotAt = (i: number): [number, number] => [(i % 2 === 0 ? -1 : 1) * cx, y0 - cardH / 2 - Math.floor(i / 2) * (cardH + G)];
-    ids.forEach((id, i) => {
-      const [x, y] = slotAt(i);
-      this.cards.push(this.skillCard(root, id, x, y, cardW, cardH));
-    });
-    if (lifeInGrid) {
-      const [x, y] = slotAt(ids.length);
-      this.rows.push(this.lifeCard(root, x, y, cardW, cardH));
-    }
-    const rowY = y0 - rows * (cardH + G) - rowH / 2;
-    if (lifeInGrid || !lives) {
-      if (ads) this.rows.push(this.adRow(root, 0, rowY, Screen.W - M * 2, rowH));
-    } else if (ads) {
-      this.rows.push(this.lifeRow(root, -cx, rowY, cardW, rowH));
-      this.rows.push(this.adRow(root, cx, rowY, cardW, rowH));
-    } else {
-      this.rows.push(this.lifeRow(root, 0, rowY, Screen.W - M * 2, rowH));
-    }
+    const top = headBottom(true) - 8;
+    const bottom = Screen.bottom + PAGE_BOTTOM;
+    this.scroll = new Scroller(root, Screen.W, top - bottom);
+    at(this.scroll.node, 0, (top + bottom) / 2);
   }
 
-  /** 生命做成和技能卡一样大的卡（技能是单数时补在最后一格）：名字 · 右上当前数量 · 大红心 · 金币买一条 */
-  private lifeCard(root: Node, x: number, y: number, w: number, h: number): Node {
-    const n = slice(root, 'kit/panel_blue', w, h, 'lives');
-    at(n, x, y);
-    this.lifeTitle = text(n, tr('H_LIVES_TITLE'), 38, { align: 'left' });
-    at(this.lifeTitle.node, -w / 2 + 26, h / 2 - 44);
-    this.lifeCount = text(n, '', 26, { color: SOFT, align: 'right' });
-    at(this.lifeCount.node, w / 2 - 24, h / 2 - 44);
-    this.smallRoom = w - 50;
-    const btnH = 92;
-    const btnY = -h / 2 + 24 + btnH / 2;
-    const lo = btnY + btnH / 2 + 10;
-    const room = h / 2 - 76 - lo;
-    const is = Math.max(100, Math.min(190, room));
-    const cy = lo + room / 2;
-    const glow = img(n, 'kit/fx_glow', is * 1.5, is * 1.5, 'glow');
-    at(glow, 0, cy);
-    opacity(glow).opacity = 110;
-    this.heart = img(n, 'icon/heart', is, is, 'heart');
-    at(this.heart, 0, cy);
-    this.lifeBtn = button(n, {
-      color: 'green',
-      w: w - 44,
-      h: btnH,
-      icon: 'icon/coin',
-      iconSize: 56,
-      label: fmt(App.config.eco.lives.buyOneCoins),
-      fontSize: 44,
-      onTap: () => this.buyLife(),
-    });
-    at(this.lifeBtn.node, 0, btnY);
+  override show(): void {
+    this.fill();
+    this.scroll.scrollTo(0);
+    enterStagger(this.cards.slice(0, 5), 0.05);
+  }
+
+  /** 按现在的状态把整列重排一遍（买完东西、换了关也调） */
+  private fill(): void {
+    const keep = this.scroll.offsetNow;
+    const c = this.scroll.content;
+    c.destroyAllChildren();
+    this.cards = [];
+    this.skills = [];
+    this.lifeBtn = null;
+    this.lifeCount = null;
+    this.heart = null;
+    this.adBtn = null;
+    this.adPanel = null;
+    this.adLeft = null;
+    const W = Screen.W - M * 2;
+    let y = -G;
+    const put = (n: Node, h: number): void => {
+      at(n, 0, y - h / 2);
+      y -= h + G;
+      this.cards.push(n);
+    };
+
+    const offers = Store.visible();
+    const bundle = offers.find((o) => o.kind === 'bundle');
+    if (bundle) put(this.bundleCard(c, bundle, W, 330), 330);
+    const noAds = offers.find((o) => o.kind === 'noads');
+    if (noAds) put(this.noAdsCard(c, noAds, W, 170), 170);
+
+    const packs = offers.filter((o) => o.kind === 'coins');
+    if (packs.length) {
+      put(this.sectionTitle(c, tr('SHOP_COINS'), W), 50);
+      const cw = (W - G) / 2;
+      const ch = 262;
+      for (let i = 0; i < packs.length; i += 2) {
+        const row = box('row', c, W, ch);
+        for (let k = 0; k < 2 && i + k < packs.length; k++) {
+          const card = this.coinCard(row, packs[i + k], cw, ch, i + k);
+          at(card, (k === 0 ? -1 : 1) * (cw + G) / 2, 0);
+        }
+        put(row, ch);
+      }
+    }
+
+    const ids = Skills.ids(App.config.eco);
+    if (ids.length) {
+      put(this.sectionTitle(c, tr('SHOP_TOOLS'), W), 50);
+      const per = Math.min(3, ids.length);
+      const sw = (W - G * (per - 1)) / per;
+      const sh = 268;
+      for (let i = 0; i < ids.length; i += per) {
+        const row = box('row', c, W, sh);
+        for (let k = 0; k < per && i + k < ids.length; k++) {
+          const card = this.skillCard(row, ids[i + k], sw, sh);
+          at(card, -W / 2 + sw / 2 + k * (sw + G), 0);
+        }
+        put(row, sh);
+      }
+    }
+
+    // 免费金币（有广告）和生命（有生命系统）：各半行；只有一样时占满一行
+    const halves: ((p: Node, w: number) => Node)[] = [];
+    if (App.platform.hasCapability('ads')) halves.push((p, w) => this.adCard(p, w, 150));
+    if (Lives.enabled(App.config.eco)) halves.push((p, w) => this.lifeCard(p, w, 150));
+    if (halves.length) {
+      const row = box('row', c, W, 150);
+      const hw = halves.length > 1 ? (W - G) / 2 : W;
+      halves.forEach((f, i) => at(f(row, hw), halves.length > 1 ? (i === 0 ? -1 : 1) * (hw + G) / 2 : 0, 0));
+      put(row, 150);
+    }
+
+    // 恢复购买：有内购就放（iOS 审核必查）
+    if (Store.canBuy()) {
+      const r = button(c, { color: 'gray', w: 340, h: 70, label: tr('SHOP_RESTORE'), fontSize: 28, onTap: () => void this.restore() });
+      if (r.label) fit(r.label, 300, 28, 20);
+      put(r.node, 70);
+    }
+
+    this.scroll.setContentHeight(-y + 10);
+    this.scroll.scrollTo(keep);
+    this.refresh();
+  }
+
+  // ---------------------------------------------------------------- 卡片
+
+  /** 浅色卡底（主题的面板色）：软影子 + 下沿 + 面 + 顶部亮线 */
+  private panel(parent: Node, w: number, h: number, name: string, face = new Color(247, 245, 255, 255), edge = new Color(91, 84, 201, 255)): Node {
+    const n = box(name, parent, w, h);
+    rounded(n, w, h, 26, new Color(0, 0, 0, 255), 70, 'shadow').setPosition(0, -6, 0);
+    rounded(n, w, h, 26, edge, 255, 'edge');
+    rounded(n, w - 8, h - 12, 22, face, 255, 'face').setPosition(0, 2, 0);
+    rounded(n, w - 40, 3, 2, new Color(255, 255, 255, 255), 160, 'gloss').setPosition(0, h / 2 - 9, 0);
     return n;
   }
 
-  /** 技能卡：名字 · 大插画 · 已有数量 · 金币价格按钮（主按钮色）；没开放的换灰色锁定条 */
-  private skillCard(root: Node, id: string, x: number, y: number, w: number, h: number): SkillCard {
-    const eco = App.config.eco;
-    const n = slice(root, 'kit/panel_blue', w, h, `skill_${id}`);
-    at(n, x, y);
-    // 和下面两张小卡同一种排法：左上名字、右上小字状态（已有数量）
-    const name = text(n, skillName(id), 38, { align: 'left' });
-    at(name.node, -w / 2 + 26, h / 2 - 44);
-    const owned = text(n, '', 26, { color: SOFT, align: 'right' });
-    at(owned.node, w / 2 - 24, h / 2 - 44);
-    const btnH = 92;
-    const btnW = w - 44;
-    const btnY = -h / 2 + 24 + btnH / 2;
-    // 插画占满名字和按钮之间，后面垫一团柔光把它从面板上托起来
-    const lo = btnY + btnH / 2 + 10;
-    const room = h / 2 - 76 - lo;
-    const is = Math.max(110, Math.min(210, room)) * (ICON_K[id] ?? 1);
-    const cy = lo + room / 2;
-    const glow = img(n, 'kit/fx_glow', is * 1.5, is * 1.5, 'glow');
-    at(glow, 0, cy);
-    opacity(glow).opacity = 110;
-    const icon = img(n, `icon/skill_${id}`, is, is, 'icon');
-    at(icon, 0, cy);
-
-    const buy = button(n, {
-      color: 'green',
-      w: btnW,
-      h: btnH,
-      icon: 'icon/coin',
-      iconSize: 56,
-      label: fmt(Skills.price(eco, id)),
-      fontSize: 44,
-      onTap: () => this.buySkill(id),
-    });
-    at(buy.node, 0, btnY);
-    const lock = plate(n, 'skin/j_btn_gray', btnW, btnH, 'lock');
-    at(lock, 0, btnY);
-    const li = img(lock, 'kit/ic_lock', 44, 44, 'ic');
-    const ll = text(lock, tr('SKILL_LOCKED', Skills.unlockLevel(eco, id)), 30);
-    ll.updateRenderData(true);
-    const lw = (ll.node.getComponent(UITransform) as UITransform).width;
-    at(li, -(lw + 52) / 2 + 22, 4);
-    at(ll.node, 26, 3);
-    return { id, node: n, name, room: w - 50, icon, owned, buy, lock };
+  /** 角标：红色小牌子压在卡的左上角 */
+  private badge(parent: Node, label: string, w: number, h: number): void {
+    const t = text(null, label, 24);
+    const tw = Math.max(110, Math.min(220, t.string.length * 24 + 36));
+    const b = rounded(parent, tw, 44, 22, BADGE_RED, 255, 'badge');
+    at(b, -w / 2 + tw / 2 + 10, h / 2 - 4);
+    b.angle = 4;
+    b.addChild(t.node);
+    fit(t, tw - 20, 24, 16);
   }
 
-  /** 生命：标题、心 + 当前数量、金币买一条 */
-  private lifeRow(root: Node, x: number, y: number, w: number, h: number): Node {
-    const n = slice(root, 'kit/panel_blue', w, h, 'lives');
-    at(n, x, y);
-    this.lifeTitle = text(n, tr('H_LIVES_TITLE'), 36, { align: 'left' });
-    at(this.lifeTitle.node, -w / 2 + 26, h / 2 - 42);
-    this.smallRoom = w - 50;
-    // 和右边的小卡同一种排法：左上标题、右上小字状态、左下图标、右下按钮
-    this.lifeCount = text(n, '', 26, { color: SOFT, align: 'right' });
-    at(this.lifeCount.node, w / 2 - 24, h / 2 - 42);
-    this.heart = img(n, 'icon/heart', 88, 88, 'heart');
-    at(this.heart, -w / 2 + 26 + 44, -30);
-    this.lifeBtn = button(n, {
-      color: 'green',
-      w: 176,
-      h: 78,
-      icon: 'icon/coin',
-      iconSize: 46,
-      label: fmt(App.config.eco.lives.buyOneCoins),
-      fontSize: 36,
-      onTap: () => this.buyLife(),
+  private priceBtn(parent: Node, o: OfferDef, w: number, h: number, color: 'green' | 'yellow' = 'green'): Btn {
+    const b = button(parent, { color, w, h, label: Store.priceOf(o), fontSize: Math.round(h * 0.44), onTap: () => void this.buy(o) });
+    if (b.label) fit(b.label, w - 30, Math.round(h * 0.44), 20);
+    return b;
+  }
+
+  private bundleCard(parent: Node, o: OfferDef, w: number, h: number): Node {
+    const n = this.panel(parent, w, h, 'bundle', new Color(255, 246, 226, 255), new Color(232, 122, 40, 255));
+    // 顶上一条暖色标题带
+    const band = rounded(n, w - 8, 76, 22, new Color(255, 160, 60, 255), 255, 'band');
+    at(band, 0, h / 2 - 46);
+    const title = text(n, tr(o.name), 44, { outline: new Color(170, 70, 20, 255), outlineWidth: 5 });
+    at(title.node, 0, h / 2 - 44);
+    fit(title, w - 260, 44, 28);
+    if (o.badge) this.badge(n, tr(o.badge === 'best' ? 'SHOP_BEST' : 'SHOP_POPULAR'), w, h);
+    // 内容一排：金币堆 + 道具，各带数量
+    const items = Offers.contents(o);
+    const cell = Math.min(118, (w - 60) / Math.max(1, items.length) - 12);
+    const rowY = 6;
+    items.forEach((p, i) => {
+      const x = (i - (items.length - 1) / 2) * (cell + 18);
+      const glow = img(n, 'kit/fx_glow', cell * 1.5, cell * 1.5, 'glow');
+      at(glow, x, rowY + 8);
+      opacity(glow).opacity = 120;
+      const icon = img(n, p.kind === 'coin' ? 'icon/coin' : `icon/skill_${p.skill}`, cell * 0.86, cell * 0.86, 'icon');
+      at(icon, x, rowY + 10);
+      const q = text(n, p.kind === 'coin' ? fmt(p.amount ?? 0) : `×${p.amount}`, 34, { outline: INK, outlineWidth: 4 });
+      at(q.node, x, rowY - cell * 0.5 - 6);
     });
-    at(this.lifeBtn.node, w / 2 - 24 - 88, -32);
+    const b = this.priceBtn(n, o, 300, 96);
+    at(b.node, 0, -h / 2 + 64);
     return n;
   }
 
-  /** 免费金币：看广告（琥珀色按钮）+ 今日剩余次数 */
-  private adRow(root: Node, x: number, y: number, w: number, h: number): Node {
+  private noAdsCard(parent: Node, o: OfferDef, w: number, h: number): Node {
+    const n = this.panel(parent, w, h, 'noads');
+    // 图标：视频图标 + 一道红色斜杠
+    const ic = box('ic', n, 110, 110);
+    at(ic, -w / 2 + 30 + 55, 0);
+    rounded(ic, 104, 104, 30, new Color(91, 84, 201, 255), 255, 'bg');
+    img(ic, 'kit/ic_video', 64, 64, 'video');
+    const slash = rounded(ic, 116, 14, 7, BADGE_RED, 255, 'slash');
+    slash.angle = -45;
+    const tx = -w / 2 + 30 + 110 + 22;
+    const btnW = 210;
+    const room = w - (tx + w / 2) - btnW - 40;
+    const title = text(n, tr(o.name), 38, { color: INK, align: 'left', shadow: false });
+    at(title.node, tx, 24);
+    fit(title, room, 38, 24);
+    const desc = text(n, tr('OFFER_NO_ADS_DESC'), 24, { color: SOFT, align: 'left', shadow: false });
+    at(desc.node, tx, -24);
+    fit(desc, room, 24, 16);
+    const b = this.priceBtn(n, o, btnW, 88);
+    at(b.node, w / 2 - 24 - btnW / 2, 0);
+    return n;
+  }
+
+  private coinCard(parent: Node, o: OfferDef, w: number, h: number, tier: number): Node {
+    const n = this.panel(parent, w, h, `coins_${o.id}`);
+    if (o.badge) this.badge(n, tr(o.badge === 'best' ? 'SHOP_BEST' : 'SHOP_POPULAR'), w, h);
+    const pct = Offers.bonusPct(App.config.offers, o);
+    if (pct > 0) {
+      const t = text(null, tr('OFFER_BONUS', pct), 22);
+      const pill = rounded(n, 104, 40, 20, new Color(52, 209, 124, 255), 255, 'bonus');
+      at(pill, w / 2 - 62, h / 2 - 30);
+      pill.addChild(t.node);
+      fit(t, 92, 22, 14);
+    }
+    // 金币堆：档位越高越大、越多
+    const pile = coinPile(n, Math.min(5, 1 + tier));
+    at(pile, 0, 34);
+    pile.setScale(0.8 + Math.min(tier, 5) * 0.06, 0.8 + Math.min(tier, 5) * 0.06, 1);
+    const amt = text(n, fmt(o.coins ?? 0), 40, { outline: INK, outlineWidth: 5 });
+    at(amt.node, 0, -34);
+    const b = this.priceBtn(n, o, w - 44, 80);
+    at(b.node, 0, -h / 2 + 52);
+    return n;
+  }
+
+  private skillCard(parent: Node, id: string, w: number, h: number): Node {
     const eco = App.config.eco;
-    const n = slice(root, 'kit/panel_blue', w, h, 'freeCoins');
-    at(n, x, y);
-    this.adTitle = text(n, tr('SHOP_FREE_COINS'), 36, { align: 'left' });
-    this.adRoom = w - 50;
-    at(this.adTitle.node, -w / 2 + 26, h / 2 - 42);
-    this.adLeft = text(n, '', 26, { color: SOFT, align: 'right' });
-    at(this.adLeft.node, w / 2 - 24, h / 2 - 42);
-    const pile = box3(n);
-    at(pile, -w / 2 + 26 + 44, -28);
-    pile.setScale(0.84, 0.84, 1);
-    this.adBtn = button(n, {
-      color: 'yellow',
-      w: 192, // 日、韩文字体的数字宽一些，「+200」在 176 宽里放不下
-      h: 78,
-      icon: 'kit/ic_video',
-      iconSize: 42,
-      label: `+${eco.freeCoin.amount}`,
-      fontSize: 36,
-      onTap: () => void this.freeCoins(),
-    });
-    at(this.adBtn.node, w / 2 - 24 - 96, -32);
+    const n = this.panel(parent, w, h, `skill_${id}`);
+    const name = text(n, skillName(id), 28, { color: INK, shadow: false });
+    at(name.node, 0, h / 2 - 34);
+    fit(name, w - 24, 28, 18);
+    const glow = img(n, 'kit/fx_glow', 150, 150, 'glow');
+    at(glow, 0, 22);
+    opacity(glow).opacity = 90;
+    const icon = img(n, `icon/skill_${id}`, 104, 104, 'icon');
+    at(icon, 0, 22);
+    const owned = text(n, '', 22, { color: SOFT, shadow: false });
+    at(owned.node, 0, -46);
+    const bw = w - 28;
+    const buy = button(n, { color: 'green', w: bw, h: 72, icon: 'icon/coin', iconSize: 42, label: fmt(Skills.price(eco, id)), fontSize: 32, onTap: () => this.buySkill(id) });
+    at(buy.node, 0, -h / 2 + 48);
+    const lock = box('lock', n, bw, 72);
+    at(lock, 0, -h / 2 + 48);
+    rounded(lock, bw, 64, 32, new Color(185, 181, 204, 255), 255, 'bg');
+    const li = img(lock, 'kit/ic_lock', 32, 32, 'ic');
+    at(li, -bw / 2 + 30, 0);
+    const ll = text(lock, tr('SKILL_LOCKED', Skills.unlockLevel(eco, id)), 24, { shadow: false });
+    at(ll.node, 14, 0);
+    fit(ll, bw - 70, 24, 16);
+    this.skills.push({ id, icon, owned, buy, lock });
+    return n;
+  }
+
+  private adCard(parent: Node, w: number, h: number): Node {
+    const eco = App.config.eco;
+    const n = this.panel(parent, w, h, 'freeCoins');
+    const pile = coinPile(n, 3);
+    at(pile, -w / 2 + 64, -4);
+    pile.setScale(0.7, 0.7, 1);
+    const title = text(n, tr('SHOP_FREE_COINS'), 28, { color: INK, align: 'left', shadow: false });
+    at(title.node, -w / 2 + 120, 34);
+    fit(title, w - 150, 28, 18);
+    this.adLeft = text(n, '', 22, { color: SOFT, align: 'left', shadow: false });
+    at(this.adLeft.node, -w / 2 + 120, 2);
+    const bw = Math.min(200, w - 140);
+    this.adBtn = button(n, { color: 'yellow', w: bw, h: 70, icon: 'kit/ic_video', iconSize: 38, label: `+${eco.freeCoin.amount}`, fontSize: 30, onTap: () => void this.freeCoins() });
+    at(this.adBtn.node, w / 2 - 18 - bw / 2, -36);
     this.adPanel = n;
     return n;
   }
 
-  override show(): void {
-    this.refresh();
-    enterStagger([...this.cards.map((c) => c.node), ...this.rows], 0.05);
+  private lifeCard(parent: Node, w: number, h: number): Node {
+    const n = this.panel(parent, w, h, 'lives');
+    this.heart = img(n, 'icon/heart', 84, 84, 'heart');
+    at(this.heart, -w / 2 + 64, -4);
+    const title = text(n, tr('H_LIVES_TITLE'), 28, { color: INK, align: 'left', shadow: false });
+    at(title.node, -w / 2 + 120, 34);
+    this.lifeCount = text(n, '', 22, { color: SOFT, align: 'left', shadow: false });
+    at(this.lifeCount.node, -w / 2 + 120, 2);
+    const bw = Math.min(200, w - 140);
+    this.lifeBtn = button(n, { color: 'green', w: bw, h: 70, icon: 'icon/coin', iconSize: 38, label: fmt(App.config.eco.lives.buyOneCoins), fontSize: 30, onTap: () => this.buyLife() });
+    at(this.lifeBtn.node, w / 2 - 18 - bw / 2, -36);
+    return n;
   }
+
+  private sectionTitle(parent: Node, s: string, w: number): Node {
+    const n = box('section', parent, w, 50);
+    const t = text(n, s, 34, { align: 'left', outline: new Color(36, 30, 72, 255), outlineWidth: 4 });
+    at(t.node, -w / 2 + 8, 0);
+    return n;
+  }
+
+  // ---------------------------------------------------------------- 状态
 
   override refresh(): void {
     const s = App.save.data;
     const eco = App.config.eco;
-    const t = now();
     this.coins.set(fmtCoins(s.coins));
-    for (const c of this.cards) {
+    for (const c of this.skills) {
       const open = Skills.isUnlocked(eco, c.id, App.unlockLevel());
       (c.icon.getComponent(Sprite) as Sprite).grayscale = !open;
       c.buy.node.active = open;
       c.lock.active = !open;
       c.owned.string = open ? tr('UI_OWNED', Skills.count(s, c.id)) : '';
-      fitPair(c.name, c.owned, c.room, 38, 26);
     }
-    if (this.lifeBtn) this.refreshLife(t);
-    this.refreshAd();
+    if (this.lifeBtn && this.lifeCount) {
+      const t = now();
+      Lives.refresh(s, eco, t);
+      const unlimited = Lives.isUnlimited(s, t);
+      const full = unlimited || Lives.count(s, eco, t) >= eco.lives.max;
+      this.lifeCount.string = unlimited ? '∞' : `${Lives.count(s, eco, t)}/${eco.lives.max}`;
+      this.lifeBtn.setEnabled(!full);
+      if (this.lifeBtn.icon) this.lifeBtn.icon.active = !full;
+      this.lifeBtn.setLabel(full ? tr('UI_FULL') : fmt(eco.lives.buyOneCoins));
+    }
+    if (this.adBtn && this.adLeft) {
+      const left = Meta.freeCoinLeft(s, eco, today());
+      this.adLeft.string = tr('SHOP_AD_LEFT', left, eco.freeCoin.daily);
+      this.adBtn.setEnabled(left > 0);
+      // 拉不到广告时整块不出现；今天次数用完时还在，按钮变灰
+      if (this.adPanel) this.adPanel.active = App.platform.adsAvailable();
+    }
   }
 
-  private refreshLife(t: number): void {
-    const s = App.save.data;
-    const eco = App.config.eco;
-    const lifeBtn = this.lifeBtn as Btn;
-    Lives.refresh(s, eco, t);
-    const unlimited = Lives.isUnlimited(s, t);
-    const full = unlimited || Lives.count(s, eco, t) >= eco.lives.max;
-    this.lifeCount.string = unlimited ? '∞' : `${Lives.count(s, eco, t)}/${eco.lives.max}`;
-    fitPair(this.lifeTitle, this.lifeCount, this.smallRoom, 36, 26);
-    lifeBtn.setEnabled(!full);
-    if (lifeBtn.icon) lifeBtn.icon.active = !full;
-    lifeBtn.setLabel(full ? tr('UI_FULL') : fmt(eco.lives.buyOneCoins));
+  // ---------------------------------------------------------------- 买
+
+  private async buy(o: OfferDef): Promise<void> {
+    ui.busy(true);
+    let r: Store.BuyOutcome;
+    try {
+      r = await Store.buy(o, 'shop');
+    } finally {
+      ui.busy(false);
+    }
+    if (!this.node?.isValid) return;
+    if (r.status === 'ok') {
+      sfx('coins');
+      if (r.prizes.length) rewardPopup(prizeItems(r.prizes), { title: tr('IAP_THANKS') });
+      else ui.toast(tr('IAP_THANKS'));
+      this.fill();
+      ui.refresh();
+    } else if (r.status === 'cancel') ui.toast(tr('IAP_CANCELLED'));
+    else if (r.status === 'pending') ui.toast(tr('IAP_PENDING'));
+    else if (r.status === 'error') ui.toast(tr('IAP_FAILED'));
   }
 
-  private refreshAd(): void {
-    const s = App.save.data;
-    const eco = App.config.eco;
-    if (!this.adBtn) return;
-    const left = Meta.freeCoinLeft(s, eco, today());
-    this.adLeft.string = tr('SHOP_AD_LEFT', left, eco.freeCoin.daily);
-    fitPair(this.adTitle, this.adLeft, this.adRoom, 36, 26);
-    this.adBtn.setEnabled(left > 0);
-    // 拉不到广告时整块不出现；今天次数用完时还在，按钮变灰、写着剩 0 次
-    if (this.adPanel) this.adPanel.active = App.platform.adsAvailable();
+  private async restore(): Promise<void> {
+    ui.busy(true);
+    let done: string[] | null;
+    try {
+      done = await Store.restore();
+    } finally {
+      ui.busy(false);
+    }
+    if (!this.node?.isValid) return;
+    if (done === null) ui.toast(tr('IAP_RESTORE_FAIL'));
+    else if (!done.length) ui.toast(tr('IAP_NOTHING'));
+    else {
+      ui.toast(tr('IAP_RESTORED', done.length));
+      this.fill();
+      ui.refresh();
+    }
   }
 
   private buySkill(id: string): void {
     const s = App.save.data;
     const eco = App.config.eco;
-    const price = Skills.price(eco, id);
-    if (!spend(price)) return;
+    if (!spend(Skills.price(eco, id))) return;
     if (!Skills.buy(s, eco, id)) return;
     App.save.write();
     sfx('coin');
-    const c = this.cards.find((k) => k.id === id);
+    const c = this.skills.find((k) => k.id === id);
     if (c) {
       fx.squash(c.icon);
-      const plus = text(null, '+1', 48, { color: COLOR.yellow });
-      fx.floatUp(c.node, plus.node, 0, 40);
+      const plus = text(null, '+1', 44, { color: COLOR.yellow });
+      fx.floatUp(c.icon.parent as Node, plus.node, 0, 40);
     }
     ui.refresh();
   }
@@ -315,7 +414,7 @@ export class ShopPage extends Page {
     }
     App.save.write();
     sfx('coin');
-    fx.squash(this.heart);
+    if (this.heart) fx.squash(this.heart);
     ui.refresh();
   }
 
@@ -339,14 +438,16 @@ export class ShopPage extends Page {
   }
 }
 
-/** 一小堆金币（三枚叠放） */
-function box3(parent: Node): Node {
-  const n = img(parent, 'icon/coin', 70, 70, 'pile');
-  const a = img(n, 'icon/coin', 56, 56, 'a');
-  at(a, -26, -16);
-  const b = img(n, 'icon/coin', 56, 56, 'b');
-  at(b, 26, -18);
-  a.setSiblingIndex(0);
-  b.setSiblingIndex(0);
-  return n;
+/** 一堆金币（n 枚错开叠放，1–5） */
+function coinPile(parent: Node, n: number): Node {
+  const root = box('pile', parent, 160, 120);
+  const spots: [number, number, number][] = [
+    [0, 0, 92],
+    [-40, -18, 76],
+    [40, -20, 76],
+    [-20, 26, 70],
+    [24, 30, 66],
+  ];
+  spots.slice(0, Math.max(1, Math.min(5, n))).reverse().forEach(([x, y, s]) => at(img(root, 'icon/coin', s, s, 'coin'), x, y));
+  return root;
 }
