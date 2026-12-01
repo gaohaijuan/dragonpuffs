@@ -2,7 +2,7 @@
 // 颜色编号：0 红 1 蓝 2 黄 3 绿 4 紫 5 橙 6 粉 7 青 8 白 9 炭黑 a 棕 b 青柠（和主题表 pieces 同序）。
 // 约定：雕像里常藏一个「芯」（外面看不见的颜色），打开才露出来。新雕像在 MODELS 里加一项，./run.sh level-gen 出题。
 
-import { Canvas3, bandsY, box, cylX, cylY, cylZ, depthMap, ell, extrude, inner, recolor, skin, stamp, stats } from './shapes';
+import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, extrude, hiddenShare, inner, recolor, skin, stamp, stats } from './shapes';
 export { Canvas3 };
 
 export interface ModelSpec {
@@ -784,7 +784,8 @@ function train(): ModelSpec {
 }
 
 /** 关卡编号 → 雕像 */
-export const MODELS: Record<number, () => ModelSpec> = {
+// 难关号上放厚实的雕像（藏色才够）：27↔28、32↔34、44↔46、47↔48 对调过
+const BASE: Record<number, () => ModelSpec> = {
   1: toadstool,
   2: apple,
   3: duckling,
@@ -811,14 +812,14 @@ export const MODELS: Record<number, () => ModelSpec> = {
   24: owl,
   25: sushi,
   26: teapot,
-  27: panda,
-  28: sailboat,
+  27: sailboat,
+  28: panda,
   29: donut,
   30: windmill,
   31: frog,
-  32: ladybug,
+  32: gingerHouse,
   33: pineapple,
-  34: gingerHouse,
+  34: ladybug,
   35: octopus,
   36: snowGlobe,
   37: bee,
@@ -828,14 +829,40 @@ export const MODELS: Record<number, () => ModelSpec> = {
   41: hedgehog,
   42: mushrooms,
   43: taco,
-  44: koi,
+  44: cocoa,
   45: island,
-  46: cocoa,
-  47: unicorn,
-  48: ufo,
+  46: koi,
+  47: ufo,
+  48: unicorn,
   49: bonsai,
   50: train,
 };
+
+/**
+ * 每关雕像至少要有几成藏色（只在里面的颜色；docs/01 第 2.3 节：难度主要靠它）：第 8 关起普通关 35%、难关 50%、超难 55%；
+ * 不够的按 deepen 把里面换成表面没有的颜色。难关 / 超难关号和 gen.json 一致（4 的倍数里的难关、20 的倍数超难）
+ */
+const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48]);
+const BOSS = new Set([20, 40]);
+export function hiddenMin(id: number): number {
+  if (id < 8) return 0;
+  return BOSS.has(id) ? 0.55 : HARD.has(id) ? 0.5 : 0.35;
+}
+
+export const MODELS: Record<number, () => ModelSpec> = Object.fromEntries(
+  Object.entries(BASE).map(([k, f]) => [
+    Number(k),
+    (): ModelSpec => {
+      const spec = f();
+      const min = hiddenMin(Number(k));
+      if (min <= 0) return spec;
+      const c = new Canvas3(spec.size[0], spec.size[1], spec.size[2]);
+      spec.layers.forEach((rows, y) => rows.forEach((r, z) => [...r].forEach((ch, x) => c.set(x, y, z, ch))));
+      deepen(c, min);
+      return { ...spec, layers: c.layers() };
+    },
+  ]),
+);
 
 /** 看一眼每个雕像多大、几色、几块（tsx tools/level/voxel/models.ts） */
 export function report(): void {
@@ -844,6 +871,7 @@ export function report(): void {
     const c = new Canvas3(m.size[0], m.size[1], m.size[2]);
     m.layers.forEach((rows, y) => rows.forEach((r, z) => [...r].forEach((ch, x) => c.set(x, y, z, ch))));
     const st = stats(c);
-    console.log(`${id.padStart(3)} ${m.name.padEnd(24)} ${m.size.join('×').padEnd(9)} ${st.colors} 色 ${st.cubes} 块`);
+    const hs = hiddenShare(c).share;
+    console.log(`${id.padStart(3)} ${m.name.padEnd(24)} ${m.size.join('×').padEnd(9)} ${st.colors} 色 ${st.cubes} 块 藏色 ${(hs * 100).toFixed(0)}%（要 ${(hiddenMin(Number(id)) * 100).toFixed(0)}%）`);
   }
 }

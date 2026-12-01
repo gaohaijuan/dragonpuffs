@@ -240,3 +240,44 @@ export function inner(m: Canvas3, rings: [number, string][], only?: (x: number, 
     return c;
   });
 }
+
+/** 藏色：只在里面、表面一格都没有的颜色占全部方块的几成（难度的主要来源：这些颜色的单位要等别的颜色剥开才打得到） */
+export function hiddenShare(m: Canvas3): { share: number; surface: Set<string> } {
+  const d = depthMap(m);
+  const surface = new Set<string>();
+  const cnt: Record<string, number> = {};
+  let total = 0;
+  m.fill((x, y, z, cur) => {
+    if (cur === '.') return null;
+    total++;
+    cnt[cur] = (cnt[cur] ?? 0) + 1;
+    if (d[(y * m.sz + z) * m.sx + x] === 1) surface.add(cur);
+    return null;
+  });
+  let hid = 0;
+  for (const [k, n] of Object.entries(cnt)) if (!surface.has(k)) hid += n;
+  return { share: total ? hid / total : 0, surface };
+}
+
+/** 换芯时按这个顺序挑表面没有的颜色 */
+const INSIDE_PREF = ['4', '7', '1', '6', '2', 'b', '5', '0', '3', 'a', '9', '8'];
+
+/**
+ * 把藏色加到至少 min（0–1）：里面（第 2 层起）凡是和表面撞色的格子，换成表面没有的颜色（第 2–3 层一种、第 4 层起另一种，先剥一层再剥一层）。
+ * 已经够了就不动（保留设计好的芯）。返回之后的藏色占比
+ */
+export function deepen(m: Canvas3, min: number): number {
+  const before = hiddenShare(m);
+  if (before.share >= min) return before.share;
+  const free = INSIDE_PREF.filter((c) => !before.surface.has(c));
+  if (free.length === 0) return before.share;
+  const a = free[0];
+  const b = free[1] ?? a;
+  const d = depthMap(m);
+  m.fill((x, y, z, cur) => {
+    if (cur === '.' || !before.surface.has(cur)) return null;
+    const v = d[(y * m.sz + z) * m.sx + x];
+    return v >= 4 ? b : v >= 2 ? a : null;
+  });
+  return hiddenShare(m).share;
+}

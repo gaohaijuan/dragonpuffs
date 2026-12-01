@@ -22,8 +22,8 @@ interface GenRow {
   view?: [number, number];
   pass?: number;
   coins?: number;
-  /** 发牌种子的偏移（自动挑出来的，写回 gen.json） */
-  seed?: number;
+  /** 发牌种子的偏移（自动挑出来的，写回 gen.json；不叫 seed：fromParams 把 seed 当成整个种子） */
+  deal?: number;
   /** 目标过关率改了要重挑：删掉 bury 或加 --retune */
 }
 
@@ -37,7 +37,7 @@ const from = pos[0] ? Number(pos[0]) : 1;
 const to = pos[1] ? Number(pos[1]) : Infinity;
 
 /**
- * 按目标过关率（随手玩的机器人）挑 cap（一条龙最多几口）和 bury（0.3 / 0.6 / 0.9）和发牌种子：
+ * 按目标过关率（随手玩的机器人）挑 cap（一条龙最多几口）和 bury（0 / 0.3 / 0.6 / 0.9）和发牌种子：
  * cap 越小龙越多、越容易堵住栖位；bury 越大越把后用的龙往前埋。从易到难试，过关率掉到目标以下就停，取离目标最近的；
  * 随手玩至少能过（出题时还要找到参考解，找不到报错）。龙最多约 60 条（太多一关点不完）
  */
@@ -51,7 +51,7 @@ function tune(row: GenRow, model: { size: [number, number, number]; layers: stri
   let best = { bury: 0, seed: 0, cap: caps[0], err: Infinity, rate: 0 };
   let below = 0;
   for (const cap of caps) {
-    for (const bury of [0.3, 0.6, 0.9]) {
+    for (const bury of [0, 0.3, 0.6, 0.9]) {
       for (let seed = 0; seed < 2; seed++) {
         const { level } = rules.fromParams({ ...row, cap, bury, size: model.size, layers: model.layers }, (row.id * 7919 + 13 + seed * 104729) >>> 0);
         if (!level) continue;
@@ -80,11 +80,11 @@ for (const row of table.levels) {
   if (!make) throw new Error(`第 ${row.id} 关没有雕像（tools/level/voxel/models.ts 的 MODELS）`);
   const model = make();
   // 没写 bury 的关：按目标过关率（随手玩的机器人）自动挑 cap、bury 和发牌种子，写回 gen.json（--fast 少打几局；--retune 全部重挑）
-  let pick = { bury: row.bury, seed: row.seed ?? 0, cap: row.cap };
+  let pick = { bury: row.bury, seed: row.deal ?? 0, cap: row.cap };
   if ((row.bury === undefined || opt.retune) && row.pass !== undefined) {
     pick = tune(row, model);
     row.bury = pick.bury;
-    row.seed = pick.seed;
+    row.deal = pick.seed;
     row.cap = pick.cap;
     tuned = true;
   }

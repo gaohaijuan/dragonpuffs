@@ -782,6 +782,21 @@ describe('体素玩法：关卡格式和自动配队（level.ts）', () => {
     assert.equal(buried.queue[0].color, 2);
   });
 
+  it('mix：随机打乱发牌顺序（同一个种子结果一样，只换顺序不改炮台）；mix = 0 和不写一样', () => {
+    const base = parseLevel({ id: 1, size: [6, 7, 6], layers: tower(), cols: 2, queue: [[0, 96], [1, 76], [2, 80]] }).level;
+    assert.ok(base);
+    const plain = buildQueue(base, { cap: 20, minAmmo: 6, bury: 0, seed: 3 });
+    const zero = buildQueue(base, { cap: 20, minAmmo: 6, bury: 0, seed: 3, mix: 0 });
+    const a = buildQueue(base, { cap: 20, minAmmo: 6, bury: 0, seed: 3, mix: 0.8 });
+    const b = buildQueue(base, { cap: 20, minAmmo: 6, bury: 0, seed: 3, mix: 0.8 });
+    assert.ok(plain && zero && a && b);
+    assert.deepEqual(zero.queue, plain.queue);
+    assert.deepEqual(a.queue, b.queue);
+    assert.deepEqual(ammoBy(a.queue), ammoBy(plain.queue));
+    assert.notDeepEqual(a.queue, plain.queue);
+    assert.ok(fromParams({ id: 3, size: '2x2x1', layers: '01|0.', cols: 2, mix: 2 }, 9).issues.some((i) => i.msg.includes('mix')));
+  });
+
   it('数值表一行的写法：size「2x2x1」、layers 简写、view「5,10」、queue 简写；写错的报出来', () => {
     const r = fromParams({ id: 3, size: '2x2x1', layers: '01|0.', view: '0,6', queue: '0:2 1:1', cols: 2 }, 9);
     assert.deepEqual(r.issues, []);

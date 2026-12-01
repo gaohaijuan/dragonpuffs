@@ -20,7 +20,7 @@ import {
 } from './types';
 
 /** 没写时的默认值 */
-export const DEFAULTS = { cols: 2, bays: DEFAULT_BAYS, cap: 40, minAmmo: 6, bury: 0, depth: 3 };
+export const DEFAULTS = { cols: 2, bays: DEFAULT_BAYS, cap: 40, minAmmo: 6, bury: 0, mix: 0, depth: 3 };
 
 /** 方块的默认颜色（像素图转关卡时按最近的颜色归类；和主题表 pieces 的默认值一致） */
 export const PIECE_COLORS = ['#E62739', '#2E86F5', '#FFD62B', '#22B14C', '#8A3FE6', '#FF8A1C', '#FF9CC6', '#25C9D6', '#F7F2E8', '#2D3048', '#7D4526', '#A6D934'];
@@ -180,7 +180,7 @@ export function splitAmmo(n: number, cap: number, minAmmo: number): number[] {
  * 顺序一行一行发进备选区，所以每列从前往后就是能打通的顺序。bury 越大，越把靠后才用得上的炮台往前埋（越难）。
  * 返回 null = 搭不出来（模型里有从哪个角度都看不见的死角）。
  */
-export function buildQueue(base: Omit<VoxelLevel, 'queue'>, opts: { cap: number; minAmmo: number; bury: number; seed: number }): { queue: UnitDef[]; order: UnitDef[] } | null {
+export function buildQueue(base: Omit<VoxelLevel, 'queue'>, opts: { cap: number; minAmmo: number; bury: number; seed: number; mix?: number }): { queue: UnitDef[]; order: UnitDef[] } | null {
   const counts = colorCounts(base.layers);
   const pool: number[][] = counts.map((n) => splitAmmo(n, opts.cap, opts.minAmmo));
   const total = pool.reduce((a, p) => a + p.length, 0);
@@ -227,7 +227,15 @@ export function buildQueue(base: Omit<VoxelLevel, 'queue'>, opts: { cap: number;
   const keyed = order.map((u, k) => {
     const [a, r] = rngStep(rng);
     rng = a;
-    return { u, key: k * (1 - opts.bury) + (n - 1 - k) * opts.bury + (opts.bury > 0 ? r * 1.5 : 0), k };
+    // mix：每台随机往前、往后挪最多 mix × n 个位置（把要等里面露出来才打得到的炮台混到前排，bury 只是整体倒序）
+    const mix = opts.mix ?? 0;
+    let r2 = 0.5;
+    if (mix > 0) {
+      const [a2, x] = rngStep(rng);
+      rng = a2;
+      r2 = x;
+    }
+    return { u, key: k * (1 - opts.bury) + (n - 1 - k) * opts.bury + (opts.bury > 0 ? r * 1.5 : 0) + (mix > 0 ? (r2 - 0.5) * 2 * mix * n : 0), k };
   });
   keyed.sort((p, q2) => p.key - q2.key || p.k - q2.k);
   return { queue: keyed.map((x) => x.u), order };
@@ -240,6 +248,8 @@ function withQueue(o: Record<string, unknown>, issues: ImportIssue[], where: str
   const cap = num(o.cap) ?? DEFAULTS.cap;
   const minAmmo = num(o.minAmmo) ?? DEFAULTS.minAmmo;
   const bury = num(o.bury) ?? DEFAULTS.bury;
+  const mix = num(o.mix) ?? DEFAULTS.mix;
+  if (!(mix >= 0 && mix <= 1)) return void issues.push({ level: 'error', where, msg: `mix（随机打乱多少）要在 0–1 之间：${mix}` });
   if (!(cap >= 1 && cap <= MAX_AMMO)) return void issues.push({ level: 'error', where, msg: `cap（一台炮最多几发）要在 1–${MAX_AMMO} 之间：${cap}` });
   if (!(bury >= 0 && bury <= 1)) return void issues.push({ level: 'error', where, msg: `bury（把后用的炮台往前埋多少）要在 0–1 之间：${bury}` });
   // 先拿一个占位的炮台列表过一遍校验，只看模型对不对
@@ -253,14 +263,14 @@ function withQueue(o: Record<string, unknown>, issues: ImportIssue[], where: str
     for (const x of probe) issues.push(x);
     return;
   }
-  const built = buildQueue(base, { cap, minAmmo, bury, seed });
+  const built = buildQueue(base, { cap, minAmmo, bury, seed, mix });
   if (!built) return void issues.push({ level: 'error', where, msg: '自动配炮台没配出来：模型里有从哪个角度都打不到的方块（被包死的空腔、太深的窄缝）' });
   o.queue = built.queue.map((u) => [u.color, u.ammo]);
 }
 
 /**
  * 玩法数值表的一行 → 一关。列：id、kind、size（如 6x7x6）、layers（层用 | 行用 / 隔开）、cols、bays、merge、view（如 5,10）、
- * queue（如「0:45 1:45」；不写就自动配）、cap、minAmmo、bury、pass、coins（docs/levels-format.md）
+ * queue（如「0:45 1:45」；不写就自动配）、cap、minAmmo、bury、mix、pass、coins（docs/levels-format.md）
  */
 export function fromParams(row: Record<string, unknown>, seed: number): { level: VoxelLevel | null; issues: ImportIssue[] } {
   const issues: ImportIssue[] = [];
