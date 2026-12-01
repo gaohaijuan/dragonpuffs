@@ -161,19 +161,18 @@ export class ShopPage extends Page {
 
   /** 角标：红色小牌子压在卡的左上角 */
   private badge(parent: Node, label: string, w: number, h: number): void {
-    const t = text(null, label, 24);
-    const tw = Math.max(110, Math.min(220, t.string.length * 24 + 36));
-    const b = rounded(parent, tw, 44, 22, BADGE_RED, 255, 'badge');
-    at(b, -w / 2 + tw / 2 + 10, h / 2 - 4);
+    // rounded() 的节点整体缩放过，字不能挂在它下面：牌子和字放进同一个容器
+    const tw = Math.max(120, Math.min(220, label.length * 26 + 40));
+    const b = box('badge', parent, tw, 44);
+    at(b, -w / 2 + tw / 2 + 6, h / 2 - 2);
     b.angle = 4;
-    b.addChild(t.node);
+    rounded(b, tw, 44, 22, BADGE_RED, 255, 'bg');
+    const t = text(b, label, 24, { outline: new Color(150, 20, 50, 255), outlineWidth: 3 });
     fit(t, tw - 20, 24, 16);
   }
 
   private priceBtn(parent: Node, o: OfferDef, w: number, h: number, color: 'green' | 'yellow' = 'green'): Btn {
-    const b = button(parent, { color, w, h, label: Store.priceOf(o), fontSize: Math.round(h * 0.44), onTap: () => void this.buy(o) });
-    if (b.label) fit(b.label, w - 30, Math.round(h * 0.44), 20);
-    return b;
+    return button(parent, { color, w, h, label: Store.priceOf(o), fontSize: Math.round(h * 0.44), onTap: () => void this.buy(o) });
   }
 
   private bundleCard(parent: Node, o: OfferDef, w: number, h: number): Node {
@@ -232,20 +231,20 @@ export class ShopPage extends Page {
     if (o.badge) this.badge(n, tr(o.badge === 'best' ? 'SHOP_BEST' : 'SHOP_POPULAR'), w, h);
     const pct = Offers.bonusPct(App.config.offers, o);
     if (pct > 0) {
-      const t = text(null, tr('OFFER_BONUS', pct), 22);
-      const pill = rounded(n, 104, 40, 20, new Color(52, 209, 124, 255), 255, 'bonus');
-      at(pill, w / 2 - 62, h / 2 - 30);
-      pill.addChild(t.node);
-      fit(t, 92, 22, 14);
+      const pill = box('bonus', n, 112, 40);
+      at(pill, w / 2 - 66, h / 2 - 30);
+      rounded(pill, 112, 40, 20, new Color(52, 209, 124, 255), 255, 'bg');
+      const t = text(pill, tr('OFFER_BONUS', pct), 22, { outline: new Color(20, 110, 60, 255), outlineWidth: 3 });
+      fit(t, 100, 22, 14);
     }
     // 金币堆：档位越高越大、越多
     const pile = coinPile(n, Math.min(5, 1 + tier));
-    at(pile, 0, 34);
+    at(pile, 0, 58);
     pile.setScale(0.8 + Math.min(tier, 5) * 0.06, 0.8 + Math.min(tier, 5) * 0.06, 1);
     const amt = text(n, fmt(o.coins ?? 0), 40, { outline: INK, outlineWidth: 5 });
-    at(amt.node, 0, -34);
-    const b = this.priceBtn(n, o, w - 44, 80);
-    at(b.node, 0, -h / 2 + 52);
+    at(amt.node, 0, -16);
+    const b = this.priceBtn(n, o, w - 44, 76);
+    at(b.node, 0, -h / 2 + 50);
     return n;
   }
 

@@ -1,7 +1,8 @@
 // 局内流程（外壳，换玩法照用）：开局说明、第一步、道具、暂停 / 离开、复活 / 失败、过关结算。
 // 界面只调这里，这里调 core；存档在关键节点立即写。玩法相关的只有三处，都从玩法块取：道具效果（GameView.useSkill）、
 // 失败原因的文案（GameplayModule.loseKey / reviveKey）、开局说明的配图（tipArt）。
-import { Sprite, tween } from 'cc';
+import { Color, Node, Sprite, tween } from 'cc';
+import type { OfferDef } from '../core/config';
 import * as Album from '../core/meta/album';
 import * as Cards from '../core/meta/cards';
 import * as Daily from '../core/meta/daily';
@@ -9,6 +10,7 @@ import * as DailyChallenge from '../core/meta/dailyChallenge';
 import * as LevelChest from '../core/meta/levelChest';
 import * as Lives from '../core/meta/lives';
 import * as Meta from '../core/meta/meta';
+import * as Offers from '../core/meta/offers';
 import * as PlayerData from '../core/meta/playerData';
 import type { CardResult } from '../core/meta/save';
 import * as Settle from '../core/meta/settle';
@@ -24,7 +26,7 @@ import { adNow, now, today } from '../services/clock';
 import { clearRun, clearRunLater, pendingRun } from '../services/run';
 import { gameplay } from '../ui/gameHost';
 import { tr } from '../ui/i18n';
-import { COLOR, at, button, img, progressBar, text } from '../ui/kit';
+import { COLOR, at, box, button, fit, img, progressBar, rounded, text } from '../ui/kit';
 import { levelKind, potsOf } from '../ui/levelKind';
 import { fadeTo } from '../ui/motion';
 import * as fx from '../ui/fx';
@@ -537,7 +539,7 @@ function stuckPopup(g: PlayPage, why: string): void {
 /**
  * 复活（docs/11 第 4 节）：标题是失败原因 →「就差一点了」+ 已完成几成（进度条）→ 一句效果 →
  * 主按钮金币继续（价格逐次上涨，shell_ui.lose.reviveCoinsBy）→ 次按钮看广告继续（每关一次、拉得到才有）→「放弃」。
- * 礼包位（失败礼包）等接了内购再加：有 'iap' 能力时出现在主按钮上面
+ * 礼包位（失败礼包，docs/11 第 4 节）：有内购能力、到了 from 关时出现；金币不够时顶到主按钮上面
  */
 function revivePopup(g: PlayPage): void {
   g.paused = true;
@@ -547,17 +549,22 @@ function revivePopup(g: PlayPage): void {
   const list = cfg.reviveCoinsBy && cfg.reviveCoinsBy.length > 0 ? cfg.reviveCoinsBy : [cfg.reviveCoins];
   const price = list[Math.min(g.revives, list.length - 1)];
   const byAd = !g.adRevived && offerAd('rv_revive');
-  const p = openPopup({ w: 640, h: 780, title: tr(mod.loseKey(reason)), noClose: true });
+  // 失败礼包（docs/11 第 4 节第 3 条）：有内购、到了 from 关才有；金币不够时它顶到主按钮的位置
+  const offer = g.arg.daily ? undefined : Store.visible('fail', g.arg.level)[0];
+  const short = App.save.data.coins < price;
+  const extra = offer ? 176 : 0;
+  const top = extra / 2;
+  const p = openPopup({ w: 640, h: 780 + extra, title: tr(mod.loseKey(reason)), noClose: true });
   const close = text(p.body, tr('REVIVE_SO_CLOSE'), 46, { color: COLOR.yellow });
-  at(close.node, 0, 250);
+  at(close.node, 0, 250 + top);
   const ratio = g.view?.doneRatio?.();
   if (ratio !== undefined) {
     const bar = progressBar(p.body, 460, 40, 'green');
-    at(bar.node, 0, 160);
+    at(bar.node, 0, 160 + top);
     bar.set(0);
     const pct = Math.floor(Math.max(0, Math.min(0.99, ratio)) * 100);
     const label = text(p.body, tr('UI_DONE_PCT', 0), 34);
-    at(label.node, 0, 100);
+    at(label.node, 0, 100 + top);
     // 进度条从 0 涨上去：「差一点」要让人看见
     const t = { v: 0 };
     tween(t)
@@ -569,7 +576,7 @@ function revivePopup(g: PlayPage): void {
       .start();
   }
   const line = text(p.body, tr(mod.reviveKey(reason)), 32, { width: 540 });
-  at(line.node, 0, 20);
+  at(line.node, 0, 20 + top);
   const done = (by: string): void => {
     p.close();
     g.paused = false;
@@ -597,9 +604,42 @@ function revivePopup(g: PlayPage): void {
       done('coins');
     },
   });
-  at(coins.node, 0, -110);
+  let y = -52 + top;
+  const placeCoins = (): void => {
+    at(coins.node, 0, y - 58);
+    y -= 116 + 20;
+  };
+  const placeOffer = (): void => {
+    if (!offer) return;
+    const card = failOfferCard(p.body, offer, () => {
+      void (async () => {
+        ui.busy(true);
+        let r: Store.BuyOutcome;
+        try {
+          r = await Store.buy(offer, 'fail');
+        } finally {
+          ui.busy(false);
+        }
+        if (r.status === 'ok') {
+          ui.toast(tr('IAP_THANKS'));
+          ui.refresh();
+          done('iap');
+        } else if (r.status === 'cancel') ui.toast(tr('IAP_CANCELLED'));
+        else if (r.status === 'pending') ui.toast(tr('IAP_PENDING'));
+        else if (r.status === 'error') ui.toast(tr('IAP_FAILED'));
+      })();
+    });
+    at(card, 0, y - 78);
+    y -= 156 + 20;
+  };
+  if (offer && short) {
+    placeOffer();
+    placeCoins();
+  } else {
+    placeCoins();
+    placeOffer();
+  }
   fx.breathe(coins.node, 0.035, 1.2);
-  let y = -110 - 116 / 2 - 20;
   if (byAd) {
     const ad = button(p.body, {
       color: 'yellow',
@@ -629,6 +669,30 @@ function revivePopup(g: PlayPage): void {
     },
   });
   at(give.node, 0, y - 46);
+}
+
+/** 失败礼包卡：暖色底，左边内容图标（金币 + 道具），中间名字和一句说明，右边价格键 */
+function failOfferCard(parent: Node, o: OfferDef, onBuy: () => void): Node {
+  const w = 540;
+  const h = 156;
+  const n = box('failOffer', parent, w, h);
+  rounded(n, w, h, 28, new Color(0, 0, 0, 255), 60, 'shadow').setPosition(0, -5, 0);
+  rounded(n, w, h, 28, new Color(232, 122, 40, 255), 255, 'edge');
+  rounded(n, w - 8, h - 12, 24, new Color(255, 244, 222, 255), 255, 'face').setPosition(0, 2, 0);
+  const items = Offers.contents(o);
+  items.slice(0, 4).forEach((it, i) => {
+    const ic = img(n, it.kind === 'coin' ? 'icon/coin' : `icon/skill_${it.skill}`, 54, 54, 'ic');
+    at(ic, -w / 2 + 44 + (i % 2) * 58, 30 - Math.floor(i / 2) * 60);
+  });
+  const ink = new Color(120, 52, 16, 255);
+  const title = text(n, tr(o.name), 34, { color: ink, align: 'left', shadow: false });
+  at(title.node, -w / 2 + 160, 30);
+  fit(title, 200, 34, 22);
+  const desc = text(n, tr('OFFER_FAIL_DESC'), 20, { color: new Color(150, 90, 50, 255), align: 'left', shadow: false, width: 200 });
+  at(desc.node, -w / 2 + 160, -24);
+  const b = button(n, { color: 'purple', w: 170, h: 84, label: Store.priceOf(o), fontSize: 34, onTap: onBuy });
+  at(b.node, w / 2 - 22 - 85, 0);
+  return n;
 }
 
 /** 失败：难过的图 + 原因 +「生命 −1」（扣了才写）+ 绿色「重试」+ 蓝色「回主页」；每日挑战回挑战页走再试流程 */
