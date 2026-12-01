@@ -127,8 +127,8 @@ export class VoxelModel {
       node.addComponent(UIMeshRenderer);
       this.faces.push({ node, mr, mesh: null, shared: mat, mat: mr.getMaterialInstance(0) ?? mat, data: emptyFaceMesh(maxQuads), light: -2 });
     }
-    this.setYaw(0);
     this.flush();
+    this.setYaw(0);
   }
 
   private uiNode(name: string, parent: Node): Node {
@@ -195,6 +195,8 @@ export class VoxelModel {
       if (!f.mesh) {
         const max = f.data.indices.length / 6;
         f.mesh = utils.MeshUtils.createDynamicMesh(0, geo, undefined, { maxSubMeshes: 1, maxSubMeshVertices: max * 4, maxSubMeshIndices: max * 6 });
+        // 节点关着的时候设网格，MeshRenderer 不建子模型，之后再打开也不补（画不出来）：先打开再设
+        f.node.active = true;
         f.mr.mesh = f.mesh;
       } else {
         f.mesh.updateSubMesh(0, geo);
