@@ -19,7 +19,8 @@ function dayIcon(d: SignInDay): [string, string] {
   if (d.chest) return ['icon/chest', tr('SIGNIN_CHEST')];
   if (d.coins) return ['icon/coin', fmt(d.coins)];
   if (d.wheel) return ['icon/entry_wheel', `+${d.wheel}`];
-  if (d.skill) return ['icon/skill_hint', `×${d.skill}`];
+  // 随机发一个道具：格子上画本作第一个道具（底座原来写死排序玩法的「提示」图标）
+  if (d.skill) return [`icon/skill_${App.config.eco.skills.order[0] ?? 'pick'}`, `×${d.skill}`];
   return ['icon/gift', ''];
 }
 

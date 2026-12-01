@@ -37,6 +37,14 @@ describe('配置和资源对得上', () => {
     });
   });
 
+  it('签到不送没开的系统的东西（转盘次数要转盘开着）', () => {
+    // features 里 ≥ 99999 = 这一作不开（安卓实测：第 5 天送转盘次数，可转盘没开，奖励白送）
+    const wheelOn = (ECO.features.wheel ?? 0) < 99999;
+    ECO.signInDays.forEach((d, i) => {
+      if (d.wheel !== undefined) assert.ok(wheelOn, `signInDays[${i}] 送转盘次数，但转盘没开（features.wheel）`);
+    });
+  });
+
   it('每个每日任务有文案', () => {
     for (const t of ECO.tasks?.pool ?? []) assert.ok(hasKey(`TASK_NAME_${t.id.toUpperCase()}`), `文案 TASK_NAME_${t.id.toUpperCase()}`);
   });
