@@ -1,6 +1,6 @@
 // 金币的账（./run.sh eco-sim）：用游戏里真实的发奖代码，按「一个活跃玩家每天打几关」跑若干天，
 // 看一天挣多少金币、道具要花多少、金币不够时要看几次广告。动 economy.json 的金币、价格、奖励前后都要跑（docs/01）。
-// 用法：./run.sh eco-sim [--days=30] [--levels=10] [--win=0.7] [--items=1] [--runs=20] [--no-ads] [--pay=0.6] [--save=0.6] [--eco=<另一份 economy.json>]
+// 用法：./run.sh eco-sim [--days=30] [--levels=10] [--win=0.7] [--items=1] [--runs=20] [--no-ads] [--pay=0.6] [--save=0.6] [--revive=600,1200,2000] [--eco=<另一份 economy.json>]
 //   --win    不用道具一关能过的概率（示例：难度没有尺子量，先给一个数；有了机器人量具就换成量出来的）
 //   --items  输了以后每局最多花几样道具再打（每样把输的概率乘 0.5）
 //   --no-ads 没有广告：金币不够就买不了，只能白打
@@ -64,7 +64,8 @@ const ADS = !flag('no-ads');
 const PAY = Number(arg('pay', '0.6'));
 const SAVE = Number(arg('save', '0.6'));
 const loseCfg = (JSON.parse(readFileSync(join(CONFIG, 'shell_ui.json'), 'utf8')) as { lose: { reviveMax: number; reviveCoins: number; reviveCoinsBy?: number[] } }).lose;
-const revivePrices = loseCfg.reviveCoinsBy?.length ? loseCfg.reviveCoinsBy : [loseCfg.reviveCoins];
+// --revive=600,1200,2000 试别的复活价（不改 shell_ui.json）
+const revivePrices = arg('revive', '') ? arg('revive', '').split(',').map(Number) : loseCfg.reviveCoinsBy?.length ? loseCfg.reviveCoinsBy : [loseCfg.reviveCoins];
 const DECOR = !flag('no-decor') && eco.features.decor !== undefined;
 const RESERVE = Number(arg('decor-reserve', String(Math.max(...eco.skills.order.map((id) => Skills.price(eco, id))))));
 

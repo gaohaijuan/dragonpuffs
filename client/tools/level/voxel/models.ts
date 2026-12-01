@@ -188,7 +188,7 @@ function lighthouse(): ModelSpec {
 function fish(): ModelSpec {
   const m = new Canvas3(16, 11, 7);
   ell(m, 9, 5, 3, 6.2, 4.2, 3.0, '5');
-  m.fill((x, y, z) => (x <= 3 && z >= 2 && z <= 4 && Math.abs(y - 5) <= 4 - x * 0.9 + 1 ? '1' : null));
+  m.fill((x, y, z) => (x <= 3 && z === 3 && Math.abs(y - 5) <= 0.6 + (3 - x) * 0.7 ? '1' : null));
   recolor(m, '5', '8', (x) => x === 7 || x === 11);
   box(m, 8, 9, 3, 10, 10, 3, '1');
   stamp(m, '+z', ['X'], 13, 6, { X: '9' });
@@ -675,7 +675,7 @@ function taco(): ModelSpec {
 function koi(): ModelSpec {
   const m = new Canvas3(18, 9, 9);
   ell(m, 9, 4, 4, 7.0, 3.3, 3.0, '8');
-  m.fill((x, y, z) => (x <= 2 && z === 4 && Math.abs(y - 4) <= 4 - x ? '5' : null));
+  m.fill((x, y, z) => (x <= 2 && z === 4 && Math.abs(y - 4) <= 0.6 + (2 - x) * 0.9 ? '5' : null));
   box(m, 8, 7, 4, 11, 8, 4, '5');
   skin(m, (x, y, z, cur) => {
     if (cur !== '8') return null;

@@ -664,8 +664,13 @@ function revivePopup(g: PlayPage): void {
     fontSize: 30,
     label: tr('H_GIVE_UP'),
     onTap: () => {
-      p.close();
-      failPopup(g);
+      // 二次确认（docs/11 第 4 节第 5 条）：有生命系统时提醒会扣一条命；点「继续玩」回到这张弹窗
+      const leave = (): void => {
+        p.close();
+        failPopup(g);
+      };
+      if (Lives.enabled(App.config.eco) && !g.arg.daily) confirmLeave(leave);
+      else leave();
     },
   });
   at(give.node, 0, y - 46);
