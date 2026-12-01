@@ -16,7 +16,7 @@ import { now } from '../services/clock';
 import * as fx from '../ui/fx';
 import { gameplay, type GameHost, type GameView } from '../ui/gameHost';
 import { language, tr } from '../ui/i18n';
-import { artNumber, at, blockInput, box, capsule, COLOR, fit, fmtCoins, fxImg, img, lazyImg, onTap, opacity, plate, recycleFx, resizePlate, text, textWidth, tint, keyButton, COINS_SHOWN_MAX, type Capsule } from '../ui/kit';
+import { artNumber, at, blockInput, box, capsule, COLOR, fit, fmtCoins, fxImg, img, lazyImg, onTap, opacity, plate, recycleFx, resizePlate, slice, text, textWidth, tint, keyButton, COINS_SHOWN_MAX, type Capsule } from '../ui/kit';
 import { KIND_STYLE, kindBanner, kindTag, levelKind, potsOf } from '../ui/levelKind';
 import { onTick, slideIn, toLocal, worldOf } from '../ui/motion';
 import { popupCount } from '../ui/popup';
@@ -24,7 +24,8 @@ import { skillName } from '../ui/popups';
 import { boardFrames, gameFrames, loadFrames, missingFrames } from '../ui/res';
 import { Screen } from '../ui/screen';
 import { Page, ui } from '../ui/shell';
-import { pal } from '../ui/theme';
+import { btnColor, btnDepth, pal } from '../ui/theme';
+import type { ButtonColor } from '../core/theme';
 import * as Flow from './flow';
 
 export interface PlayArg {
@@ -38,7 +39,7 @@ export interface PlayArg {
   resume?: boolean;
 }
 
-const SKILL_S = 112;
+const SKILL_S = 120;
 const SKILL_GAP = 30;
 const BADGE_H = 38;
 
@@ -305,24 +306,34 @@ export class PlayPage extends Page implements GameHost {
     this.counter = null;
     this.counterPlate = null;
     const mod = gameplay();
-    // 背景：主题表的首页背景铺满 + 主题的压暗色薄薄一层，场地跳出来
-    const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    const bgPath = App.config.theme.images.homeBg ?? 'bg/home';
-    lazyImg(this.bg, bgPath, (bgH * 1024) / 1536, bgH);
-    const veil = tint(this.bg, Screen.W, Screen.H, pal('dim'), 'veil');
-    opacity(veil).opacity = 70;
+    // 背景：玩法块自己画（docs/11 第 2 节）；不画就用主题表的首页背景铺满 + 主题的压暗色薄薄一层
+    const kindNow = this.arg.daily ? 'normal' : levelKind(this.arg.level);
+    if (mod.backdrop) mod.backdrop(this.bg, Screen.W, Math.max(Screen.H, Screen.W * 1.5), kindNow);
+    else {
+      const bgH = Math.max(Screen.H, Screen.W * 1.5);
+      const bgPath = App.config.theme.images.homeBg ?? 'bg/home';
+      lazyImg(this.bg, bgPath, (bgH * 1024) / 1536, bgH);
+      const veil = tint(this.bg, Screen.W, Screen.H, pal('dim'), 'veil');
+      opacity(veil).opacity = 70;
+    }
 
     // ---- 顶栏：金币 · 关卡号 + 难度牌 · 设置键（微信有胶囊时挪到胶囊那一行，设置键在最左）
-    const hudY = Screen.cap ? Screen.headY : Screen.top - (Screen.notchTop > 0 ? 33 + 8 : 52);
-    const key = Screen.cap ? Screen.headH + 4 : 74;
-    const gearX = Screen.cap ? -Screen.W / 2 + 24 + key / 2 : Screen.W / 2 - 24 - key / 2;
+    // docs/11 第 2 节：左设置、中关卡号胶囊、右金币（微信有胶囊时照旧：设置、金币、关卡号挤在胶囊那一行）
+    const hudY = Screen.cap ? Screen.headY : Screen.top - (Screen.notchTop > 0 ? 33 + 14 : 58);
+    const key = Screen.cap ? Screen.headH + 4 : 84;
+    const gearX = -Screen.W / 2 + 24 + key / 2;
     at(keyButton(this.hud, 'blue', 'kit/ic_gear', key, () => Flow.pause(this)), gearX, hudY);
-    const capH = Screen.cap ? Screen.headH : 66;
-    const coinsX0 = Screen.cap ? gearX + key / 2 + 10 : -Screen.W / 2 + 24;
+    const capH = Screen.cap ? Screen.headH : 62;
     this.coinsCap = capsule(this.hud, Math.round((196 * capH) / 66), capH, 'icon/coin', fmtCoins(App.save.data.coins), Math.round((34 * capH) / 66), 'skin/f_hud', String(COINS_SHOWN_MAX));
     const cw0 = (this.coinsCap.node.getComponent(UITransform) as UITransform).width;
-    at(this.coinsCap.node, coinsX0 + cw0 / 2, hudY);
-    this.levelTitle(hudY, coinsX0 + cw0);
+    if (Screen.cap) {
+      const coinsX0 = gearX + key / 2 + 10;
+      at(this.coinsCap.node, coinsX0 + cw0 / 2, hudY);
+      this.levelTitle(hudY, coinsX0 + cw0);
+    } else {
+      at(this.coinsCap.node, Screen.W / 2 - 24 - cw0 / 2, hudY);
+      this.levelPill(hudY);
+    }
 
     // ---- 目标与步数面板（玩法要的话）：左边目标（图标 + 还差几个），右边步数圆牌
     const gs = mod.goalsOf(this.lv);
@@ -366,20 +377,21 @@ export class PlayPage extends Page implements GameHost {
       below = panelY - panelH / 2 - 14;
     }
 
-    // ---- 道具栏：贴着底部安全区，深色托盘
-    const skillY = Screen.bottom + (Screen.safeBottom > 0 ? 12 : 28) + SKILL_S / 2;
+    // ---- 道具栏（docs/11 第 2 节）：底部一条浅色带，圆形道具键半个压在带子上沿，不写道具名
+    const bandH = Math.round(SKILL_S * 0.62) + (Screen.safeBottom > 0 ? Screen.safeBottom : 10);
+    const skillY = Screen.bottom + bandH - 8;
     const ids = mod.skills.map((s) => s.id).filter((sid) => Skills.ids(App.config.eco).includes(sid));
     let tray: Node | null = null;
     if (ids.length > 0) {
-      const trayW = ids.length * SKILL_S + (ids.length - 1) * SKILL_GAP + 48;
-      tray = plate(this.hud, 'skin/f_dock', trayW, SKILL_S + 28, 'tray');
-      at(tray, 0, skillY);
-      opacity(tray).opacity = 200;
-      ids.forEach((sid, i) => this.buildSkill(sid, (i - (ids.length - 1) / 2) * (SKILL_S + SKILL_GAP), skillY));
+      tray = tint(this.hud, Screen.W, bandH, pal('panel'), 'tray');
+      at(tray, 0, Screen.bottom + bandH / 2);
+      opacity(tray).opacity = 70;
+      const gap = Math.min(SKILL_GAP + 16, (Screen.W - 40 - ids.length * SKILL_S) / Math.max(1, ids.length - 1));
+      ids.forEach((sid, i) => this.buildSkill(sid, (i - (ids.length - 1) / 2) * (SKILL_S + gap), skillY));
     }
 
-    // ---- 连击计：道具栏上面一行（放在特效层，不挡点击）
-    this.comboY = skillY + SKILL_S / 2 + 50;
+    // ---- 连击计：浮在场地上部（特效层，不占版面、不挡点击）
+    this.comboY = below - 70;
     this.comboRow = box('combo', this.fly, 420, 120);
     at(this.comboRow, 0, this.comboY);
     this.comboBadge = box('badge', this.comboRow, 420, 120);
@@ -400,7 +412,7 @@ export class PlayPage extends Page implements GameHost {
 
     // ---- 场地：面板和连击计之间的全部高度
     this.fieldTop = below;
-    this.fieldBottom = this.comboY + 40;
+    this.fieldBottom = skillY + SKILL_S / 2 + 12;
     at(this.feverRays, 0, (this.fieldTop + this.fieldBottom) / 2);
     this.area = { x: 0, y: (this.fieldTop + this.fieldBottom) / 2, w: Screen.W - 20, h: this.fieldTop - this.fieldBottom };
     this.view = mod.createView(this, this.lv);
@@ -410,6 +422,35 @@ export class PlayPage extends Page implements GameHost {
     if (intro) {
       if (panel) slideIn(panel, 60, 0.05, 0.38);
       if (tray) fx.popIn(tray, 0.2, 0.34);
+    }
+  }
+
+  /** 顶栏正中的关卡号胶囊（docs/11 第 2 节）：普通关蓝、难关红、超难紫；难度牌挂在胶囊下沿 */
+  private levelPill(hudY: number): void {
+    const name = this.arg.daily ? tr('UI_TAB_DAILY') : tr('UI_LEVEL', this.arg.level);
+    const kind = this.arg.daily ? 'normal' : levelKind(this.arg.level);
+    const color: ButtonColor = kind === 'boss' ? 'purple' : kind === 'hard' ? 'red' : 'blue';
+    const w = 220;
+    const h = 72;
+    const pill = box('levelPill', this.hud, w, h);
+    at(pill, 0, hudY);
+    const lip = slice(pill, 'kit/round_white', w, h, 'lip');
+    (lip.getComponent(Sprite) as Sprite).color = btnDepth(color);
+    at(lip, 0, -5);
+    const face = slice(pill, 'kit/round_white', w, h - 8, 'face');
+    (face.getComponent(Sprite) as Sprite).color = btnColor(color);
+    at(face, 0, 1);
+    const shine = slice(pill, 'kit/round_white', w - 24, (h - 8) * 0.42, 'shine');
+    at(shine, 0, h * 0.18);
+    opacity(shine).opacity = 70;
+    const lv = text(pill, name, 34, { color: COLOR.white, outline: btnDepth(color), outlineWidth: 4 });
+    at(lv.node, 0, 2);
+    fit(lv, w - 30, 34, 22);
+    this.kindTagNode = null;
+    if (kind !== 'normal') {
+      const tag = kindTag(this.hud, kind, 36);
+      at(tag, 0, hudY - h / 2 - 16);
+      this.kindTagNode = tag;
     }
   }
 
@@ -434,28 +475,38 @@ export class PlayPage extends Page implements GameHost {
     this.kindTagNode = tag;
   }
 
+  /** 一个圆形道具键（docs/11 第 2 节）：投影、深色下沿、浅色面、顶上一道高光；数量徽章在右下，不写道具名 */
   private buildSkill(id: string, x: number, y: number): void {
     const S = SKILL_S;
-    const node = plate(this.hud, 'skin/f_skill', S, S, id);
+    const node = box(id, this.hud, S, S);
     at(node, x, y);
-    const icon = img(node, `icon/skill_${id}`, 78, 78, 'icon');
-    at(icon, 0, 12);
-    const name = text(node, skillName(id), 22);
-    at(name.node, 0, -38);
-    fit(name, S - 10, 22, 15);
+    const shadow = img(node, 'kit/circle_white', S * 0.96, S * 0.96, 'shadow');
+    (shadow.getComponent(Sprite) as Sprite).color = new Color(0, 0, 0, 255);
+    opacity(shadow).opacity = 70;
+    at(shadow, 0, -S * 0.07);
+    const rim = img(node, 'kit/circle_white', S, S, 'rim');
+    (rim.getComponent(Sprite) as Sprite).color = btnDepth('blue');
+    const face = img(node, 'kit/circle_white', S * 0.86, S * 0.86, 'face');
+    at(face, 0, S * 0.035);
+    const shine = img(node, 'kit/circle_white', S * 0.6, S * 0.3, 'shine');
+    at(shine, 0, S * 0.24);
+    opacity(shine).opacity = 90;
+    const icon = img(node, `icon/skill_${id}`, S * 0.62, S * 0.62, 'icon');
+    at(icon, 0, S * 0.03);
+    const name = box('name', node);
     const badge = plate(node, 'skin/f_tag_hard', BADGE_H * 1.2, BADGE_H, 'badge');
-    at(badge, S / 2 - 12, S / 2 - 8);
+    at(badge, S / 2 - 14, -S / 2 + 16);
     const count = text(badge, '', 24, { outline: null });
     at(count.node, 0, 2);
-    const plus = keyButton(node, 'green', 'kit/ic_plus', 42, null, 0.56);
-    at(plus, S / 2 - 12, S / 2 - 10);
+    const plus = keyButton(node, 'green', 'kit/ic_plus', 46, null, 0.56);
+    at(plus, S / 2 - 12, -S / 2 + 14);
     const lock = box('lock', node, S, S);
-    at(img(lock, 'kit/ic_lock', 40, 40, 'icon'), 0, 12);
-    const lockLabel = text(lock, tr('H_ENTRY_LOCKED', Skills.unlockLevel(App.config.eco, id)), 20);
-    at(lockLabel.node, 0, -38);
-    fit(lockLabel, S - 8, 22, 14);
+    at(img(lock, 'kit/ic_lock', 44, 44, 'icon'), 0, 8);
+    const lockLabel = text(lock, tr('H_ENTRY_LOCKED', Skills.unlockLevel(App.config.eco, id)), 22);
+    at(lockLabel.node, 0, -S / 2 - 4);
+    fit(lockLabel, S + 10, 22, 14);
     onTap(node, () => Flow.useSkill(this, id), { press: 0.9 });
-    this.skills.set(id, { node, icon, count, badge, plus, lock, name: name.node });
+    this.skills.set(id, { node, icon, count, badge, plus, lock, name });
   }
 
   /** 技能键：没解锁灰 + 锁；有库存写数量，免费写「免费」，没有了换绿色加号（点了去买）；正在瞄准的那个呼吸；现在没效果的变灰 */
@@ -478,7 +529,7 @@ export class PlayPage extends Page implements GameHost {
       fit(v.count, SKILL_S - 26, 24, 16);
       const bw = Math.max(BADGE_H * 1.15, Math.round(textWidth(v.count) + 22));
       resizePlate(v.badge, bw, BADGE_H);
-      at(v.badge, SKILL_S / 2 - bw / 2 + 10, SKILL_S / 2 - 8);
+      at(v.badge, SKILL_S / 2 - bw / 2 + 8, -SKILL_S / 2 + 16);
       const glow = this.targeting === id || this.nudged.has(id);
       Tween.stopAllByTarget(v.icon);
       v.icon.setScale(1, 1, 1);
@@ -602,7 +653,7 @@ export class PlayPage extends Page implements GameHost {
       return;
     }
     const bar = plate(this.fly, 'skin/f_hud', Math.min(640, Screen.W - 40), 84, 'targetHint');
-    at(bar, 0, this.fieldBottom + 6);
+    at(bar, 0, this.fieldTop - 50);
     const l = text(bar, tr(key), 30);
     at(l.node, -24, 0);
     fit(l, Math.min(640, Screen.W - 40) - 120, 30, 20);
@@ -626,6 +677,10 @@ export class PlayPage extends Page implements GameHost {
       if (Array.from(this.nudged).join(',') !== was) this.pointSkill(nudge?.find((id) => this.nudged.has(id) && !(this.view?.skillOff?.(id) ?? false)) ?? null);
     }
     this.refreshSkills();
+  }
+
+  requestSkill(id: string): void {
+    if (this.skills.has(id)) Flow.useSkill(this, id);
   }
 
   levelId(): number {

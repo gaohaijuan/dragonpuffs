@@ -8,6 +8,7 @@ import * as fx from '../../ui/fx';
 import { rules, saveCodec } from './rules/index';
 import type { VoxelLevel } from './rules/types';
 import { VoxelField, unitImg } from './view/field';
+import { backdrop } from './view/stage';
 
 /** 首页主视觉：几条小龙排成两排，慢慢飘、轮流颤一下（不抢「开始」按钮） */
 function homeHero(parent: Node, w: number, h: number): Node {
@@ -62,6 +63,7 @@ export const gameplay: GameplayModule = {
   ],
   createView: (host, level) => new VoxelField(host, level as VoxelLevel),
   goalsOf: () => [],
+  backdrop: (parent, w, h, kind) => backdrop(parent, w, h, kind),
   homeHero,
   tipArt,
   loseKey: () => 'UI_LOSE_JAM',

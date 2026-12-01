@@ -8,7 +8,7 @@ import * as E from '../../../core/fx/easing';
 import { feedback, sound } from '../../../ui/feedback';
 import * as fx from '../../../ui/fx';
 import type { GameHost, GameView, GoalView } from '../../../ui/gameHost';
-import { at, box, img, onTap, opacity, progressBar, setSlice, slice, text, type Bar } from '../../../ui/kit';
+import { at, box, img, onTap, opacity, slice, text } from '../../../ui/kit';
 import { tr } from '../../../ui/i18n';
 import { jiggle, land } from '../../../ui/motion';
 import { getTheme } from '../../../ui/theme';
@@ -35,6 +35,7 @@ import {
 import { fingerAt, flyAway, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
 import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
 import { UnitSprite } from './unit';
+import { bayPad, paintPad, type PadState } from './stage';
 
 interface Shot {
   bay: number;
@@ -76,8 +77,6 @@ export class VoxelField implements GameView {
   private unitLayer!: Node;
   private shotLayer!: Node;
   private tipLayer!: Node;
-  private bar!: Bar;
-  private barText!: Label;
   private readonly total: number;
   /** 画面上已经碎掉几块（进度条跟它走） */
   private gone = 0;
@@ -85,6 +84,8 @@ export class VoxelField implements GameView {
   private readonly units = new Map<number, UnitSprite>();
   private bayUnits: (UnitSprite | null)[] = [];
   private pads: Node[] = [];
+  /** 现在亮着几个栖位（加位时新亮的那格要弹一下） */
+  private openPads = 0;
   private moreTags: Label[] = [];
   private clock = 0;
   private animEnd = 0;
@@ -129,30 +130,24 @@ export class VoxelField implements GameView {
   // ---------------------------------------------------------------- 搭场地
 
   private build(): void {
+    // docs/11 第 2 节：雕像约 47%、栖位约 9%、备选区约 23%（道具栏、顶栏是外壳的）
     const a = this.host.area;
     const top = a.y + a.h / 2;
     const bottom = a.y - a.h / 2;
     const cols = this.level.cols;
-    this.rows = a.h >= this.num('tallAt', 1040) ? 3 : 2;
-    this.colW = Math.min(this.num('colMax', 148), (a.w - 24) / cols);
-    this.U = Math.min(this.num('unit', 116), this.colW - 14);
-    this.rowGap = this.U * 0.8;
-    const lanesH = this.U + (this.rows - 1) * this.rowGap + 34;
+    this.rows = a.h >= this.num('tallAt', 820) ? 3 : 2;
+    this.colW = Math.min(this.num('colMax', 150), (a.w - 24) / cols);
+    this.U = Math.min(this.num('unit', 112), this.colW - 18);
+    this.rowGap = this.U * this.num('rowGap', 0.86);
+    const lanesH = this.U + (this.rows - 1) * this.rowGap + 18;
     this.lanesTop = bottom + lanesH;
-    this.baySize = Math.min(this.num('bay', 128), (a.w - 20) / MAX_BAYS - 8);
-    const baysH = this.baySize + 20;
-    this.baysY = this.lanesTop + 4 + baysH / 2;
-    const barH = 46;
-    const modelBottom = this.lanesTop + 4 + baysH + 6;
-    const modelTop = top - barH;
+    this.baySize = Math.min(this.num('bay', 112), (a.w - 24) / MAX_BAYS - 14);
+    const baysH = this.baySize + 26;
+    this.baysY = this.lanesTop + baysH / 2;
+    const modelBottom = this.lanesTop + baysH + 8;
+    const modelTop = top - 6;
     this.modelY = (modelTop + modelBottom) / 2;
     this.modelH = modelTop - modelBottom;
-
-    // ---- 进度条（打掉了几成）
-    this.bar = progressBar(this.node, Math.min(360, a.w - 200), 26, 'green');
-    at(this.bar.node, a.x, top - barH / 2 + 2);
-    this.barText = text(this.node, '0%', 26, { sharp: 2 });
-    at(this.barText.node, a.x + Math.min(360, a.w - 200) / 2 + 44, top - barH / 2 + 2);
 
     // ---- 雕像：背后垫一团柔光（和背景拉开），下面一小片影子
     const g = this.s.grid;
@@ -179,12 +174,14 @@ export class VoxelField implements GameView {
     drag.on(Node.EventType.TOUCH_END, () => (this.dragging = false));
     drag.on(Node.EventType.TOUCH_CANCEL, () => (this.dragging = false));
 
-    // ---- 备选区的底板 + 每个位置一个点击区
+    // ---- 备选区：不画底板，每列一道很淡的轨（docs/11 第 2 节）+ 每个位置一个点击区
     this.padLayer = box('pads', this.node);
-    const panelW = Math.min(a.w, cols * this.colW + 28);
-    const panel = slice(this.padLayer, 'skin/f_card_glass', panelW, lanesH - 6, 'lanes');
-    at(panel, a.x, bottom + lanesH / 2);
-    opacity(panel).opacity = this.num('laneAlpha', 120);
+    for (let c = 0; c < cols; c++) {
+      const x = this.lanePos(c, 0).x;
+      const rail = slice(this.padLayer, 'kit/round_white', this.U * 0.9, lanesH - 4, 'rail');
+      at(rail, x, bottom + lanesH / 2);
+      opacity(rail).opacity = this.num('railAlpha', 14);
+    }
     for (let c = 0; c < cols; c++) {
       for (let k = 0; k < this.rows; k++) {
         const p = this.lanePos(c, k);
@@ -202,29 +199,39 @@ export class VoxelField implements GameView {
     this.tipLayer = box('tips', this.node);
     this.buildBays(false);
     this.buildUnits();
-    this.syncBar();
   }
 
-  /** 栖位的垫子（加位之后重排） */
+  /** 栖位的垫子：一直画满 MAX_BAYS 个位置，开着的亮、没开的是锁着的「+」（点了走加栖位道具）；加位时那一格亮起来 */
   private buildBays(pop: boolean): void {
     const n = this.s.bays.length;
-    const had = this.pads.length;
+    const had = this.openPads;
     for (const p of this.pads) p.destroy();
     this.pads = [];
-    for (let b = 0; b < n; b++) {
+    for (let b = 0; b < MAX_BAYS; b++) {
       const p = this.bayPos(b);
-      const pad = slice(this.padLayer, 'skin/f_slot', this.baySize, this.baySize, `bay${b}`);
-      at(pad, p.x, p.y - this.baySize * 0.04);
+      const pad = bayPad(this.padLayer, this.baySize, b < n ? 'open' : 'locked');
+      at(pad, p.x, p.y);
       this.pads.push(pad);
-      if (pop && b >= had) fx.popIn(pad, 0.05, 0.4);
+      if (b >= n) onTap(pad, () => this.tapLocked(), { press: 0.92, sound: null });
+      if (pop && b < n && b >= had) {
+        fx.popIn(pad, 0.05, 0.4);
+        fx.ring(this.shotLayer, p.x, p.y, this.baySize * 0.4, this.baySize * 1.3, undefined, 0.4);
+      }
     }
+    this.openPads = n;
     while (this.bayUnits.length < n) this.bayUnits.push(null);
-    // 位置变了，已经在位上的龙跟着挪
-    this.bayUnits.forEach((u, b) => {
-      if (!u) return;
-      const p = this.bayPos(b);
-      tween(u.node).to(0.2, { position: new Vec3(p.x, p.y, 0) }, { easing: E.outQuad }).start();
-    });
+  }
+
+  /** 点了锁着的栖位：交给外壳走「加栖位」道具（有货直接用、没货去买 / 看广告） */
+  private tapLocked(): void {
+    if (this.host.isPaused() || this.s.status !== 'playing') return;
+    this.host.requestSkill('bay');
+  }
+
+  /** 栖位垫子换状态（快满变红、复活还原） */
+  private padState(b: number, state: PadState): void {
+    const pad = this.pads[b];
+    if (pad) paintPad(pad, this.baySize, state);
   }
 
   /** 按局面把备选区和栖位上的龙全部重建（开局、续局） */
@@ -256,9 +263,8 @@ export class VoxelField implements GameView {
   }
 
   private bayPos(b: number): { x: number; y: number } {
-    const n = this.s.bays.length;
-    const gap = Math.min(this.baySize + 14, (this.host.area.w - 16) / n);
-    return { x: this.host.area.x + (b - (n - 1) / 2) * gap, y: this.baysY };
+    const gap = Math.min(this.baySize + 14, (this.host.area.w - 16) / MAX_BAYS);
+    return { x: this.host.area.x + (b - (MAX_BAYS - 1) / 2) * gap, y: this.baysY };
   }
 
   private lanePos(c: number, k: number): { x: number; y: number } {
@@ -276,7 +282,7 @@ export class VoxelField implements GameView {
         u.node.active = shown;
         if (!shown) continue;
         const p = this.lanePos(c, k);
-        const sc = k === 0 ? 1 : this.num('backScale', 0.8);
+        const sc = k === 0 ? 1 : this.num('backScale', 0.9);
         u.setDim(k > 0);
         u.node.setSiblingIndex(this.unitLayer.children.length - 1);
         if (anim) tween(u.node).to(0.18, { position: new Vec3(p.x, p.y, 0), scale: new Vec3(sc, sc, 1) }, { easing: E.outBack(1.4) }).start();
@@ -288,12 +294,6 @@ export class VoxelField implements GameView {
       const more = lane.length - this.rows;
       this.moreTags[c].string = more > 0 ? `+${more}` : '';
     });
-  }
-
-  private syncBar(): void {
-    const f = this.total > 0 ? this.gone / this.total : 1;
-    this.bar.set(f);
-    this.barText.string = `${Math.floor(f * 100)}%`;
   }
 
   private mark(t: number): void {
@@ -362,9 +362,9 @@ export class VoxelField implements GameView {
       return;
     }
     if (freeBay(this.s) >= 0) return;
-    for (const pad of this.pads) {
-      setSlice(pad, 'skin/f_slot_warn');
-      fx.delay(pad, 0.4, () => setSlice(pad, 'skin/f_slot'));
+    for (let b = 0; b < this.s.bays.length; b++) {
+      this.padState(b, 'warn');
+      fx.delay(this.pads[b], 0.4, () => this.padState(b, 'open'));
     }
   }
 
@@ -399,7 +399,7 @@ export class VoxelField implements GameView {
           this.mark(0.3);
           break;
         case 'lost':
-          for (const pad of this.pads) setSlice(pad, 'skin/f_slot_warn');
+          for (let b = 0; b < this.s.bays.length; b++) this.padState(b, 'warn');
           break;
       }
     }
@@ -498,7 +498,6 @@ export class VoxelField implements GameView {
     const p = this.model.placeCell(cell);
     this.model.remove(cell);
     this.gone++;
-    this.syncBar();
     popCube(this.shotLayer, p.x, p.y, pieceRgb(color), this.model.cellSize, this.num('popSparks', 2));
     sound('pop1', 0, 0.7);
   }
@@ -611,7 +610,7 @@ export class VoxelField implements GameView {
 
   revive(): void {
     const ev = revive(this.s);
-    for (const pad of this.pads) setSlice(pad, 'skin/f_slot');
+    for (let b = 0; b < this.pads.length; b++) if (b < this.openPads) this.padState(b, 'open');
     this.play(ev);
     this.host.onEvents(ev, false);
     this.host.skillsChanged();
@@ -738,13 +737,16 @@ export class VoxelField implements GameView {
     this.aim = null;
     this.model.setView(this.yawF, this.pitchF);
     this.gone = this.total - s.total;
-    this.syncBar();
     this.buildBays(false);
     this.buildUnits();
   }
 
   steps(): number {
     return this.s.deploys;
+  }
+
+  doneRatio(): number {
+    return this.total > 0 ? 1 - this.s.total / this.total : 1;
   }
 
   cleared(): number {

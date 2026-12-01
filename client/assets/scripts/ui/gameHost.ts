@@ -2,7 +2,7 @@
 // 局内页给它一个 GameHost：场地放哪、特效层、飞向目标计数器、每步的事件、连击。HUD、道具栏、暂停、复活、卡住、失败、庆祝全是外壳的。
 // 特效统一用 ui/fx.ts（果园的特效主线），往 host.fly / host.under 上放。
 import type { Color, Node, Vec3 } from 'cc';
-import type { BotSkill, GameEvent, GameRules, GameSaveCodec, LevelBase, RoundResult, RoundStatus } from '../core/gameplay';
+import type { BotSkill, GameEvent, GameRules, GameSaveCodec, LevelBase, LevelKind, RoundResult, RoundStatus } from '../core/gameplay';
 
 /** 顶栏上的一个目标：图标、染色、要多少、拿了多少 */
 export interface GoalView {
@@ -39,6 +39,8 @@ export interface GameHost {
   deadEnd(): void;
   /** 道具键状态变了（撤销栈空了、加过绳了）：外壳重画道具栏；nudge = 救场道具发光、小手指第一个能用的（null = 收起） */
   skillsChanged(nudge?: string[] | null): void;
+  /** 玩法块请外壳用一个道具（比如点了锁着的栖位 = 加栖位）：和点道具栏那个键一样（有货就用，没货去买 / 看广告） */
+  requestSkill(id: string): void;
   /** 这一关第几关（每日挑战 0）；教学、开局说明用 */
   levelId(): number;
 }
@@ -73,6 +75,8 @@ export interface GameView {
   restore(snap: unknown): void;
   /** 走了几步 */
   steps(): number;
+  /** 打到几成（0–1）：失败弹窗写「已经完成 87%」；不给 = 不写 */
+  doneRatio?(): number;
   /** 这一局完成了几个（每日任务「消除 / 收成」用） */
   cleared(): number;
   /** 每帧（暂停、弹窗时不调）：玩法自己的计时、分帧求解、收尾自动走 */
@@ -110,6 +114,11 @@ export interface GameplayModule {
   goalsOf(level: LevelBase): GoalView[];
   /** 结算页飞进花环的东西（过关收成的那几样，按局面）：返回图的键（局内页结束时问场地）；不给 = 用金币 */
   resultItems?(view: GameView): string[];
+  /**
+   * 局内背景（docs/11 第 2 节：深、静、带暗角）：玩法块自己画，铺满 w×h（整页坐标，中心在原点）；
+   * kind 是这一关的类型（难关偏红、超难偏紫）。不给 = 用主题表的首页背景 + 压暗
+   */
+  backdrop?(parent: Node, w: number, h: number, kind: LevelKind): Node;
   /** 首页中间的主视觉（代替原来首页画的花）：玩法块用自己的元素拼一小幅会动的画 */
   homeHero(parent: Node, w: number, h: number): Node;
   /** 玩法说明弹窗里的配图（TIP_<键>）；没有返回 null */
