@@ -157,7 +157,7 @@ export class CollectPage extends Page {
     const art = img(cover, `card/${star?.id ?? cards[0]}`, cs * 0.78, cs * 0.78, 'art');
     const name = text(card, tr(`CHAPTER_${Album.books(App.config.eco)[i].chapter ?? i + 1}`), 32);
     at(name.node, 0, h / 2 - 18 - cs - 30);
-    fit(name, w - 36, 32, 20);
+    fit(name, w - 20, 32, 20);
     const lowY = -h / 2 + 50;
     if (!open) {
       for (const n of [cover, art]) (n.getComponent(Sprite) as Sprite).grayscale = true;

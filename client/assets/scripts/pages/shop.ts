@@ -137,8 +137,9 @@ export class ShopPage extends Page {
 
     // 恢复购买：有内购就放（iOS 审核必查）
     if (Store.canBuy()) {
-      const r = button(c, { color: 'gray', w: 340, h: 70, label: tr('SHOP_RESTORE'), fontSize: 28, onTap: () => void this.restore() });
-      if (r.label) fit(r.label, 300, 28, 20);
+      // 400 宽：德、俄、土耳其文的「恢复购买」都长，不缩字
+      const r = button(c, { color: 'gray', w: 400, h: 70, label: tr('SHOP_RESTORE'), fontSize: 28, onTap: () => void this.restore() });
+      if (r.label) fit(r.label, 360, 28, 20);
       put(r.node, 70);
     }
 
@@ -231,11 +232,12 @@ export class ShopPage extends Page {
     if (o.badge) this.badge(n, tr(o.badge === 'best' ? 'SHOP_BEST' : 'SHOP_POPULAR'), w, h);
     const pct = Offers.bonusPct(App.config.offers, o);
     if (pct > 0) {
-      const pill = box('bonus', n, 112, 40);
-      at(pill, w / 2 - 66, h / 2 - 30);
-      rounded(pill, 112, 40, 20, new Color(52, 209, 124, 255), 255, 'bg');
+      // 136 宽：日文「60%おトク」、中文「多送 60%」都不缩字
+      const pill = box('bonus', n, 136, 40);
+      at(pill, w / 2 - 78, h / 2 - 30);
+      rounded(pill, 136, 40, 20, new Color(52, 209, 124, 255), 255, 'bg');
       const t = text(pill, tr('OFFER_BONUS', pct), 22, { outline: new Color(20, 110, 60, 255), outlineWidth: 3 });
-      fit(t, 100, 22, 14);
+      fit(t, 124, 22, 14);
     }
     // 金币堆：档位越高越大、越多
     const pile = coinPile(n, Math.min(5, 1 + tier));

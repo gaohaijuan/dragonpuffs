@@ -70,8 +70,8 @@ CARD_C46,菠萝,Pineapple,鳳梨,パイナップル,파인애플,Ananas,Ananas,P
 CARD_C47,杨桃,Star Fruit,楊桃,スターフルーツ,스타프루트,Sternfrucht,Carambole,Carambola,Carambola,Carambola,Карамбола,Yıldız Meyvesi
 CARD_C48,彩虹水果塔,Rainbow Tart,彩虹水果塔,レインボータルト,무지개 타르트,Regenbogentarte,Tarte arc-en-ciel,Tarta arcoíris,Torta arco-íris,Crostata arcobaleno,Радужный тарт,Gökkuşağı Tart
 CARD_RARITY_NEW,新卡片！,New card!,新卡片！,NEW！,새 카드!,Neue Karte!,Nouvelle carte !,¡Carta nueva!,Carta nova!,Carta nuova!,Новая карта!,Yeni kart!
-CHAPTER_1,积木小镇,Block Town,積木小鎮,ブロックの町,블록 마을,Klötzchenstadt,Village des blocs,Pueblo de bloques,Vila dos Blocos,Borgo dei mattoncini,Кубический городок,Blok Kasabası
-CHAPTER_2,彩虹工坊,Rainbow Workshop,彩虹工坊,にじいろ工房,무지개 공방,Bunte Werkstatt,Atelier arc-en-ciel,Taller arcoíris,Oficina Arco-Íris,Bottega arcobaleno,Радужная мастерская,Gökkuşağı Atölyesi
+CHAPTER_1,积木小镇,Block Town,積木小鎮,ブロックの町,블록 마을,Klötzchenstadt,Village des blocs,Pueblo de bloques,Vila dos Blocos,Borgo dei cubi,Кубоград,Blok Kasabası
+CHAPTER_2,彩虹工坊,Rainbow Workshop,彩虹工坊,にじいろ工房,무지개 공방,Bunte Werkstatt,Atelier arc-en-ciel,Taller arcoíris,Oficina Arco-Íris,Bottega arcobaleno,Радужный цех,Gökkuşağı Atölyesi
 CHAPTER_3,星光展馆,Starlight Gallery,星光展館,星あかり美術館,별빛 전시관,Sternengalerie,Galerie étoilée,Galería estelar,Galeria Estelar,Galleria stellare,Звёздная галерея,Yıldız Galerisi
 CHAPTER_4,云朵乐园,Cloud Park,雲朵樂園,雲の遊園地,구름 놀이공원,Wolkenpark,Parc des nuages,Parque de nubes,Parque das Nuvens,Parco delle nuvole,Облачный парк,Bulut Parkı
 CHAPTER_5,魔方山谷,Cube Valley,魔方山谷,キューブの谷,큐브 계곡,Würfeltal,Vallée des cubes,Valle de cubos,Vale dos Cubos,Valle dei cubi,Долина кубиков,Küp Vadisi
@@ -90,7 +90,7 @@ DAILY_STREAK,连胜 %d/%d 天,Streak %d/%d,連勝 %d/%d 天,連続 %d/%d日,연�
 DAILY_TITLE,每日挑战,Daily Puzzle,每日挑戰,デイリーパズル,데일리 퍼즐,Tagesrätsel,Défi du jour,Reto diario,Desafio diário,Sfida del giorno,Задача дня,Günün bulmacası
 DAILY_TOMORROW,明天再来,Back tomorrow,明天再來,また明日,내일 또 와요,Bis morgen,À demain,Vuelve mañana,Volte amanhã,A domani,До завтра,Yarın gel
 GIFT_LINE,从下一关起，道具要用库存或金币了,"From the next level, boosters use your stock or coins",從下一關起，道具要用庫存或金幣了,次のレベルからアイテムは手持ちかコインで使います,다음 레벨부터 아이템은 보유분이나 코인으로 써요,Ab dem nächsten Level kosten Booster Vorrat oder Münzen,"Dès le prochain niveau, les bonus utilisent ton stock ou des pièces","Desde el próximo nivel, los potenciadores usan tu reserva o monedas","A partir da próxima fase, os bônus usam seu estoque ou moedas",Dal prossimo livello i bonus usano la scorta o le monete,Со следующего уровня бустеры тратят запас или монеты,Sonraki bölümden itibaren güçlendiriciler stoktan veya altından gider
-GIFT_TITLE,道具礼包,Booster Pack,道具禮包,アイテムパック,아이템 선물,Booster-Paket,Pack de bonus,Paquete de potenciadores,Pacote de bônus,Pacchetto bonus,Набор бустеров,Güçlendirici Paketi
+GIFT_TITLE,道具礼包,Booster Pack,道具禮包,アイテムパック,아이템 선물,Booster-Paket,Pack de bonus,Pack de ayudas,Kit de bônus,Pack bonus,Бонус-набор,Güç Paketi
 GOT_IT,知道了,Got it,知道了,OK,알겠어요,Alles klar,Compris,Entendido,Entendi,Ok,Понятно,Anladım
 H_CONGRATS,恭喜获得,Rewards,恭喜獲得,ゲット！,획득!,Belohnung,Récompenses,Premios,Prêmios,Premi,Награды,Ödüller
 HOME_NEXT_SCENE,下一个场景：%s,Next scene: %s,下一個場景：%s,次のシーン：%s,다음 장면: %s,Nächste Szene: %s,Prochaine scène : %s,Próxima escena: %s,Próxima cena: %s,Prossima scena: %s,Следующая сцена: %s,Sonraki sahne: %s
@@ -187,7 +187,7 @@ TASK_CHEST_WEEK,每周宝箱,Weekly Chest,每週寶箱,ウィークリー宝箱,
 TASK_GO,前往,Go,前往,GO,가기,Los,Go,Ir,Ir,Vai,Вперёд,Git
 TASK_NAME_AD,看广告 ×%d,Watch ads ×%d,看廣告 ×%d,広告を見る ×%d,광고 보기 ×%d,Werbung ×%d,Regarder %d pubs,Ver anuncios ×%d,Assista anúncios ×%d,Guarda video ×%d,Реклама ×%d,Reklam izle ×%d
 TASK_NAME_CLEAR,装满 %d 罐,Fill %d jars,裝滿 %d 罐,%d 瓶つめる,%d병 채우기,Fülle %d Gläser,Remplis %d bocaux,Llena %d frascos,Encha %d potes,Riempi %d barattoli,Заполни банок: %d,%d kavanoz doldur
-TASK_NAME_COMBO,达成 %d 连击,Get a %d combo,達成 %d 連擊,%dコンボ達成,%d 콤보 달성,Combo ×%d schaffen,Faire un combo de %d,Haz un combo de %d,Faça um combo de %d,Fai una combo da %d,Комбо ×%d,%d kombo yap
+TASK_NAME_COMBO,达成 %d 连击,Get a %d combo,達成 %d 連擊,%dコンボ達成,%d 콤보 달성,Combo ×%d schaffen,Faire un combo de %d,Haz un combo de %d,Faça combo de %d,Fai una combo da %d,Комбо ×%d,%d kombo yap
 TASK_NAME_DAILY,每日挑战 ×%d,Play Daily ×%d,每日挑戰 ×%d,デイリー ×%d,데일리 ×%d,Tagesrätsel ×%d,Défi du jour ×%d,Reto diario ×%d,Desafio diário ×%d,Sfida del giorno ×%d,Задача дня ×%d,Günün bulmacası ×%d
 TASK_NAME_PLAY,玩 %d 局,Play %d games,玩 %d 局,%d回プレイ,%d판 플레이,%d Runden spielen,Jouer %d parties,Juega %d partidas,Jogue %d partidas,Gioca %d partite,Сыграй раз: %d,%d oyun oyna
 TASK_NAME_SKILL,用道具 ×%d,Use boosters ×%d,用道具 ×%d,アイテム ×%d,아이템 사용 ×%d,Extras ×%d,Utiliser %d bonus,Usa ayudas ×%d,Use reforços ×%d,Usa aiuti ×%d,Бонусы ×%d,Güçlendirici ×%d
@@ -246,7 +246,7 @@ UI_PRAISE_4,完美！,Perfect!,完美！,完璧！,완벽해요!,Perfekt!,Parfai
 UI_PRIVACY_OPTIONS,隐私选项,Privacy Options,隱私選項,プライバシー設定,개인정보 설정,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy,Конфиденциальность,Gizlilik
 UI_PRIVACY_POLICY,隐私政策,Privacy Policy,隱私權政策,プライバシーポリシー,개인정보 처리방침,Datenschutzerklärung,Politique de confidentialité,Política de privacidad,Política de privacidade,Informativa privacy,Конфиденциальность,Gizlilik politikası
 UI_ODDS,概率,Odds,機率,確率,확률,Chancen,Chances,Tasas,Chances,Tassi,Шансы,Oranlar
-UI_ODDS_TITLE,概率说明,Drop Rates,機率說明,提供割合,확률 안내,Gewinnchancen,Probabilités,Probabilidades,Probabilidades,Probabilità,Вероятности,Olasılıklar
+UI_ODDS_TITLE,概率说明,Drop Rates,機率說明,提供割合,확률 안내,Chancen,Probabilités,Probabilidades,Probabilidades,Probabilità,Вероятности,Olasılıklar
 ODDS_SKILL,随机道具,Random booster,隨機道具,ランダムアイテム,랜덤 아이템,Zufalls-Booster,Bonus aléatoire,Ayuda aleatoria,Item aleatório,Aiuto casuale,Случайный бонус,Rastgele güçlendirici
 ODDS_CARD,%s卡,%s card,%s卡,%sカード,%s 카드,%s-Karte,Carte %s,Carta %s,Carta %s,Carta %s,Карта: %s,%s kart
 ODDS_CARD_ANY,收藏卡,Collection card,收藏卡,コレクションカード,컬렉션 카드,Sammelkarte,Carte de collection,Carta de colección,Carta de coleção,Carta collezione,Карта коллекции,Koleksiyon kartı
@@ -262,7 +262,7 @@ ODDS_COMBO,连击送卡,Combo card,連擊送卡,コンボでカード,콤보 카
 ODDS_COMBO_ROW,连击 %d,Combo %d,連擊 %d,コンボ %d,콤보 %d,Kombo %d,Combo %d,Combo %d,Combo %d,Combo %d,Комбо %d,Kombo %d
 ODDS_SPECIAL,特殊挑战奖励,Special challenge reward,特殊挑戰獎勵,スペシャル報酬,스페셜 도전 보상,Spezial-Belohnung,Récompense spéciale,Premio especial,Prêmio especial,Premio speciale,Награда испытания,Özel ödül
 UI_PRIVACY_LEGAL,隐私与条款,Privacy & Terms,隱私與條款,プライバシーと規約,개인정보 및 약관,Datenschutz & AGB,Confidentialité et conditions,Privacidad y términos,Privacidade e termos,Privacy e termini,Приватность и условия,Gizlilik ve şartlar
-UI_PRIVACY_TITLE,隐私与条款,Privacy & Terms,隱私與條款,プライバシー,개인정보 및 약관,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy,Приватность,Gizlilik
+UI_PRIVACY_TITLE,隐私与条款,Privacy,隱私與條款,プライバシー,개인정보 및 약관,Datenschutz,Confidentialité,Privacidad,Privacidade,Privacy,Приватность,Gizlilik
 UI_TERMS,用户协议,Terms of Service,使用條款,利用規約,이용약관,Nutzungsbedingungen,Conditions d'utilisation,Términos de servicio,Termos de serviço,Termini di servizio,Условия использования,Hizmet Şartları
 H_ANALYTICS,数据统计,Statistics,數據統計,利用統計,이용 통계,Statistik,Statistiques,Estadísticas,Estatísticas,Statistiche,Статистика,İstatistikler
 UI_CONTACT,联系我们：%s,Contact us: %s,聯絡我們：%s,お問い合わせ：%s,문의: %s,Kontakt: %s,Contact : %s,Contacto: %s,Contato: %s,Contatti: %s,Связь: %s,İletişim: %s
@@ -278,7 +278,7 @@ UI_ROPE_EMPTY,这一关已经加过绳了,Already added a string this level,這�
 UI_SETTINGS,设置,Settings,設定,設定,설정,Optionen,Réglages,Ajustes,Ajustes,Impostazioni,Настройки,Ayarlar
 UI_SIGNIN,签到,Daily Gift,簽到,ログボ,출석,Tagesbonus,Cadeau du jour,Regalo diario,Presente diário,Regalo del giorno,Подарок дня,Günlük hediye
 UI_SIGNIN_DAY,第 %d 天,Day %d,第 %d 天,%d日目,%d일차,Tag %d,Jour %d,Día %d,Dia %d,Giorno %d,День %d,%d. gün
-UI_SKILL_FREE,FREE,FREE,FREE,FREE,FREE,GRATIS,GRATUIT,GRATIS,GRÁTIS,GRATIS,FREE,BEDAVA
+UI_SKILL_FREE,FREE,FREE,FREE,FREE,FREE,GRATIS,OFFERT,GRATIS,GRÁTIS,GRATIS,FREE,BEDAVA
 UI_SKILL_TRY,新道具：%s,New booster: %s,新道具：%s,新アイテム：%s,새 아이템: %s,Neues Extra: %s,Nouveau bonus : %s,Nuevo potenciador: %s,Novo reforço: %s,Nuovo aiuto: %s,Новый бонус: %s,Yeni güçlendirici: %s
 UI_TAB_COLLECTION,收藏,Album,收藏,図鑑,도감,Album,Album,Álbum,Álbum,Album,Альбом,Albüm
 UI_TAB_DAILY,每日挑战,Daily,每日挑戰,デイリー,데일리,Täglich,Défi,Diario,Diário,Sfida,Задача,Günlük
@@ -358,13 +358,13 @@ UI_DONE_PCT,已经完成 %d%,%d% done!,已經完成 %d%,%d% クリア！,%d% 완
 REVIVE_SO_CLOSE,就差一点了！,So close!,就差一點了！,あと少し！,거의 다 왔어요!,Fast geschafft!,Si près du but !,¡Casi lo logras!,Quase lá!,Ci sei quasi!,Почти получилось!,Az kaldı!
 REVIVE_KEEP_GOING,别放弃！,Don't give up!,別放棄！,あきらめないで！,포기하지 마세요!,Nicht aufgeben!,N'abandonne pas !,¡No te rindas!,Não desista!,Non mollare!,Не сдавайся!,Pes etme!
 OFFER_STARTER,新手礼包,Starter Pack,新手禮包,スターターパック,스타터 팩,Starterpaket,Pack débutant,Pack inicial,Pacote inicial,Pacchetto iniziale,Набор новичка,Başlangıç Paketi
-OFFER_NO_ADS,去除广告,No Ads,移除廣告,広告なし,광고 제거,Keine Werbung,Sans pubs,Sin anuncios,Sem anúncios,Niente pubblicità,Без рекламы,Reklamsız
-OFFER_NO_ADS_DESC,不再弹出插屏和横幅广告,No more pop-up or banner ads,不再彈出插頁和橫幅廣告,途中広告とバナーが出なくなる,전면·배너 광고가 사라져요,Keine Pop-up- und Bannerwerbung,Plus de pubs ni de bannières,Adiós a anuncios y banners,Chega de anúncios e banners,Niente più pop-up e banner,Без всплывающей рекламы и баннеров,Ara reklam ve banner yok
+OFFER_NO_ADS,去除广告,No Ads,移除廣告,広告なし,광고 제거,Keine Werbung,Sans pubs,Sin anuncios,Sem anúncios,Zero pubblicità,Без рекламы,Reklamsız
+OFFER_NO_ADS_DESC,不再弹出插屏和横幅广告,No pop-ups or banners,不再彈出插頁和橫幅廣告,途中広告・バナーなし,전면·배너 광고가 사라져요,Ohne Pop-ups & Banner,Fini pubs et bannières,Sin anuncios ni banners,Sem anúncios e banners,Niente pop-up e banner,Без рекламных пауз,"Ara reklam, banner yok"
 OFFER_COINS,%d 金币,%d Coins,%d 金幣,%d コイン,%d 코인,%d Münzen,%d pièces,%d monedas,%d moedas,%d monete,%d монет,%d altın
 OFFER_FAIL,救急礼包,Rescue Pack,救急禮包,レスキューパック,구조 팩,Rettungspaket,Pack secours,Pack rescate,Pacote resgate,Pacchetto salvezza,Спасательный набор,Kurtarma Paketi
 OFFER_FAIL_DESC,+1 栖位继续 + 金币 + 道具,Continue with +1 slot plus coins & boosters,+1 棲位繼續 + 金幣 + 道具,+1マスで続行 + コイン + アイテム,+1칸 계속 + 코인 + 아이템,+1 Platz weiter + Münzen + Boosts,+1 case pour continuer + bonus,+1 hueco y sigue + premios,+1 vaga e continue + prêmios,+1 posto e continua + premi,+1 место и дальше + бонусы,+1 yerle devam + ödüller
-OFFER_BONUS,多送 %d%,+%d%,多送 %d%,%d% おトク,%d% 더,+%d%,+%d%,+%d%,+%d%,+%d%,+%d%,+%d%
-SHOP_BEST,最划算,Best Value,最划算,いちばんおトク,최고 혜택,Bester Deal,Meilleure offre,Mejor oferta,Melhor oferta,Più conveniente,Выгоднее всего,En avantajlı
+OFFER_BONUS,多送 %d%,+%d%,多送 %d%,%d%おトク,%d% 더,+%d%,+%d%,+%d%,+%d%,+%d%,+%d%,+%d%
+SHOP_BEST,最划算,Best Value,最划算,いちばんおトク,최고 혜택,Bester Deal,Meilleure offre,Mejor oferta,Melhor oferta,Più conveniente,Лучшая цена,En avantajlı
 SHOP_POPULAR,最受欢迎,Popular,最受歡迎,人気,인기,Beliebt,Populaire,Popular,Popular,Popolare,Популярно,Popüler
 SHOP_COINS,金币,Coins,金幣,コイン,코인,Münzen,Pièces,Monedas,Moedas,Monete,Монеты,Altın
 SHOP_TOOLS,道具,Boosters,道具,アイテム,아이템,Boosts,Bonus,Potenciadores,Reforços,Potenziamenti,Бустеры,Güçlendiriciler
