@@ -13,6 +13,8 @@ import { Screen } from './screen';
 
 /** 根页面：回到这里返回历史就清空 */
 const HOME = 'home';
+/** 安卓原始键码 AKEYCODE_BACK（Cocos 的 KeyCode 表里没有 4，不会和别的键撞） */
+const ANDROID_KEYCODE_BACK = 4;
 /** 按关开放的页面对应的功能开放项；没开放时点进去是锁页（docs/01） */
 const PAGE_FEATURE: Record<string, string> = { collect: 'album', tasks: 'tasks', map: 'levelSelect' };
 /** 页面最底下留的空（再加上机型的安全区，Screen.bottom 已经算进去了） */
@@ -287,9 +289,11 @@ export class Shell {
     this.toasts = box('toasts', this.root, Screen.W, Screen.H);
     initPopups(this.popups);
     this.topbar = new TopBar(this.bars, topActions);
-    // 安卓返回键（网页上是 Esc）：引擎当成键盘事件 MOBILE_BACK 发过来
+    // 安卓返回键（网页上是 Esc）。Cocos 3.8 的安卓端（GameActivity）只在接了手柄时把返回键映射成 MOBILE_BACK，
+    // 平时直接把安卓原始键码发过来：AKEYCODE_BACK = 4（AndroidPlatform.cpp cookGameActivityKeyEvent；2026-12-02 模拟器实测）
     input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => {
-      if (e.keyCode === KeyCode.MOBILE_BACK || e.keyCode === KeyCode.ESCAPE) this.backKey();
+      const k = e.keyCode as number;
+      if (k === KeyCode.MOBILE_BACK || k === ANDROID_KEYCODE_BACK || k === KeyCode.ESCAPE) this.backKey();
     });
   }
 
