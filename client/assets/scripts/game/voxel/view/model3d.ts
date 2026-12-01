@@ -14,6 +14,8 @@ export interface ModelLook {
   diffuse: number;
   /** 角落遮蔽四档的亮度 */
   ao: [number, number, number, number];
+  /** 暗面偏暖多少（0 = 纯灰地变暗） */
+  warm: number;
   /** 面贴图：边长（像素）、倒角宽（占边长）、高光边、暗边、面中间的亮度（0–1） */
   texSize: number;
   bevel: number;
@@ -24,9 +26,10 @@ export interface ModelLook {
 
 export const DEFAULT_LOOK: ModelLook = {
   light: [-0.45, 0.8, 0.6],
-  ambient: 0.74,
-  diffuse: 0.3,
-  ao: [0.7, 0.82, 0.93, 1],
+  ambient: 0.8,
+  diffuse: 0.24,
+  ao: [0.74, 0.85, 0.94, 1],
+  warm: 0.25,
   texSize: 32,
   bevel: 0.14,
   bevelLight: 1,
@@ -124,7 +127,11 @@ export class VoxelModel {
       const mr = node.addComponent(MeshRenderer);
       mr.setSharedMaterial(mat, 0);
       node.addComponent(UIMeshRenderer);
-      this.faces.push({ node, mr, mesh: null, shared: mat, mat: mr.getMaterialInstance(0) ?? mat, data: emptyFaceMesh(maxQuads), light: -2 });
+      // 实例材质不带共享材质上设过的数：贴图和倍率在实例上再设一遍（只设在共享材质上，颜色整体暗一成）
+      const inst = mr.getMaterialInstance(0) ?? mat;
+      inst.setProperty('mainTexture', this.tex);
+      inst.setProperty('colorScale', new Vec3(scale, scale, scale));
+      this.faces.push({ node, mr, mesh: null, shared: mat, mat: inst, data: emptyFaceMesh(maxQuads), light: -2 });
     }
     this.flush();
     this.setView(0, 0);
@@ -169,8 +176,9 @@ export class VoxelModel {
       f.node.active = v >= 0 && f.data.indexCount > 0;
       if (v < 0 || Math.abs(v - f.light) < 0.002) continue;
       f.light = v;
-      const k = toLinear(v);
-      f.mat.setProperty('mainColor', new Vec4(k, k, k, 1));
+      // 暗面往暖色偏一点（红少暗、蓝多暗）：黄不发绿、白不发灰
+      const w = this.look.warm;
+      f.mat.setProperty('mainColor', new Vec4(toLinear(Math.pow(v, 1 - w)), toLinear(v), toLinear(Math.pow(v, 1 + w)), 1));
     }
   }
 
@@ -203,7 +211,7 @@ export class VoxelModel {
     this.dirty = false;
     for (let d = 0; d < this.faces.length; d++) {
       const f = this.faces[d];
-      buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, null);
+      buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, null, this.look.warm);
       const used = f.data.vertexCount;
       if (used === 0) {
         f.node.active = false;

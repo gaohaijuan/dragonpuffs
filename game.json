@@ -1,19 +1,19 @@
 {
-  "_comment": "游戏的身份信息（docs/10-开发底座.md 第 3 节、docs/new-game.md 第 1 步）。底座里全是占位：开新游戏第一步改这里（名字、代号、包名、广告位、法律网址），然后 ./run.sh native-apply。打包前 tools/native/apply.mjs 按它改写各平台的构建配置和原生工程",
-  "codeName": "tengdabase",
+  "_comment": "游戏的身份信息（docs/10-开发底座.md 第 3 节、docs/new-game.md 第 1 步）。代号和名字已经换成本作的（喷喷小龙 / Dragon Puffs，暂定名，改名时连存档前缀一起改）；包名、广告位、法律网址还是底座的占位，上架准备时再定。改了这里跑 ./run.sh native-apply。打包前 tools/native/apply.mjs 按它改写各平台的构建配置和原生工程",
+  "codeName": "dragonpuffs",
   "name": {
-    "en": "Tengda Base",
-    "zh_CN": "腾达底座",
-    "zh_TW": "騰達底座",
-    "ja": "Tengda Base",
-    "ko": "Tengda Base",
-    "de": "Tengda Base",
-    "fr": "Tengda Base",
-    "es": "Tengda Base",
-    "pt": "Tengda Base",
-    "it": "Tengda Base",
-    "ru": "Tengda Base",
-    "tr": "Tengda Base"
+    "en": "Dragon Puffs",
+    "zh_CN": "喷喷小龙",
+    "zh_TW": "噴噴小龍",
+    "ja": "Dragon Puffs",
+    "ko": "Dragon Puffs",
+    "de": "Dragon Puffs",
+    "fr": "Dragon Puffs",
+    "es": "Dragon Puffs",
+    "pt": "Dragon Puffs",
+    "it": "Dragon Puffs",
+    "ru": "Dragon Puffs",
+    "tr": "Dragon Puffs"
   },
   "languages": {
     "_comment": "各端带哪些语言；第一个是认不出系统语言时的默认语言。加语言见 docs/10 第 8 节",

@@ -109,14 +109,15 @@ export const MOVE_REVIVE = 91;
 export const MOVE_SHUFFLE = 92;
 /** 转视角：MOVE_VIEW + 俯仰格 * 64 + 转格 */
 export const MOVE_VIEW = 100;
-/** 调炮道具：把第 c 列第 k 台（k ≥ 1，不是最前面的）直接叫出来 = MOVE_PICK + c * 64 + k */
+/** 调炮道具：把第 c 列第 k 台（k ≥ 1，不是最前面的）直接叫出来 = MOVE_PICK + c * PICK_STRIDE + k（一列最多 999 台，不会串列） */
 export const MOVE_PICK = 2000;
+export const PICK_STRIDE = 1000;
 
 export const isDeploy = (m: number): boolean => m >= 0 && m < MAX_COLS;
 export const isView = (m: number): boolean => m >= MOVE_VIEW && m < MOVE_VIEW + PITCH_STEPS * 64;
 export const isPick = (m: number): boolean => m >= MOVE_PICK;
 export const viewMove = (yaw: number, pitch: number): number => MOVE_VIEW + pitch * 64 + yaw;
-export const pickMove = (col: number, k: number): number => MOVE_PICK + col * 64 + k;
+export const pickMove = (col: number, k: number): number => MOVE_PICK + col * PICK_STRIDE + k;
 
 /** 颜色编号 ↔ 关卡里的字符 */
 export const COLOR_CHARS = '0123456789ab';

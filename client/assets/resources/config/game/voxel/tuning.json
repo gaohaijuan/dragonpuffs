@@ -23,9 +23,10 @@
   "laneAlpha": 120,
   "look": {
     "light": [-0.45, 0.8, 0.6],
-    "ambient": 0.74,
-    "diffuse": 0.3,
-    "ao": [0.7, 0.82, 0.93, 1],
+    "ambient": 0.8,
+    "diffuse": 0.24,
+    "ao": [0.74, 0.85, 0.94, 1],
+    "warm": 0.25,
     "texSize": 32,
     "bevel": 0.14,
     "bevelLight": 1,

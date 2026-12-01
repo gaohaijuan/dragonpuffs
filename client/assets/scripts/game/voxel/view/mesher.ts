@@ -69,9 +69,10 @@ export function maxQuadsOf(g: Grid): number {
  * 把一个朝向的面填进 out。
  * @param rgb 调色板：每种颜色 3 个 0–1 的数（sRGB）
  * @param ao 遮蔽四档的亮度（最暗 → 不遮），如 [0.62, 0.78, 0.9, 1]
- * @param skip 不画的格子（正在飞走的方块由场地单独画），可以不给
+ * @param skip 不画的格子，可以不给
+ * @param warm 遮蔽的暗处偏暖多少（0 = 纯灰）
  */
-export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: readonly number[], out: FaceMesh, skip?: Uint8Array | null): FaceMesh {
+export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: readonly number[], out: FaceMesh, skip?: Uint8Array | null, warm = 0): FaceMesh {
   const [nx, ny, nz] = DIRS[dir];
   const [tu, tv] = TANGENTS[dir];
   const { sx, sy, sz, cells } = g;
@@ -109,9 +110,10 @@ export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: rea
           P[v * 3] = ox + x + 0.5 + nx * 0.5 + (tu[0] * su + tv[0] * sv) * 0.5;
           P[v * 3 + 1] = oy + y + 0.5 + ny * 0.5 + (tu[1] * su + tv[1] * sv) * 0.5;
           P[v * 3 + 2] = oz + z + 0.5 + nz * 0.5 + (tu[2] * su + tv[2] * sv) * 0.5;
-          C[v * 4] = rgb[c * 3] * lum[k];
+          // 遮蔽的暗也偏暖一点（和面的明暗同一个道理）
+          C[v * 4] = rgb[c * 3] * (warm > 0 ? Math.pow(lum[k], 1 - warm) : lum[k]);
           C[v * 4 + 1] = rgb[c * 3 + 1] * lum[k];
-          C[v * 4 + 2] = rgb[c * 3 + 2] * lum[k];
+          C[v * 4 + 2] = rgb[c * 3 + 2] * (warm > 0 ? Math.pow(lum[k], 1 + warm) : lum[k]);
           C[v * 4 + 3] = 1;
           U[v * 2] = su > 0 ? 1 : 0;
           U[v * 2 + 1] = sv > 0 ? 0 : 1;

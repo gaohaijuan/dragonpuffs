@@ -164,7 +164,8 @@ export class VoxelField implements GameView {
     opacity(halo).opacity = this.num('haloAlpha', 70);
     const colors: number[] = [];
     for (let i = 0; i < COLOR_CHARS.length; i++) colors.push(pieceRgb(i));
-    const look = { ...DEFAULT_LOOK, ...((this.T.look as Partial<ModelLook> | undefined) ?? {}) };
+    const extra: Partial<ModelLook> = typeof this.T.look === 'object' && this.T.look !== null ? (this.T.look as Partial<ModelLook>) : {};
+    const look = { ...DEFAULT_LOOK, ...extra };
     this.model = new VoxelModel(this.node, g, colors, cell, look);
     at(this.model.node, a.x, this.modelY);
     this.model.setView(this.yawF, this.pitchF);
@@ -706,7 +707,7 @@ export class VoxelField implements GameView {
   }
 
   restore(snap: unknown): void {
-    const o = snap as Partial<Snap> | null;
+    const o: Partial<Snap> | null = typeof snap === 'object' && snap !== null ? (snap as Partial<Snap>) : null;
     const s = this.s;
     if (!o || typeof o.cells !== 'string' || o.cells.length !== s.grid.cells.length || !Array.isArray(o.lanes) || !Array.isArray(o.bays)) return;
     s.left.fill(0);

@@ -4,6 +4,6 @@
   "hardEvery": 4,
   "bossEvery": 20,
   "levels": [
-    { "id": 1, "kind": "normal", "cols": 2, "bays": 4, "merge": false, "cap": 36, "minAmmo": 8, "bury": 0, "pass": 0.99, "coins": 20 }
+    { "id": 1, "kind": "normal", "cols": 2, "bays": 4, "merge": false, "cap": 36, "minAmmo": 8, "bury": 0, "view": [5, 9], "pass": 0.99, "coins": 20 }
   ]
 }

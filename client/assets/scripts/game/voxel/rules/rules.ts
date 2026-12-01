@@ -14,6 +14,7 @@ import {
   MOVE_SHUFFLE,
   MOVE_TICK,
   MOVE_VIEW,
+  PICK_STRIDE,
   PITCH_STEPS,
   YAW_STEPS,
   colorOfChar,
@@ -225,7 +226,7 @@ export function legalMoves(s: VoxelState): number[] {
   if (s.status !== 'playing') return [];
   const out: number[] = [];
   if (freeBay(s) >= 0) for (let c = 0; c < s.lanes.length; c++) if (s.lanes[c].length > 0) out.push(c);
-  if (s.bays.some((u) => u !== null)) out.push(MOVE_AUTO);
+  if (s.bays.some((u) => u !== null) && bestView(s)) out.push(MOVE_AUTO);
   return out;
 }
 
@@ -366,6 +367,8 @@ export function autoRun(s: VoxelState, maxTicks = 20000): GameEvent[] {
 /** 加一个射击位（道具 / 复活）；已经到上限返回 [] */
 export function addBay(s: VoxelState, revive: boolean): GameEvent[] {
   if (s.bays.length >= MAX_BAYS) return [];
+  // 道具加位只在进行中生效（走不了就别动局面）
+  if (!revive && s.status !== 'playing') return [];
   s.bays.push(null);
   s.version++;
   if (revive) {
@@ -373,7 +376,6 @@ export function addBay(s: VoxelState, revive: boolean): GameEvent[] {
     s.status = 'playing';
     return [{ type: 'revive', bays: s.bays.length }];
   }
-  if (s.status !== 'playing') return [];
   return [{ type: 'bay', bays: s.bays.length }];
 }
 
@@ -403,9 +405,9 @@ export function apply(s: VoxelState, m: number): GameEvent[] {
   if (m === MOVE_TICK) return tick(s);
   if (m === MOVE_AUTO) return autoRun(s);
   if (m === MOVE_BAY) return addBay(s, false);
-  if (m === MOVE_REVIVE) return addBay(s, true);
+  if (m === MOVE_REVIVE) return revive(s);
   if (m === MOVE_SHUFFLE) return shuffle(s);
-  if (isPick(m)) return pick(s, Math.floor((m - MOVE_PICK) / 64), (m - MOVE_PICK) % 64);
+  if (isPick(m)) return pick(s, Math.floor((m - MOVE_PICK) / PICK_STRIDE), (m - MOVE_PICK) % PICK_STRIDE);
   if (isView(m)) return setView(s, (m - MOVE_VIEW) % 64, Math.floor((m - MOVE_VIEW) / 64));
   return [];
 }
