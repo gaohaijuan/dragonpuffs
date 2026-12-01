@@ -131,7 +131,14 @@ export class VoxelModel {
       const inst = mr.getMaterialInstance(0) ?? mat;
       inst.setProperty('mainTexture', this.tex);
       inst.setProperty('colorScale', new Vec3(scale, scale, scale));
-      this.faces.push({ node, mr, mesh: null, shared: mat, mat: inst, data: emptyFaceMesh(maxQuads), light: -2 });
+      const face: FaceNode = { node, mr, mesh: null, shared: mat, mat: inst, data: emptyFaceMesh(maxQuads), light: -2 };
+      this.faces.push(face);
+      node.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, () => {
+        if (!node.activeInHierarchy) return;
+        // 子模型这一帧刚重建：当场和下一帧各传一次
+        this.refit(face);
+        director.once(Director.EVENT_BEFORE_DRAW, () => this.refit(face));
+      });
     }
     this.flush();
     this.setView(0, 0);
@@ -173,7 +180,7 @@ export class VoxelModel {
     for (let d = 0; d < this.faces.length; d++) {
       const f = this.faces[d];
       const v = faceLight(d, yawDeg * RAD, pitchDeg * RAD, L.light, L.ambient, L.diffuse);
-      f.node.active = v >= 0 && f.data.indexCount > 0;
+      this.show(f, v >= 0 && f.data.indexCount > 0);
       if (v < 0 || Math.abs(v - f.light) < 0.002) continue;
       f.light = v;
       // 暗面往暖色偏一点（红少暗、蓝多暗）：黄不发绿、白不发灰
@@ -214,27 +221,48 @@ export class VoxelModel {
       buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, null, this.look.warm);
       const used = f.data.vertexCount;
       if (used === 0) {
-        f.node.active = false;
+        this.show(f, false);
         continue;
       }
-      const geo: primitives.IDynamicGeometry = {
-        positions: f.data.positions.subarray(0, used * 3),
-        colors: f.data.colors.subarray(0, used * 4),
-        uvs: f.data.uvs.subarray(0, used * 2),
-        indices16: f.data.indices.subarray(0, f.data.indexCount),
-      };
+      const geo = this.geoOf(f);
       if (!f.mesh) {
         const max = f.data.indices.length / 6;
         f.mesh = utils.MeshUtils.createDynamicMesh(0, geo, undefined, { maxSubMeshes: 1, maxSubMeshVertices: max * 4, maxSubMeshIndices: max * 6 });
-        // 节点关着的时候设网格，MeshRenderer 不建子模型，之后再打开也不补（画不出来）：先打开再设
-        f.node.active = true;
+        // 面节点一直开着（节点关着的时候设网格，MeshRenderer 不建子模型）
         f.mr.mesh = f.mesh;
       } else {
         f.mesh.updateSubMesh(0, geo);
         f.mr.onGeometryChanged();
       }
-      f.node.active = f.light >= 0;
+      this.show(f, f.light >= 0);
     }
+  }
+
+  private geoOf(f: FaceNode): primitives.IDynamicGeometry {
+    const used = f.data.vertexCount;
+    return {
+      positions: f.data.positions.subarray(0, used * 3),
+      colors: f.data.colors.subarray(0, used * 4),
+      uvs: f.data.uvs.subarray(0, used * 2),
+      indices16: f.data.indices.subarray(0, f.data.indexCount),
+    };
+  }
+
+  /**
+   * 显示 / 藏起一个朝向的面：缩放到 0，不开关节点。
+   * 原生包（安卓实测）里挂着动态网格的节点关了再开，MeshRenderer 重建子模型时按网格的最大容量画，
+   * 雕像上拉出很长的乱三角面、彩色碎面；转动时背光面一直在藏、显，进别的页再回来也会整页关、开
+   */
+  private show(f: FaceNode, on: boolean): void {
+    const s = on ? 1 : 0;
+    if (f.node.scale.x !== s) f.node.setScale(s, s, s);
+  }
+
+  /** 整页关过又打开（进商城再回主页、弹窗盖住再关）：重新传一遍几何，子模型按现在的顶点数画 */
+  private refit(f: FaceNode): void {
+    if (!f.mesh || !f.node.activeInHierarchy || f.data.vertexCount === 0) return;
+    f.mesh.updateSubMesh(0, this.geoOf(f));
+    f.mr.onGeometryChanged();
   }
 
   /** 模型里一个点（格子坐标，可以带小数）在父节点里的位置（界面坐标）和深度（越大越靠前） */
