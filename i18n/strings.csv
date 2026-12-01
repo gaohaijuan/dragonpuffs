@@ -320,3 +320,22 @@ TIP_BOMB,一次消 6 块以上会变出炸弹，点它炸掉一圈,Clear 6+ at o
 TIP_CRATE,木箱挡路：旁边消掉一组就能砸开它,Crates block the way. Clear a group next to one to break it!,木箱擋路：旁邊消掉一組就能砸開它,木箱がじゃま！となりを消すと壊れるよ,나무 상자가 길을 막아요. 옆을 없애면 부서져요!,"Kisten im Weg! Räum daneben ab, um sie zu knacken.",Des caisses bloquent ! Efface un groupe à côté pour les casser.,¡Cajas en el camino! Elimina un grupo al lado para romperlas.,Caixotes no caminho! Limpe um grupo ao lado para quebrar.,Casse di legno! Elimina un gruppo vicino per romperle.,"Ящики мешают! Убери группу рядом, чтобы разбить.","Sandıklar yolu kapatıyor! Yanındaki grubu patlat, kırılsın."
 UI_LOSE_MOVES,步数用完了,Out of moves,步數用完了,手数切れ,이동 횟수를 다 썼어요,Keine Züge mehr,Plus de coups,Sin movimientos,Acabaram as jogadas,Mosse finite,Ходы закончились,Hamle bitti
 UI_SKILL_NO_EFFECT,现在用不上,No effect right now,現在用不上,今は使えない,지금은 쓸 수 없어요,Gerade wirkungslos,Sans effet pour l’instant,Ahora no sirve,Sem efeito agora,Nessun effetto ora,Сейчас бесполезно,Şu an işe yaramaz
+H_FEAT_DECOR,布置,Decor,佈置,模様替え,꾸미기,Deko,Déco,Decorar,Decorar,Arreda,Декор,Dekor
+DECOR_SPACE_PARLOR,糖果小客厅,Candy Parlor,糖果小客廳,キャンディのお部屋,사탕 거실,Bonbon-Stube,Salon bonbon,Salón dulce,Salinha doce,Salotto dolce,Конфетная гостиная,Şeker Salonu
+DECOR_SLOT_PAINTING,挂画,Painting,掛畫,絵,그림,Bild,Tableau,Cuadro,Quadro,Quadro,Картина,Tablo
+DECOR_SLOT_LAMP,落地灯,Lamp,落地燈,ランプ,램프,Lampe,Lampe,Lámpara,Luminária,Lampada,Лампа,Lamba
+DECOR_SLOT_SOFA,沙发,Sofa,沙發,ソファ,소파,Sofa,Canapé,Sofá,Sofá,Divano,Диван,Kanepe
+DECOR_SLOT_PLANT,盆栽,Plant,盆栽,観葉植物,화분,Pflanze,Plante,Planta,Planta,Pianta,Цветок,Saksı
+DECOR_SLOT_RUG,地毯,Rug,地毯,ラグ,러그,Teppich,Tapis,Alfombra,Tapete,Tappeto,Ковёр,Halı
+DECOR_SLOT_TABLE,甜点桌,Table,甜點桌,テーブル,테이블,Tisch,Table,Mesa,Mesa,Tavolino,Столик,Masa
+DECOR_PROGRESS,布置进度 %d/%d,Decorated %d/%d,佈置進度 %d/%d,模様替え %d/%d,꾸미기 %d/%d,Deko %d/%d,Déco %d/%d,Decorado %d/%d,Decorado %d/%d,Arredato %d/%d,Обставлено %d/%d,Dekor %d/%d
+DECOR_DONE,全部布置好啦！,All decorated!,全部佈置好啦！,模様替え完了！,꾸미기 완성!,Alles dekoriert!,Tout est décoré !,¡Todo decorado!,Tudo decorado!,Tutto arredato!,Всё обставлено!,Hepsi tamam!
+DECOR_REWARD,完成奖励,Reward,完成獎勵,ごほうび,완성 보상,Belohnung,Récompense,Premio,Prêmio,Premio,Награда,Ödül
+DECOR_DONE_TITLE,布置完成！,Room complete!,佈置完成！,お部屋完成！,방 완성!,Zimmer fertig!,Pièce finie !,¡Sala lista!,Sala pronta!,Stanza finita!,Комната готова!,Oda bitti!
+DECOR_PLACED,摆着呢,Placed,擺著呢,配置中,배치됨,Steht,Placé,Puesto,Colocado,Messo,Стоит,Yerinde
+DECOR_USE,摆上,Use,擺上,置く,놓기,Hinstellen,Placer,Poner,Colocar,Metti,Поставить,Koy
+DECOR_ADMIRE,欣赏,View,欣賞,ながめる,감상,Ansehen,Admirer,Ver,Ver,Ammira,Смотреть,Bak
+DECOR_ADMIRE_TIP,点一下返回,Tap to go back,點一下返回,タップで戻る,탭하면 돌아가요,Tippen = zurück,Touche pour revenir,Toca para volver,Toque para voltar,Tocca per tornare,"Нажми, чтобы вернуться",Geri için dokun
+DECOR_GO_PLAY,去闯关赚金币,Play for coins,去闖關賺金幣,コインを稼ぐ,코인 벌러 가기,Münzen holen,Gagner des pièces,Ganar monedas,Ganhar moedas,Vinci monete,Добыть монеты,Altın kazan
+DECOR_LOCKED,再过几关就能布置啦,Clear a few more levels to decorate!,再過幾關就能佈置啦,もう少し進むと模様替えできるよ,레벨을 조금 더 깨면 꾸밀 수 있어요,"Noch ein paar Level, dann wird dekoriert!",Encore quelques niveaux avant la déco !,¡Supera unos niveles más para decorar!,Passe mais algumas fases para decorar!,Ancora qualche livello per arredare!,Пройди ещё пару уровней!,"Birkaç bölüm daha geç, dekore et!"
+DECOR_SHARE,来看看我布置的小屋！,Come see my cozy room!,來看看我佈置的小屋！,わたしのお部屋を見て！,내가 꾸민 방 구경해요!,Schau dir mein Zimmer an!,Viens voir ma jolie pièce !,¡Mira mi salita!,Venha ver minha salinha!,Guarda il mio salotto!,Загляни ко мне в гостиную!,Odama bir bak!

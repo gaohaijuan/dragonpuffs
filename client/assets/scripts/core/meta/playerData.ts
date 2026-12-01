@@ -49,6 +49,7 @@ export function create(eco: EconomyConfig): SaveData {
     bestIq: 0,
     special: { done: 0 },
     endlessBest: 0,
+    decor: { owned: {}, chosen: {}, done: [] },
     game: { id: '', v: 0, data: {} },
   };
 }

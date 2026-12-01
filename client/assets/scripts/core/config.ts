@@ -210,6 +210,49 @@ export interface IqConfig {
   max: number;
 }
 
+/**
+ * 布置小空间（docs/01 4.21，config/decor.json）：几个空间，每个空间几个物件槽，每槽 2–3 种样式；
+ * 买下一种样式就填上这个槽，买过的样式之间随时免费换；一个空间的槽全填满 = 完成，发一次完成奖励
+ */
+export interface DecorStyle {
+  id: string;
+  price: number;
+  /** 物件图（resources/ 下的键，一个物件一张透明 PNG）；不给 = decor/<空间>/<样式 id> */
+  img?: string;
+}
+
+export interface DecorSlot {
+  id: string;
+  /** 名字的文案键 */
+  name: string;
+  /** 在空间画面里的位置和大小（空间画面中心为原点，y 向上；单位同设计分辨率）；z 大的画在上面 */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  z?: number;
+  styles: DecorStyle[];
+}
+
+export interface DecorSpace {
+  id: string;
+  /** 名字的文案键 */
+  name: string;
+  /** 开放条件：主线到第 level 关、前一个空间（after）完成；都不给 = 一开始就开 */
+  unlock?: { level?: number; after?: string };
+  /** 空间画面的大小（设计分辨率）和背景图键（不给 = decor/<空间>/<空间>_bg） */
+  w: number;
+  h: number;
+  bg?: string;
+  /** 完成奖励：金币、道具 */
+  reward: { coins?: number; skills?: Record<string, number> };
+  slots: DecorSlot[];
+}
+
+export interface DecorConfig {
+  spaces: DecorSpace[];
+}
+
 export interface EconomyConfig {
   /** 每收一盆给几个金币：过关金币 = 目标盆数 × coinsPerPot（排序玩法；难关同样按盆计算）；不给就按 levelCoins / challengeCoins / bossCoins */
   coinsPerPot?: number;

@@ -108,6 +108,8 @@ function badge(t: Theme, size: number, color: string, glyph: string): [string, s
 const G = {
   levels: '<g fill="#fff" stroke="#fff" stroke-linejoin="round"><path d="M-70 60 L-20 -70 L30 20 L50 -10 L90 60 Z" stroke-width="18"/></g>',
   daily: '<g><rect x="-80" y="-70" width="160" height="150" rx="24" fill="#fff"/><rect x="-80" y="-70" width="160" height="44" rx="20" fill="#ffd34d"/><text x="0" y="62" font-size="96" font-weight="900" text-anchor="middle" fill="#3a4a7a" font-family="Inter, DejaVu Sans, sans-serif">7</text></g>',
+  // 布置：小房子（屋顶 + 门 + 窗里一张沙发）
+  decor: '<g><path d="M-86 -6 L0 -84 L86 -6 Z" fill="#fff"/><rect x="-66" y="-14" width="132" height="98" rx="10" fill="#fff"/><rect x="-18" y="30" width="36" height="54" rx="8" fill="#ffd34d"/><rect x="-52" y="4" width="26" height="24" rx="5" fill="#ff8fb5"/><rect x="26" y="4" width="26" height="24" rx="5" fill="#ff8fb5"/></g>',
   signin: '<g fill="#fff"><path d="M-60 -10 H60 V80 H-60 Z"/><path d="M-76 -40 H76 V-6 H-76 Z"/><path d="M-12 -40 H12 V80 H-12 Z" fill="#ffd34d"/></g>',
   wheel: '<g><circle r="88" fill="#fff"/>' + Array.from({ length: 8 }, (_, i) => `<path d="M0 0 L${f(Math.cos((i * Math.PI) / 4) * 80)} ${f(Math.sin((i * Math.PI) / 4) * 80)} A80 80 0 0 1 ${f(Math.cos(((i + 1) * Math.PI) / 4) * 80)} ${f(Math.sin(((i + 1) * Math.PI) / 4) * 80)} Z" fill="${['#ff5a4e', '#ffc21f', '#3dc21a', '#2f8bf5'][i % 4]}"/>`).join('') + '<circle r="18" fill="#fff"/></g>',
   challenge: '<g fill="#fff"><path d="M0 -84 L22 -26 L84 -26 L34 10 L52 70 L0 34 L-52 70 L-34 10 L-84 -26 L-22 -26 Z" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></g>',
@@ -166,6 +168,7 @@ export function iconPieces(t: Theme): Piece[] {
     ['entry_wheel', 390, t.buttons.blue, G.wheel],
     ['entry_challenge', 390, t.buttons.yellow, G.challenge],
     ['entry_endless', 390, t.buttons.blue, G.endless],
+    ['entry_decor', 390, t.buttons.yellow, G.decor],
     ['tab_collect', 276, t.buttons.purple, G.collect],
     ['tab_shop', 276, t.buttons.yellow, G.shop],
     ['tab_tasks', 276, t.buttons.green, G.tasks],

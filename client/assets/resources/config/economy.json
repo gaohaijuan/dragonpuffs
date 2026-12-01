@@ -532,7 +532,8 @@
   "skill_rope": 5,
   "skill_fill": 7,
   "challenge": 99999,
-  "endless": 99999
+  "endless": 99999,
+  "decor": 6
  },
  "chest": {
   "normal": {

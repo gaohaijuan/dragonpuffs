@@ -1,10 +1,10 @@
 // 配置表（数值只在这里，CLAUDE.md 硬性约束 5）。两份：
-//   外壳 config/*.json：economy（经济）、ads（广告位与频控）、cards（收藏卡）、shell_ui（庆祝/失败/提示的时间点）、theme（主题表）、skin（部件的影子边，./run.sh theme 生成）
+//   外壳 config/*.json：economy（经济）、ads（广告位与频控）、cards（收藏卡）、shell_ui（庆祝/失败/提示的时间点）、theme（主题表）、decor（布置小空间）、skin（部件的影子边，./run.sh theme 生成）
 //   玩法 config/game/<玩法 id>/*.json：levels（关卡索引）、levels/level_XXXX（每关一份，./run.sh level-gen / level-import 生成）、tuning（玩法手感，玩法块自己读）、
 //   玩法块另外要的（GameplayModule.configFiles，比如排序玩法的出题参数 gen）
 // 启动时读一次外壳的和关卡索引；每关的文件进关时读。
 import { JsonAsset, resources } from 'cc';
-import type { AdsConfig, CardDef, EconomyConfig, ShellUiConfig } from '../core/config';
+import type { AdsConfig, CardDef, DecorConfig, EconomyConfig, ShellUiConfig } from '../core/config';
 import { levelFileName, type GameRules, type LevelBase, type LevelKind } from '../core/gameplay';
 import type { LevelIndex } from '../core/levels/table';
 import type { Theme } from '../core/theme';
@@ -43,6 +43,8 @@ export class Config {
   /** 玩法块另外要的配置（名字 → 内容） */
   game: Record<string, unknown> = {};
   cards: CardDef[] = [];
+  /** 布置小空间的表（config/decor.json，docs/01 4.21）；总开关关着也照读（很小） */
+  decor: DecorConfig = { spaces: [] };
   cardById = new Map<string, CardDef>();
   private levelCache = new Map<number, LevelBase>();
 
@@ -56,7 +58,7 @@ export class Config {
   }
 
   async load(): Promise<void> {
-    const [eco, ads, cards, ui, theme, skin, levels, tuning] = await Promise.all([
+    const [eco, ads, cards, ui, theme, skin, levels, tuning, decor] = await Promise.all([
       loadJson<EconomyConfig>('config/economy'),
       loadJson<AdsConfig>('config/ads'),
       loadJson<{ cards: CardDef[] }>('config/cards'),
@@ -65,6 +67,7 @@ export class Config {
       loadJson<SkinMeta>('config/skin'),
       loadJson<LevelIndex>(`${this.dir}/levels`),
       loadJson<Record<string, unknown>>(`${this.dir}/tuning`),
+      loadJson<DecorConfig>('config/decor'),
     ]);
     const extra = await Promise.all(this.files.map((f) => loadJson<unknown>(`${this.dir}/${f}`)));
     this.files.forEach((f, i) => (this.game[f] = extra[i]));
@@ -75,6 +78,7 @@ export class Config {
     this.skin = skin;
     this.levels = levels;
     this.tuning = tuning;
+    this.decor = decor;
     this.cards = cards.cards;
     for (const c of this.cards) this.cardById.set(c.id, c);
   }

@@ -136,6 +136,9 @@ function glyphs(): Piece[] {
     glyph('f_g_vibrate', `<rect x="64" y="34" width="64" height="124" rx="14" stroke="none"/><path d="M40 62 L28 80 L40 98 L28 116 L40 134 M152 62 L164 80 L152 98 L164 116 L152 134" ${s} stroke-width="12"/>`),
     glyph('f_g_globe', `<circle cx="96" cy="96" r="62" ${s} stroke-width="16"/><ellipse cx="96" cy="96" rx="26" ry="62" ${s} stroke-width="12"/><path d="M38 76 H154 M38 116 H154" ${s} stroke-width="12"/>`),
     glyph('f_g_timer', `<circle cx="96" cy="104" r="58" ${s} stroke-width="18"/><path d="M96 104 V70 M80 30 H112" ${s} stroke-width="18"/>`),
+    // 相机（布置的欣赏模式）、眼睛
+    glyph('f_g_camera', `<rect x="26" y="58" width="140" height="96" rx="20" stroke="none"/><rect x="66" y="40" width="60" height="28" rx="10" stroke="none"/><circle cx="96" cy="106" r="30" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="12"/>`),
+    glyph('f_g_share', `<path d="M96 116 V34 M62 66 L96 32 L130 66" ${s} stroke-width="20"/><path d="M58 92 H44 V160 H148 V92 H134" ${s} stroke-width="18"/>`),
     glyph('f_check_white', `<path d="M48 100 L82 132 L146 62" ${s} stroke-width="28"/>`),
   ];
 }

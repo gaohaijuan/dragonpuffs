@@ -137,6 +137,8 @@ write(
     // 网页版不是商店包，广告位照样用测试的（网页本来就没有广告）
     storeRelease: release || process.env.GAME_WEB_RELEASE === '1',
     levelLab: game.levelLab !== false,
+    // 布置小空间的总开关（docs/01 4.21）
+    decor: game.decor !== false,
     ads: { ios: units('ios'), android: units('android'), wechat: game.ads.wechat },
     // 云存档（docs/01 4.13）：脚本按这个决定有没有（hasCapability('cloud_save')）
     cloud: { ios: cloudIos, android: cloudAndroid, wechat: game.wechat?.cloudEnv ?? '' },

@@ -60,6 +60,12 @@ export interface TasksSave {
   claimed: number[];
 }
 
+export interface DecorSave {
+  owned: Record<string, string[]>;
+  chosen: Record<string, string>;
+  done: string[];
+}
+
 export interface SaveData {
   version: number;
   level: number;
@@ -104,6 +110,8 @@ export interface SaveData {
   stars: Record<string, number>;
   /** 最后一次存档内容变了是什么时候（unix 秒，services/save.ts 写档时记）：云存档两份关数一样时比它（docs/01 4.13）；0 = 还没写过 */
   savedAt: number;
+  /** 布置小空间（docs/01 4.21）：每个槽买过哪些样式、现在摆的哪一种（键 = 空间.槽），完成并领过奖的空间 */
+  decor: DecorSave;
   /** 玩法块：玩法自己的进度（GameSaveCodec 管版本和迁移） */
   game: GameSaveBlock;
 }

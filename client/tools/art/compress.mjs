@@ -1,14 +1,25 @@
 // 包体压缩：界面图、卡面的 PNG 量化成 256 色调色板（libimagequant，带透明，肉眼无差）。
 // 已经是调色板 PNG 的跳过（可以反复跑，不会越压越糊）。
 // 用法：node tools/art/compress.mjs [--dry | --check]（--check：有没压过的图就报错，./run.sh check 用）
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const RES = join(ROOT, 'assets/resources');
-const DIRS = ['ui/kit', 'ui/icon', 'ui/game', 'ui/bg', 'card'];
+const DIRS = ['ui/kit', 'ui/icon', 'ui/game', 'ui/bg', 'card', 'ui/decor'];
+/** 目录里的 PNG（ui/decor 按空间分了子目录，往下找） */
+function pngs(dir) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const f of readdirSync(dir)) {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) out.push(...pngs(p));
+    else if (f.endsWith('.png')) out.push(p);
+  }
+  return out;
+}
 const check = process.argv.includes('--check');
 const dry = check || process.argv.includes('--dry');
 
@@ -21,10 +32,9 @@ let before = 0;
 let after = 0;
 let changed = 0;
 for (const d of DIRS) {
-  const dir = join(RES, d);
-  for (const f of readdirSync(dir)) {
-    if (!f.endsWith('.png')) continue;
-    const p = join(dir, f);
+  // ui/bg 的缩略图在子目录 thumb/ 里，原来就不压（保持原样，只有 ui/decor 往下找）
+  const files = d === 'ui/decor' ? pngs(join(RES, d)) : readdirSync(join(RES, d)).filter((f) => f.endsWith('.png')).map((f) => join(RES, d, f));
+  for (const p of files) {
     const buf = readFileSync(p);
     before += buf.length;
     if (isPalette(buf)) {

@@ -5,6 +5,7 @@
 import { Color, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
 import * as Album from '../core/meta/album';
 import * as DailyChallenge from '../core/meta/dailyChallenge';
+import * as Decor from '../core/meta/decor';
 import * as Features from '../core/meta/features';
 import * as Meta from '../core/meta/meta';
 import * as SignIn from '../core/meta/signIn';
@@ -112,6 +113,8 @@ export class HomePage extends Page {
       { id: 'daily', feature: 'daily', icon: 'icon/entry_daily', name: 'UI_TAB_DAILY', open: () => ui.go('daily') },
       { id: 'wheel', feature: 'wheel', icon: 'icon/entry_wheel', name: 'H_FEAT_WHEEL', open: () => ui.go('wheel') },
     ];
+    // 布置小空间（docs/01 4.21）：game.json 的 decor 开着、表里有空间才有入口
+    if (App.hasDecor()) left.push({ id: 'decor', feature: 'decor', icon: 'icon/entry_decor', name: 'H_FEAT_DECOR', open: () => ui.go('decor') });
     const right: EntryDef[] = [
       { id: 'shop', feature: null, icon: 'icon/tab_shop', name: 'UI_TAB_SHOP', open: () => ui.go('shop') },
       { id: 'album', feature: 'album', icon: 'icon/tab_collect', name: 'H_FEAT_COLLECTION', open: () => ui.go('collect') },
@@ -124,8 +127,11 @@ export class HomePage extends Page {
     this.logo = img(root, App.config.theme.images.logo ?? 'bg/title', logoW, logoH, 'logo');
     at(this.logo, 0, zoneTop - 6 - logoH / 2);
     const below = zoneTop - 6 - logoH - 16;
-    const step = ENTRY_H + ENTRY_GAP * 0.6;
     const row1 = below - ENTRY_TILE / 2;
+    // 一列多于 3 个（开了布置）时，短屏上把行距收一点，最下面一个不压「开始」
+    const rows = Math.max(left.length, right.length);
+    const lowest = btnY + START_H / 2 + 24 + (ENTRY_TILE + LABEL_H) / 2;
+    const step = rows > 1 ? Math.min(ENTRY_H + ENTRY_GAP * 0.6, (row1 - lowest) / (rows - 1)) : ENTRY_H;
     left.forEach((d, i) => this.entry(root, d, -x0, row1 - i * step));
     right.forEach((d, i) => this.entry(root, d, x0, row1 - i * step));
     // 主视觉：两列入口之间、logo 和「开始」之间
@@ -416,6 +422,8 @@ export class HomePage extends Page {
         return Album.claimable(s, eco) > 0;
       case 'tasks':
         return Tasks.claimable(s, eco, day) > 0;
+      case 'decor':
+        return Decor.hasAffordable(App.config.decor, s, App.unlockLevel());
       default:
         return false;
     }

@@ -54,6 +54,14 @@ export class App {
     return Features.isUnlocked(App.config.eco, f, App.unlockLevel());
   }
 
+  /** 布置小空间的总开关（game.json 的 decor → platform.json；Boot 读完平台配置后设）：关着时主页没有入口、过关不提示 */
+  static decorOn = true;
+
+  /** 布置小空间有没有（总开关开着 + 配了空间）；开没开放另看 featureOpen('decor') */
+  static hasDecor(): boolean {
+    return App.decorOn && App.config.decor.spaces.length > 0;
+  }
+
   static async start(): Promise<void> {
     // 平台只建、只初始化一次：加载页重试这一步（比如后面的配置没读下来）时不再新建平台、重复向原生注册监听和初始化广告
     if (!platformReady) {

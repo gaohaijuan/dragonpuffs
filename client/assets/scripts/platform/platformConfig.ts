@@ -27,6 +27,8 @@ export interface PlatformConfig {
   storeRelease?: boolean;
   /** 非商店发行包的难度调试页配置 */
   levelLab?: boolean;
+  /** 布置小空间的总开关（game.json 的 decor，docs/01 4.21）；不给 = 开 */
+  decor?: boolean;
   ads: Record<string, AdUnits>;
   /**
    * 云存档（docs/01 4.13）：ios = 开了 iCloud（game.json 的 ios.cloudSave）；android = 配了 Play 游戏服务（android.playGamesAppId 不空）；

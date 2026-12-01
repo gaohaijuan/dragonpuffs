@@ -19,6 +19,7 @@ import { MapPage } from './pages/map';
 import { profilePopup } from './pages/profile';
 import { TasksPage } from './pages/tasks';
 import { WheelPage } from './pages/wheel';
+import { DecorPage } from './pages/decor';
 import { ShopPage } from './pages/shop';
 import { LockPage } from './pages/lock';
 import { App } from './services/app';
@@ -104,6 +105,7 @@ export class Boot extends Component {
           view.setLanguage(lang, App.platform.hasCapability('health_notice'));
           const c = await loadPlatformConfig();
           view.setVersion(c.version);
+          App.decorOn = c.decor !== false;
           if (c.storeRelease) return;
           TestMode.init(App.platform);
         },
@@ -213,6 +215,7 @@ export class Boot extends Component {
     ui.register('map', () => new MapPage());
     ui.register('daily', () => new DailyPage());
     ui.register('wheel', () => new WheelPage());
+    ui.register('decor', () => new DecorPage());
     // 设置里的玩法说明在界面层，配图要用场上的贴图拼（玩法块的 tipArt），从这里交给它
     Popups.setTipArt(gameplay.tipArt);
     if (TestMode.isAvailable()) ui.register('adtest', () => new AdTestPage());

@@ -3,6 +3,7 @@
 //   ui/kit    粒子和特效用的白图
 //   ui/icon   金币、生命、星星、宝箱、入口……（占位：新游戏换成 Codex 出的图，尺寸和键名照这里）
 //   ui/game   玩法块的图：排序玩法 s_*（svg/sort.ts）、点消示例 p_*（换玩法时一起换）
+//   ui/decor  布置小空间的房间背景和物件（config/decor.json，一个物件一张透明 PNG；svg/decor.ts）
 //   ui/bg、card、boot  背景、收藏卡、吉祥物、Logo（占位）
 // 写完更新九宫格边距（tools/art/slices_skin.json）、影子边（config/skin.json）、.meta，记一个戳（tools/art/theme.stamp）。
 // ./run.sh check 比对戳：改了主题表没重画会报错。
@@ -19,6 +20,8 @@ import { cardPieces, digitPieces, iconPieces, piecePieces, scenePieces } from '.
 import { resetIds } from './svg/material';
 import { skinPieces, type Piece } from './svg/pieces';
 import { sortPieces } from './svg/sort';
+import { decorPieces } from './svg/decor';
+import type { DecorConfig } from '../../assets/scripts/core/config';
 
 const CLIENT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const REPO = join(CLIENT, '..');
@@ -31,15 +34,22 @@ const FONT = join(CLIENT, 'assets/boot/game.ttf');
 /** 画法改了就加一，戳跟着变，check 会提醒重画 */
 const GENERATOR = 5;
 /** 这些目录里的图全是本工具画的：重画前先清掉旧图（.meta 按路径算 UUID，重画后不变） */
-const OWNED = ['ui/skin', 'ui/kit', 'ui/icon', 'ui/game', 'ui/bg', 'ui/bg/thumb', 'card'];
+const OWNED = ['ui/skin', 'ui/kit', 'ui/icon', 'ui/game', 'ui/bg', 'ui/bg/thumb', 'card', ...decorTable().spaces.map((s) => `ui/decor/${s.id}`)];
 /** 调色板压缩（256 色）：图标、卡面、白图；部件和棋子有大块渐变，保持真彩 */
-const PALETTE = new Set(['icon', 'card', 'kit', 'game', 'bg']);
+const PALETTE = new Set(['icon', 'card', 'kit', 'game', 'bg', 'decor']);
 
 export function loadTheme(): Theme {
   const raw = JSON.parse(readFileSync(THEME, 'utf8')) as unknown;
   const errs = validateTheme(raw);
   if (errs.length) throw new Error(`主题表有问题（config/theme.json）：\n  ${errs.join('\n  ')}`);
   return raw as Theme;
+}
+
+/** 布置小空间的表（config/decor.json）：每个物件按槽的大小画一张占位图 */
+function decorTable(): DecorConfig {
+  const p = join(dirname(fileURLToPath(import.meta.url)), '../../assets/resources/config/decor.json');
+  if (!existsSync(p)) return { spaces: [] };
+  return JSON.parse(readFileSync(p, 'utf8')) as DecorConfig;
 }
 
 function cardIds(): { ids: string[]; rarity: Map<string, string> } {
@@ -57,7 +67,7 @@ function chapterIds(): string[] {
 /** 除了主题表，画图还用到的输入（卡的稀有度、章节、游戏名）：一起算进戳，改了它们 check 也能发现没重画 */
 function inputsText(): string {
   const { ids, rarity } = cardIds();
-  return JSON.stringify({ cards: ids.map((id) => `${id}:${rarity.get(id)}`), chapters: chapterIds(), title: gameTitle(), sort: sortKinds() });
+  return JSON.stringify({ cards: ids.map((id) => `${id}:${rarity.get(id)}`), chapters: chapterIds(), title: gameTitle(), sort: sortKinds(), decor: decorTable() });
 }
 
 /** 排序玩法的元素颜色（config/game/sort/tuning.json 的 flowers.kinds[].petal）：没有这个玩法块就不画它的图 */
@@ -78,7 +88,7 @@ export function allPieces(t: Theme): Piece[] {
   resetIds();
   const { ids, rarity } = cardIds();
   const font = 'GameFont, Inter, DejaVu Sans, sans-serif';
-  return [...skinPieces(t), ...iconPieces(t), ...cardPieces(t, ids, (id) => rarity.get(id) ?? 'common'), ...digitPieces(t, font), ...scenePieces(t, gameTitle(), font, chapterIds()), ...piecePieces(t), ...(sortKinds().length ? sortPieces(t, sortKinds()) : [])];
+  return [...skinPieces(t), ...iconPieces(t), ...cardPieces(t, ids, (id) => rarity.get(id) ?? 'common'), ...digitPieces(t, font), ...scenePieces(t, gameTitle(), font, chapterIds()), ...piecePieces(t), ...(sortKinds().length ? sortPieces(t, sortKinds()) : []), ...decorPieces(t, decorTable())];
 }
 
 export function stampOf(themeText: string): string {
@@ -96,7 +106,7 @@ async function render(p: Piece): Promise<Buffer> {
   const r = new Resvg(p.svg, { font: { fontFiles: existsSync(FONT) ? [FONT] : [], loadSystemFonts: true, defaultFontFamily: 'GameFont' }, fitTo: { mode: 'original' } });
   const png = r.render().asPng();
   if (p.format === 'jpg') return sharp(png).flatten({ background: '#000000' }).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
-  if (PALETTE.has(p.dir)) {
+  if (PALETTE.has(p.dir.split('/')[0])) {
     const q = await sharp(png).png({ palette: true, quality: 95, effort: 10, dither: 1.0, compressionLevel: 9 }).toBuffer();
     return q.length < png.length ? q : png;
   }
