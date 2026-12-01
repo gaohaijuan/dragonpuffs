@@ -230,6 +230,11 @@ export class VoxelModel {
         f.mesh = utils.MeshUtils.createDynamicMesh(0, geo, undefined, { maxSubMeshes: 1, maxSubMeshVertices: max * 4, maxSubMeshIndices: max * 6 });
         // 面节点一直开着（节点关着的时候设网格，MeshRenderer 不建子模型）
         f.mr.mesh = f.mesh;
+        // 原生包（安卓实测）新建的子模型按缓冲容量画索引，后半截是没写过的显存：某几个朝向拉出彩色乱面和尖刺。
+        // 建完当场、下一帧（子模型这时肯定建好了）各按实际数量传一次
+        f.mesh.updateSubMesh(0, geo);
+        f.mr.onGeometryChanged();
+        director.once(Director.EVENT_BEFORE_DRAW, () => this.refit(f));
       } else {
         f.mesh.updateSubMesh(0, geo);
         f.mr.onGeometryChanged();
