@@ -1,10 +1,10 @@
 // 首页和结算页中间的雕像（docs/11 第 3、5 节）：下一关 / 刚过的那一关的雕像，背后一团柔光，慢慢转。
 // 关卡文件异步读，读到之前先空着；节点销毁时把网格和贴图一起释放。
-import { Color, Node, Tween, Vec3, tween } from 'cc';
+import { Color, Node, Sprite, Tween, Vec3, tween } from 'cc';
 import * as Meta from '../../../core/meta/meta';
 import { App } from '../../../services/app';
 import * as fx from '../../../ui/fx';
-import { at, box, img, opacity, rounded } from '../../../ui/kit';
+import { at, box, img, opacity } from '../../../ui/kit';
 import { gridOf } from '../rules/rules';
 import { COLOR_CHARS, type VoxelLevel } from '../rules/types';
 import { pieceRgb } from './field';
@@ -42,8 +42,12 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
     const cell = Math.min((side * fill) / wide, (side * fill) / (grid.sy + wide * Math.sin((PITCH * Math.PI) / 180)));
     // 影子贴在雕像脚下
     const foot = (grid.sy * cell * Math.cos((PITCH * Math.PI) / 180)) / 2 + (wide * cell * Math.sin((PITCH * Math.PI) / 180)) / 2;
-    const sw = wide * cell * 0.9;
-    at(rounded(root, sw, sw * 0.2, sw * 0.1, new Color(0, 0, 0, 255), 60, 'shadow'), 0, -foot - cell * 0.5);
+    // 软影子：一团压扁的黑色柔光（硬边圆角块像一块台子）
+    const sw = wide * cell * 1.3;
+    const shadow = img(root, 'kit/fx_glow', sw, sw * 0.26, 'shadow');
+    (shadow.getComponent(Sprite) as Sprite).color = new Color(0, 0, 0, 255);
+    opacity(shadow).opacity = 150;
+    at(shadow, 0, -foot + cell * 0.2);
     model = new VoxelModel(root, grid, colors, cell);
     const m = model;
     m.setView(-30, PITCH);

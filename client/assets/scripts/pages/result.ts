@@ -119,7 +119,10 @@ export class ResultPage extends Page {
     const chs = Chapters.list(eco);
     const bgPath = chs.length ? `bg/chapter_${chs[Chapters.forLevel(eco, Meta.levelFile(d.level, App.config.levelCount))].id}` : 'bg/home';
     const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    lazyImg(this.bg, bgPath, (bgH * 1024) / 1536, bgH);
+    // 玩法块有自己的舞台就用它（docs/11：首页、局内、结算同一个深色舞台，颜色跟这一关的难度）
+    const stage = gameplay().backdrop;
+    if (stage) stage(this.bg, Screen.W, bgH, levelKind(d.level));
+    else lazyImg(this.bg, bgPath, (bgH * 1024) / 1536, bgH);
 
     const c = this.content;
     c.destroyAllChildren();
