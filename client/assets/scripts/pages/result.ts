@@ -543,11 +543,17 @@ export class ResultPage extends Page {
     fx.delay(c, buttonsAt, () => {
       if (!live()) return;
       buttons.forEach((b, i) => {
-        b.active = true;
-        b.setPosition(btnHome[i].x, btnHome[i].y - 90, 0);
-        opacity(b).opacity = 0;
-        tween(b).delay(i * 0.07).to(0.28, { position: btnHome[i] }, { easing: 'backOut' }).start();
-        tween(opacity(b)).delay(i * 0.07).to(0.18, { opacity: 255 }).start();
+        // 有「看广告 ×2」时「下一关」晚 nextLag 秒出来（docs/11 第 3 节：先看见翻倍，再看见走）
+        // 没出来之前不能点：到点再激活
+        const lag = i * 0.07 + (b === next.node && adBtn ? T('nextLag') : 0);
+        fx.delay(c, lag, () => {
+          if (!live() || !b.isValid || b.active) return;
+          b.active = true;
+          b.setPosition(btnHome[i].x, btnHome[i].y - 90, 0);
+          opacity(b).opacity = 0;
+          tween(b).to(0.28, { position: btnHome[i] }, { easing: 'backOut' }).start();
+          tween(opacity(b)).to(0.18, { opacity: 255 }).start();
+        });
       });
     });
     fx.delay(c, buttonsAt + 0.45, () => {

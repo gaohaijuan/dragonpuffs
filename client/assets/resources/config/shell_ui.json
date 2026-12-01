@@ -49,6 +49,7 @@
   "coinsRoll": 0.5,
   "buttonsAfter": 0.45,
   "buttonsMaxAt": 2.8,
+  "nextLag": 1.0,
   "petalEvery": 0.28,
   "petalFall": 5.0
  },

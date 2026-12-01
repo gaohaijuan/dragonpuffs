@@ -31,6 +31,8 @@ const BASE_UNLOCK: Record<string, number> = { album: 8, wheel: 10, tasks: 11, da
 const ECO = (() => {
   const e = loadEco();
   for (const [k, v] of Object.entries(BASE_UNLOCK)) if ((e.features[k] ?? 0) >= 9999) e.features[k] = v;
+  // 本作不用难关结算广告抽奖（docs/11 第 4 节），系统照底座的配置测
+  if (!e.finishAd) e.finishAd = {"kinds": ["hard", "boss", "endless"], "entries": [{"kind": "coins", "amount": 400, "weight": 10}, {"kind": "coins", "amount": 500, "weight": 10}, {"kind": "coins", "amount": 600, "weight": 10}, {"kind": "skill", "id": "shuffle", "amount": 2, "weight": 10}, {"kind": "skill", "id": "shuffle", "amount": 3, "weight": 10}, {"kind": "skill", "id": "pick", "amount": 1, "weight": 10}, {"kind": "skill", "id": "pick", "amount": 2, "weight": 10}, {"kind": "skill", "id": "bay", "amount": 1, "weight": 20}]} as unknown as NonNullable<typeof e.finishAd>;
   return e;
 })();
 const CARDS = cards();
