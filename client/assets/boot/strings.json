@@ -44,7 +44,7 @@
  "ja": {
   "BOOT_FAIL": "読み込めませんでした。通信を確認してね",
   "BOOT_HEALTH": "",
-  "BOOT_NAME": "Dragon Puffs",
+  "BOOT_NAME": "ドラゴンパフ",
   "BOOT_RETRY": "もう一度",
   "BOOT_TIP_1": "像を回して、かくれたブロックをねらおう",
   "BOOT_TIP_2": "数字はあと何個けせるか",
@@ -58,7 +58,7 @@
  "ko": {
   "BOOT_FAIL": "불러오지 못했어요. 연결을 확인해 주세요",
   "BOOT_HEALTH": "",
-  "BOOT_NAME": "Dragon Puffs",
+  "BOOT_NAME": "드래곤 퍼프",
   "BOOT_RETRY": "다시 시도",
   "BOOT_TIP_1": "조각상을 돌려 숨은 블록을 맞혀요",
   "BOOT_TIP_2": "숫자는 남은 블록 수예요",

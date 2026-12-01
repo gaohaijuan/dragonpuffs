@@ -11,7 +11,7 @@ ALBUM_TAKE,领取,Claim,領取,受け取る,받기,Holen,Prendre,Recoger,Pegar,P
 BOOT_FAIL,网络不太好，加载失败,Couldn't load. Check your connection,網路不太好，載入失敗,読み込めませんでした。通信を確認してね,불러오지 못했어요. 연결을 확인해 주세요,Laden fehlgeschlagen. Prüfe deine Verbindung,Échec du chargement. Vérifie ta connexion,No se pudo cargar. Revisa tu conexión,Falha ao carregar. Verifique sua conexão,Caricamento non riuscito. Controlla la connessione,Не удалось загрузить. Проверь интернет,Yüklenemedi. Bağlantını kontrol et
 BOOT_HEALTH,"抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。
 适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。",,,,,,,,,,,
-BOOT_NAME,喷喷小龙,Dragon Puffs,噴噴小龍,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs
+BOOT_NAME,喷喷小龙,Dragon Puffs,噴噴小龍,ドラゴンパフ,드래곤 퍼프,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs,Dragon Puffs
 BOOT_RETRY,重试,Retry,重試,もう一度,다시 시도,Nochmal,Réessayer,Reintentar,Tentar de novo,Riprova,Повторить,Tekrar dene
 BOOT_TIP_1,拖动雕像转一转，打到藏起来的方块,Turn the statue to reach hidden blocks,拖動雕像轉一轉，打到藏起來的方塊,像を回して、かくれたブロックをねらおう,조각상을 돌려 숨은 블록을 맞혀요,Dreh die Statue für versteckte Blöcke,Tourne la statue pour viser les blocs cachés,Gira la estatua para alcanzar bloques ocultos,Gire a estátua para alcançar blocos escondidos,Ruota la statua per i blocchi nascosti,"Крути статую, чтобы достать скрытые блоки",Gizli bloklar için heykeli çevir
 BOOT_TIP_2,数字是还能打几块，打完就让出位置,The number shows how many blocks it can still pop,數字是還能打幾塊，打完就讓出位置,数字はあと何個けせるか,숫자는 남은 블록 수예요,"Die Zahl zeigt, wie viele Blöcke noch gehen",Le chiffre = blocs restants à éclater,El número indica cuántos bloques le quedan,O número mostra quantos blocos ainda faltam,Il numero indica quanti blocchi restano,Число — сколько блоков ещё можно сбить,"Sayı, kalan blok sayısıdır"
