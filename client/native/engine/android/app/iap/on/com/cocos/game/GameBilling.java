@@ -209,6 +209,8 @@ final class GameBilling {
     }
 
     private static void finishBuy(String status, String orderId, String message) {
+        // 失败原因进 logcat（Play 只弹「无法购买」，不写错误码）
+        if ("error".equals(status)) Log.w(TAG, "purchase failed " + buying + ": " + message);
         buying = null;
         reply(status, orderId, message);
     }
