@@ -40,6 +40,7 @@ import { LoadingView } from './ui/loading';
 import { loadPlatformConfig } from './platform/platformConfig';
 import { Screen } from './ui/screen';
 import { reportError, setErrorSink, ui } from './ui/shell';
+import { runSpike } from './game/voxel/view/spike';
 
 const { ccclass } = _decorator;
 
@@ -239,6 +240,7 @@ export class Boot extends Component {
     if (App.flags.play) ui.go('game', { level: App.flags.level > 0 ? App.flags.level : App.save.data.level });
     else if (App.flags.page) ui.go(App.flags.page);
     else ui.go('home');
+    if (DEBUG && String((globalThis as unknown as { location?: { search?: string } }).location?.search ?? '').includes('voxspike')) runSpike(ui.fx);
     // 从脚本开始跑到第一页出来用了几秒：低端机加载慢会让人还没开局就走（docs/05 第 7 节）
     App.platform.track('app_ready', { seconds: Math.round((globalThis.performance?.now() ?? 0) / 100) / 10 });
     // 云存档：加载页里就换成了云端那份，进首页时说一声；之后再换的，说一声、重画当前页

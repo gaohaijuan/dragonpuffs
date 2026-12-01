@@ -9,3 +9,4 @@ native/engine/ios/sdk/
 native/engine/common/localCfg.cmake
 node_modules
 .cc-types/
+temp-build-logs/
