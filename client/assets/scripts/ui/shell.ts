@@ -1,5 +1,6 @@
 // 界面外壳：分层、页面切换、顶栏、提示条。
 // 没有底栏：主页是总入口，别的页面都从主页点进去、左上角返回（docs/01）；顶栏按需显示：主页、商店。
+import { DEBUG } from 'cc/env';
 import { EventKeyboard, Input, KeyCode, Label, Node, UITransform, Vec3, input, tween } from 'cc';
 import * as Album from '../core/meta/album';
 import * as PlayerData from '../core/meta/playerData';
@@ -289,11 +290,13 @@ export class Shell {
     this.toasts = box('toasts', this.root, Screen.W, Screen.H);
     initPopups(this.popups);
     this.topbar = new TopBar(this.bars, topActions);
-    // 安卓返回键（网页上是 Esc）。Cocos 3.8 的安卓端（GameActivity）只在接了手柄时把返回键映射成 MOBILE_BACK，
-    // 平时直接把安卓原始键码发过来：AKEYCODE_BACK = 4（AndroidPlatform.cpp cookGameActivityKeyEvent；2026-12-02 模拟器实测）
+    // 安卓返回键（网页上是 Esc）。Cocos 3.8 的安卓端（GameActivity）只在接了手柄时把返回键映射成 MOBILE_BACK；
+    // 平时发原始键码 4，code 写的是 "Backspace"（AndroidKeyCodes.cpp），脚本这头可能按 code 变成 BACKSPACE。几种都认：
+    // 游戏里没有输入框，退格键不会误触
     input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => {
       const k = e.keyCode as number;
-      if (k === KeyCode.MOBILE_BACK || k === ANDROID_KEYCODE_BACK || k === KeyCode.ESCAPE) this.backKey();
+      if (DEBUG) console.log(`[key] up ${k}`);
+      if (k === KeyCode.MOBILE_BACK || k === ANDROID_KEYCODE_BACK || k === KeyCode.BACKSPACE || k === KeyCode.ESCAPE) this.backKey();
     });
   }
 
