@@ -100,10 +100,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 8,
-      "pass": 0.6,
-      "cap": 36,
+      "pass": 0.7,
+      "cap": 60,
       "bury": 0.6,
-      "deal": 0
+      "deal": 1
     },
     {
       "id": 9,
@@ -821,9 +821,9 @@
       "merge": false,
       "minAmmo": 6,
       "pass": 0.4,
+      "cap": 32,
       "bury": 0.9,
-      "deal": 0,
-      "cap": 15
+      "deal": 1
     },
     {
       "id": 69,
@@ -845,9 +845,9 @@
       "merge": false,
       "minAmmo": 6,
       "pass": 0.65,
+      "cap": 15,
       "bury": 0.9,
-      "deal": 0,
-      "cap": 12
+      "deal": 1
     },
     {
       "id": 71,

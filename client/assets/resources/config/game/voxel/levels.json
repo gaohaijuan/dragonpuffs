@@ -16,7 +16,7 @@
     {"id":5,"kind":"normal","pass":0.93},
     {"id":6,"kind":"normal","pass":0.9},
     {"id":7,"kind":"normal","pass":0.88},
-    {"id":8,"kind":"hard","pass":0.6},
+    {"id":8,"kind":"hard","pass":0.7},
     {"id":9,"kind":"normal","pass":0.86},
     {"id":10,"kind":"normal","pass":0.95},
     {"id":11,"kind":"normal","pass":0.82},
