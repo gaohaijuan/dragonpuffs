@@ -90,7 +90,7 @@ function honeyJar(): ModelSpec {
   return spec('蜂蜜罐 Honey Jar', m);
 }
 
-/** 57「番茄」：圆圆的红番茄、顶上绿色星形蒂 */
+/** 58「番茄」：圆圆的红番茄、顶上绿色星形蒂 */
 function tomato(): ModelSpec {
   const m = new Canvas3(14, 12, 14);
   ell(m, 6.5, 5, 6.5, 6.3, 5, 6.3, '0');
@@ -99,7 +99,7 @@ function tomato(): ModelSpec {
   return spec('番茄 Tomato', m);
 }
 
-/** 58「小猪存钱罐」：粉色胖身子、四条腿、前面猪鼻子、背上投币口 */
+/** 57「小猪存钱罐」：粉色胖身子、四条腿、前面猪鼻子、背上投币口 */
 function piggyBank(): ModelSpec {
   const m = new Canvas3(16, 13, 12);
   ell(m, 7.5, 6.2, 5.5, 6.6, 4.8, 4.9, '6');
@@ -281,7 +281,7 @@ function teddy(): ModelSpec {
   return spec('泰迪熊 Teddy Bear', m);
 }
 
-/** 71「冰屋」：白色雪砖圆顶、青色砖缝、前面一条小隧道 */
+/** 72「冰屋」（难关）：白色雪砖圆顶、青色砖缝、前面一条小隧道 */
 function igloo(): ModelSpec {
   const m = new Canvas3(16, 9, 17);
   ell(m, 7.5, -0.5, 7.5, 7.4, 8.6, 7.4, '8');
@@ -291,7 +291,7 @@ function igloo(): ModelSpec {
   return spec('冰屋 Igloo', m);
 }
 
-/** 72「绵羊」（难关）：一团团白羊毛、黑脸黑耳朵、四条黑腿 */
+/** 71「绵羊」：一团团白羊毛、黑脸黑耳朵、四条黑腿 */
 function sheep(): ModelSpec {
   const m = new Canvas3(16, 12, 12);
   ell(m, 7, 6.4, 5.5, 6, 4, 4.6, '8');
@@ -709,8 +709,8 @@ export const BASE51: Record<number, () => ModelSpec> = {
   54: lantern,
   55: pear,
   56: honeyJar,
-  57: tomato,
-  58: piggyBank,
+  57: piggyBank,
+  58: tomato,
   59: cheese,
   60: clockTower,
   61: avocado,
@@ -723,8 +723,8 @@ export const BASE51: Record<number, () => ModelSpec> = {
   68: mailbox,
   69: milkCarton,
   70: teddy,
-  71: igloo,
-  72: sheep,
+  71: sheep,
+  72: igloo,
   73: whale,
   74: sandwich,
   75: onigiri,
