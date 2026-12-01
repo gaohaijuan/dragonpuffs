@@ -555,9 +555,10 @@ function revivePopup(g: PlayPage): void {
   const extra = offer ? 176 : 0;
   const top = extra / 2;
   const p = openPopup({ w: 640, h: 780 + extra, title: tr(mod.loseKey(reason)), noClose: true });
-  const close = text(p.body, tr('REVIVE_SO_CLOSE'), 46, { color: COLOR.yellow });
-  at(close.node, 0, 250 + top);
   const ratio = g.view?.doneRatio?.();
+  // 打过一半才说「就差一点了」：刚开局就卡住时说「就差一点」不实
+  const close = text(p.body, tr(ratio === undefined || ratio >= 0.5 ? 'REVIVE_SO_CLOSE' : 'REVIVE_KEEP_GOING'), 46, { color: COLOR.yellow });
+  at(close.node, 0, 250 + top);
   if (ratio !== undefined) {
     const bar = progressBar(p.body, 460, 40, 'green');
     at(bar.node, 0, 160 + top);
