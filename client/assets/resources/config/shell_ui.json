@@ -58,8 +58,8 @@
   "pause": 0.45,
   "trauma": 0.6,
   "reviveMax": 3,
-  "reviveCoins": 300,
-  "reviveCoinsBy": [300, 700, 1200]
+  "reviveCoins": 600,
+  "reviveCoinsBy": [600, 1200, 2000]
  },
  "review": {
   "_comment": "应用内评价（docs/01 4.20）：主线第 minLevel 关起、没复活的过关，结算页翻完卡后请求一次；距上次请求不满 cooldownDays 天不再请求",

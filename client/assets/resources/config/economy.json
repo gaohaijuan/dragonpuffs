@@ -1,9 +1,9 @@
 {
- "_comment": "外壳的经济数值（docs/01 外围系统）。道具是本作（voxel 玩法）的三个：pick 点名（巢里任意一条小龙直接叫出来）、shuffle 洗牌（龙巢重排）、bay 加栖位（这一关多一个栖位），解锁关和价格是暂定值（照参考游戏的解锁顺序：第 6、9、12 关），等用户确认后用 eco-sim 有广告/无广告各跑一次再定；过关金币普通 : 难关 : 超难 = 100 : 200 : 300（docs/11 第 4 节，1 : 2 : 3）；每关结算都能看广告 ×2（adCoinMultiplier），不做难关结算广告抽奖（底座的 finishAd 去掉）；其余数值还是底座排序玩法那一套没动（过关金币 coinsPerPot 只对有目标盆数的玩法生效，本作按 levelCoins / 关卡的 reward.coins）。可选系统默认关（数值留着、单测照测）：特殊挑战（features.challenge）、计时无尽（features.endless）、存钱罐（piggy.from）、IQ 分（iq.from）、主题轮换（themes.from）设成 99999 = 关；要开改成真实关号",
+ "_comment": "外壳的经济数值（docs/01 外围系统）。道具是本作（voxel 玩法）的三个：pick 点名（巢里任意一条小龙直接叫出来）、shuffle 洗牌（龙巢重排）、bay 加栖位（这一关多一个栖位），解锁关照参考游戏的解锁顺序（第 6、9、12 关）；过关金币普通 : 难关 : 超难 = 40 : 80 : 120（docs/11 第 4 节，1 : 2 : 3），道具 600 / 300 / 900，金币账见 docs/01 4.1 末尾（eco-sim 有广告 / 无广告各跑过）；每关结算都能看广告 ×2（adCoinMultiplier），不做难关结算广告抽奖（底座的 finishAd 去掉）；其余数值还是底座排序玩法那一套没动（过关金币 coinsPerPot 只对有目标盆数的玩法生效，本作按 levelCoins / 关卡的 reward.coins）。可选系统默认关（数值留着、单测照测）：特殊挑战（features.challenge）、计时无尽（features.endless）、存钱罐（piggy.from）、IQ 分（iq.from）、主题轮换（themes.from）设成 99999 = 关；要开改成真实关号",
  "coinsPerPot": 10,
- "levelCoins": 100,
- "challengeCoins": 200,
- "bossCoins": 300,
+ "levelCoins": 40,
+ "challengeCoins": 80,
+ "bossCoins": 120,
  "adCoinMultiplier": 2,
  "toolAdGrant": {
   "pick": 1,
@@ -16,9 +16,9 @@
   "bay": 0
  },
  "toolPrice": {
-  "pick": 800,
-  "shuffle": 400,
-  "bay": 1200
+  "pick": 600,
+  "shuffle": 300,
+  "bay": 900
  },
  "toolMaxFree": 2,
  "toolMaxFreeById": {},
@@ -52,7 +52,7 @@
   "legend": 500
  },
  "freeCoin": {
-  "amount": 200,
+  "amount": 100,
   "daily": 3
  },
  "easeAfterFails": [
