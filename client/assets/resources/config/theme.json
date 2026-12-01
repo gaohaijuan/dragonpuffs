@@ -1,35 +1,35 @@
 {
-  "_comment": "主题表（docs/theme.md）：改完跑 ./run.sh theme 重画全部界面部件和占位图；运行时文字、背景、棋盘、粒子、按钮手感、弹窗动效也从这里取。默认值照糖果屋（Sweet Triple）量出来的：奶油面板 + 粉框、棕字、圆头果冻按钮、暖棕压暗（量法见 docs/theme.md 第 5 节）。光从上方来，影子落正下方（shadow.dx、dy 不能是负的）。另一套示例主题在 docs/themes/sky.json",
-  "name": "candy",
+  "_comment": "主题表（docs/theme.md）：改完跑 ./run.sh theme 重画全部界面部件和占位图；运行时文字、背景、棋盘、粒子、按钮手感、弹窗动效也从这里取。默认值照糖果屋（Sweet Triple）量出来的：奶油面板 + 粉框、棕字、圆头果冻按钮、暖棕压暗（量法见 docs/theme.md 第 5 节）。光从上方来，影子落正下方（shadow.dx、dy 不能是负的）。另一套示例主题在 docs/themes/sky.json ｜ 2026-12-01 换成 dusk：深色舞台 + 浅色面板 + 一个热色（绿），照 docs/11 第 6 节；主题未定，这是占位配色",
+  "name": "dusk",
   "palette": {
-    "bgTop": "#FFC6DA",
-    "bgBottom": "#F57FAE",
-    "bgDeco": "#FFFFFF",
-    "board": "#B8477A",
-    "boardEdge": "#86305A",
-    "cell": "#CF6597",
-    "panel": "#FFF6D5",
-    "panelEdge": "#F06292",
-    "panelInk": "#6B2404",
-    "panelSub": "#A0674A",
-    "inset": "#F7E2C2",
-    "hud": "#8C3A1A",
-    "hudInk": "#FFF6D5",
-    "outline": "#742507",
-    "shadow": "#5A1E08",
-    "dim": "#2F0B00",
-    "accent": "#FFE45C",
+    "bgTop": "#4A4372",
+    "bgBottom": "#26223F",
+    "bgDeco": "#8C85D9",
+    "board": "#2C2748",
+    "boardEdge": "#1C1830",
+    "cell": "#3A3460",
+    "panel": "#F7F5FF",
+    "panelEdge": "#5B54C9",
+    "panelInk": "#2B2A5C",
+    "panelSub": "#7C78A8",
+    "inset": "#E8E4FB",
+    "hud": "#1E1A36",
+    "hudInk": "#FFFFFF",
+    "outline": "#241E48",
+    "shadow": "#120E24",
+    "dim": "#0B0918",
+    "accent": "#FFD23F",
     "gold": "#FFC21A",
-    "good": "#7CC84A",
-    "bad": "#E8344E"
+    "good": "#34D17C",
+    "bad": "#FF5A6E"
   },
   "buttons": {
-    "green": "#7CC84A",
-    "blue": "#4DA8F2",
+    "green": "#34D17C",
+    "blue": "#4C8DFF",
     "yellow": "#FFB52E",
-    "red": "#F0508A",
-    "gray": "#C8B6AB",
-    "purple": "#B07BEF"
+    "red": "#FF5A6E",
+    "gray": "#B9B5CC",
+    "purple": "#9B6BFF"
   },
   "rarity": {
     "common": "#B9A79C",
@@ -38,15 +38,47 @@
     "epic": "#B07BEF",
     "legend": "#FFB52E"
   },
-  "pieces": ["#E62739", "#2E86F5", "#FFD62B", "#22B14C", "#8A3FE6", "#FF8A1C", "#FF9CC6", "#25C9D6", "#F7F2E8", "#2D3048", "#7D4526", "#A6D934"],
-  "confetti": ["#FF4F8B", "#FFD23F", "#7CC84A", "#4DA8F2", "#B07BEF", "#FF9A3C"],
+  "pieces": [
+    "#E62739",
+    "#2E86F5",
+    "#FFD62B",
+    "#22B14C",
+    "#8A3FE6",
+    "#FF8A1C",
+    "#FF9CC6",
+    "#25C9D6",
+    "#F7F2E8",
+    "#2D3048",
+    "#7D4526",
+    "#A6D934"
+  ],
+  "confetti": [
+    "#FF5A6E",
+    "#FFD23F",
+    "#34D17C",
+    "#4C8DFF",
+    "#9B6BFF",
+    "#FF9A3C"
+  ],
   "shape": {
-    "radius": 0.42,
-    "thick": 0.08,
+    "radius": 0.4,
+    "thick": 0.13,
     "bevel": 0.05,
-    "shadow": { "blur": 0.1, "dx": 0, "dy": 0.06, "alpha": 0.3 },
-    "gradient": { "top": 0.2, "bottom": 0.12 },
-    "highlight": { "soft": 0.3, "dot": 0.9, "gloss": 0.5 }
+    "shadow": {
+      "blur": 0.04,
+      "dx": 0,
+      "dy": 0.07,
+      "alpha": 0.3
+    },
+    "gradient": {
+      "top": 0.12,
+      "bottom": 0.08
+    },
+    "highlight": {
+      "soft": 0.3,
+      "dot": 0.6,
+      "gloss": 0.4
+    }
   },
   "motion": {
     "_comment": "按钮手感和弹窗动效（秒）：按下 pressIn 秒缩到 press 倍，松开 pressOut 秒带回弹（overshoot 越大弹得越多）回到 1；弹窗 popupIn 秒从 popupFrom 倍弹到 1、popupFade 秒淡入，压暗 dimAlpha（0–255）。糖果屋：0.93 / 0.06 / 0.1、0.7 / 0.22 / 0.15、压暗 0.6",
@@ -59,5 +91,8 @@
     "popupFade": 0.15,
     "dimAlpha": 153
   },
-  "images": { "homeBg": "bg/home", "logo": "bg/title" }
+  "images": {
+    "homeBg": "bg/home",
+    "logo": "bg/title"
+  }
 }
