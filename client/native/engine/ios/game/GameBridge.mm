@@ -64,6 +64,63 @@ static UIViewController *GameRootViewController(void) {
     return vc;
 }
 
+// ---------------------------------------------------------------- 年龄路线、统计资格（docs/06 第 4 节，和 Android 的 GameBridge / GameAds 同一套）
+// 年龄题答案 → adult（18 岁及以上）/ child（12 岁及以下、13–17 岁：儿童待遇广告、不弹跟踪授权、不统计）/ off（还没答：广告 SDK 不启动、什么都不收）。不分地区
+
+static NSString *GameAudience(NSString *age) {
+    if ([age isEqualToString:@"18"]) return @"adult";
+    if ([age isEqualToString:@"u12"] || [age isEqualToString:@"13_17"]) return @"child";
+    return @"off";
+}
+
+/** 统计：有资格（成年、问过 UMP）、玩家没在设置里关才开。Info.plist 里默认关（FIREBASE_ANALYTICS_COLLECTION_ENABLED = NO） */
+static BOOL gameAnalyticsEligible = NO;
+static BOOL gameAnalyticsGdpr = NO;
+static BOOL gameAnalyticsStorageOk = YES;
+static BOOL gameAnalyticsOff = NO;
+static BOOL gameAnalyticsOn = NO;
+
+static void GameApplyAnalytics(void) {
+    BOOL on = gameAnalyticsEligible && !gameAnalyticsOff;
+    gameAnalyticsOn = on;
+    NSString *instanceId = @"";
+#if GAME_FIREBASE
+    if ([FIRApp defaultApp] != nil) {
+        // 同意模式：GDPR 地区以外我们自己给 analytics_storage、广告类三项一律拒绝；GDPR 地区由 UMP 写给 Firebase，只在拒绝了 TCF 第 1 项或关掉时全拒
+        NSDictionary *deny = @{FIRConsentTypeAnalyticsStorage : FIRConsentStatusDenied, FIRConsentTypeAdStorage : FIRConsentStatusDenied,
+                               FIRConsentTypeAdUserData : FIRConsentStatusDenied, FIRConsentTypeAdPersonalization : FIRConsentStatusDenied};
+        if (!on || (gameAnalyticsGdpr && !gameAnalyticsStorageOk)) {
+            [FIRAnalytics setConsent:deny];
+        } else if (!gameAnalyticsGdpr) {
+            [FIRAnalytics setConsent:@{FIRConsentTypeAnalyticsStorage : FIRConsentStatusGranted, FIRConsentTypeAdStorage : FIRConsentStatusDenied,
+                                       FIRConsentTypeAdUserData : FIRConsentStatusDenied, FIRConsentTypeAdPersonalization : FIRConsentStatusDenied}];
+        }
+        [FIRAnalytics setAnalyticsCollectionEnabled:on];
+        if (on) instanceId = [FIRAnalytics appInstanceID] ?: @"";
+    }
+#endif
+    NSLog(@"[GameBridge] AGE analytics=%@ eligible=%d optOut=%d gdpr=%d storage=%d", on ? @"on" : @"off", gameAnalyticsEligible, gameAnalyticsOff, gameAnalyticsGdpr, gameAnalyticsStorageOk);
+    GameSend(@"game.analytics", @{@"eligible" : @(gameAnalyticsEligible), @"on" : @(on), @"id" : instanceId});
+}
+
+static void GameSetAnalytics(BOOL eligible, BOOL gdpr, BOOL storageOk) {
+    if (eligible == gameAnalyticsEligible && gdpr == gameAnalyticsGdpr && storageOk == gameAnalyticsStorageOk) return;
+    gameAnalyticsEligible = eligible;
+    gameAnalyticsGdpr = gdpr;
+    gameAnalyticsStorageOk = storageOk;
+    GameApplyAnalytics();
+}
+
+/** TCF：GDPR 适用（欧洲经济区 / 英国 / 瑞士）、第 1 项用途（在设备上存取信息）同意了没有 */
+static BOOL GameGdprApplies(void) {
+    return [[NSUserDefaults standardUserDefaults] integerForKey:@"IABTCF_gdprApplies"] == 1;
+}
+
+static BOOL GamePurposeOneOk(void) {
+    NSString *p = [[NSUserDefaults standardUserDefaults] stringForKey:@"IABTCF_PurposeConsents"];
+    return p.length > 0 && [p hasPrefix:@"1"];
+}
+
 #if GAME_ADMOB
 @interface GameAds : NSObject <GADFullScreenContentDelegate>
 @property(nonatomic, copy) NSString *rewardedUnit;
@@ -80,6 +137,11 @@ static UIViewController *GameRootViewController(void) {
 @property(nonatomic, assign) NSTimeInterval consentRetry;
 @property(nonatomic, assign) BOOL rewardedLoading;
 @property(nonatomic, assign) BOOL interstitialLoading;
+/** 年龄题答案（没答是空串）；route 只看年龄，mode 还要看配没配广告位（没配 = off） */
+@property(nonatomic, copy) NSString *age;
+@property(nonatomic, copy) NSString *route;
+@property(nonatomic, copy) NSString *mode;
+@property(nonatomic, assign) BOOL sdkStarted;
 @end
 
 static const NSTimeInterval GAME_RETRY_FIRST = 15;
@@ -94,28 +156,105 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
     return ads;
 }
 
-/** 先问同意（UMP），再问跟踪授权（ATT），然后启动 SDK、预加载 */
-- (void)startWithUnits:(NSDictionary *)units {
+/**
+ * game.init：记下广告位和年龄题答案。启动顺序（docs/06 第 4 节）：没答年龄题什么都不做（等 game.age）→
+ * adult：问同意（UMP）→ 跟踪授权（ATT）→ 分级上限 T；child：UMP 标低于同意年龄（不弹表）、不弹 ATT → 儿童待遇 + 分级 G；
+ * 两条路都是 设请求配置并读回核对 → 启动 SDK → 拉广告
+ */
+- (void)startWithUnits:(NSDictionary *)units age:(NSString *)age {
     self.rewardedUnit = units[@"rewarded"] ?: @"";
     self.interstitialUnit = units[@"interstitial"] ?: @"";
     self.bannerUnit = units[@"banner"] ?: @"";
-    // 没配激励视频广告位就当这一版没有广告：不问同意、不问跟踪授权，看广告的入口隐藏
-    if (self.rewardedUnit.length == 0) {
-        GameSend(@"game.ads", @{@"ready" : @NO, @"off" : @YES});
-        return;
-    }
+    if (!self.mode) self.mode = @"off";
+    if (!self.route) self.route = @"off";
+    [self setAge:age];
+}
+
+/** game.age（刚答完）：重新分路线；路线变了先丢掉已经拉到的广告 */
+- (void)setAge:(NSString *)age {
+    self.age = age ?: @"";
+    if (self.age.length == 0) return;
+    self.route = GameAudience(self.age);
+    // 没配激励视频广告位就当这一版没有广告：看广告的入口隐藏（年龄够统计时照样问 UMP，GDPR 地区统计要看同意结果）
+    NSString *next = self.rewardedUnit.length == 0 ? @"off" : self.route;
+    BOOL changed = ![next isEqualToString:self.mode];
+    self.mode = next;
+    NSLog(@"[GameAds] AGE eligibility mode=%@", self.mode);
+    if (changed) [self dropAds];
+    if ([self.mode isEqualToString:@"off"]) GameSend(@"game.ads", @{@"ready" : @NO, @"off" : @YES});
+    [self updateAnalytics];
     [self askConsent];
 }
 
+- (void)dropAds {
+    self.rewarded = nil;
+    self.interstitial = nil;
+    if (self.banner) {
+        [self.banner removeFromSuperview];
+        self.banner = nil;
+    }
+}
+
+- (BOOL)isChild {
+    return [self.mode isEqualToString:@"child"];
+}
+
+/** 统计资格：成年、问过 UMP（同意状态不是「未知」）；GDPR 地区还看 TCF 第 1 项 */
+- (void)updateAnalytics {
+    BOOL eligible = NO, gdpr = NO, storageOk = YES;
+    if ([self.route isEqualToString:@"adult"] && UMPConsentInformation.sharedInstance.consentStatus != UMPConsentStatusUnknown) {
+        eligible = YES;
+        gdpr = GameGdprApplies();
+        storageOk = !gdpr || GamePurposeOneOk();
+    }
+    GameSetAnalytics(eligible, gdpr, storageOk);
+}
+
+/** 能请求广告吗：有路线；未满 18 岁儿童待遇照常请求（没同意时 Google 只出有限广告）；成年要 UMP 说能请求，GDPR 地区还要第 1 项同意 */
+- (BOOL)allowed {
+    if ([self.mode isEqualToString:@"off"] || self.mode == nil) return NO;
+    if ([self isChild]) return YES;
+    if (!UMPConsentInformation.sharedInstance.canRequestAds) return NO;
+    return !GameGdprApplies() || GamePurposeOneOk();
+}
+
+/** 按路线设请求配置（启动 SDK 之前），再读回核对 */
+- (BOOL)configure {
+    GADRequestConfiguration *cfg = GADMobileAds.sharedInstance.requestConfiguration;
+    BOOL child = [self isChild];
+    cfg.maxAdContentRating = child ? GADMaxAdContentRatingGeneral : GADMaxAdContentRatingTeen;
+    cfg.tagForChildDirectedTreatment = child ? @YES : nil;
+    cfg.tagForUnderAgeOfConsent = child ? @YES : nil;
+    return [self readback];
+}
+
+- (BOOL)readback {
+    GADRequestConfiguration *cfg = GADMobileAds.sharedInstance.requestConfiguration;
+    BOOL child = [self isChild];
+    GADMaxAdContentRating want = child ? GADMaxAdContentRatingGeneral : GADMaxAdContentRatingTeen;
+    BOOL ok = [cfg.maxAdContentRating isEqualToString:want] &&
+              (child ? [cfg.tagForChildDirectedTreatment boolValue] : !cfg.tagForChildDirectedTreatment.boolValue);
+    if (!ok) NSLog(@"[GameAds] ADS readback mismatch mode=%@", self.mode);
+    return ok;
+}
+
+/** 拉广告前的总检查：SDK 起来了、有资格、请求配置对得上 */
+- (BOOL)canLoad {
+    return self.sdkStarted && [self allowed] && [self readback];
+}
+
 - (void)askConsent {
+    if ([self.route isEqualToString:@"off"] || self.route == nil) return;
     UMPRequestParameters *params = [[UMPRequestParameters alloc] init];
+    // 未满 18 岁标低于同意年龄：UMP 不弹同意表
+    params.tagForUnderAgeOfConsent = [self.route isEqualToString:@"child"];
     [UMPConsentInformation.sharedInstance
         requestConsentInfoUpdateWithParameters:params
                              completionHandler:^(NSError *_Nullable error) {
                                  if (error) [self reportFail:@"consent" error:error];
                                  // 问同意本身失败了（第一次打开时连不上 Google 等）：同意状态停在「未知」、请求不了广告。
                                  // 不再问的话这一局广告入口一直是灰的，要杀掉重开；隔一会儿再问，间隔和拉广告失败的重试一样
-                                 if (error && !UMPConsentInformation.sharedInstance.canRequestAds) {
+                                 if (error && !UMPConsentInformation.sharedInstance.canRequestAds && [self.route isEqualToString:@"adult"]) {
                                      NSTimeInterval wait = MAX(self.consentRetry, GAME_RETRY_FIRST);
                                      self.consentRetry = MIN(GAME_RETRY_MAX, wait * 2);
                                      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [self askConsent]; });
@@ -126,12 +265,18 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
                                                                           completionHandler:^(NSError *_Nullable formError) {
                                                                               if (formError) [self reportFail:@"consent_form" error:formError];
                                                                               [self sendConsent];
+                                                                              [self updateAnalytics];
                                                                               [self askTrackingThenStart];
                                                                           }];
                              }];
 }
 
 - (void)askTrackingThenStart {
+    // 跟踪授权只问成年玩家（未满 18 岁儿童待遇，不用 IDFA，也不弹）；没资格请求广告时也不问
+    if (![self.mode isEqualToString:@"adult"] || ![self allowed]) {
+        [self startSdk];
+        return;
+    }
     if (@available(iOS 14, *)) {
         [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
             dispatch_async(dispatch_get_main_queue(), ^{ [self startSdk]; });
@@ -142,12 +287,21 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
 }
 
 - (void)startSdk {
-    if (!UMPConsentInformation.sharedInstance.canRequestAds) {
+    if ([self.mode isEqualToString:@"off"] || self.mode == nil) return;
+    if (![self allowed] || ![self configure]) {
         // consent:false 让脚本那头插屏、横幅也停，之前发出的加载请求晚到的 ready 也不算（fishsort #215）
         GameSend(@"game.ads", @{@"ready" : @NO, @"consent" : @NO});
         return;
     }
+    if (self.sdkStarted) {
+        // 已经起来了（在隐私选项里重新同意）：直接按新路线拉
+        GameSend(@"game.ads", @{@"ready" : @NO, @"started" : @YES});
+        [self loadRewarded];
+        [self loadInterstitial];
+        return;
+    }
     [GADMobileAds.sharedInstance startWithCompletionHandler:^(GADInitializationStatus *status) {
+        self.sdkStarted = YES;
         // SDK 起来了：插屏、横幅从这时起就能请求，不用等激励视频加载好（激励一直拉不到时插屏、横幅原来也被挡着）
         GameSend(@"game.ads", @{@"ready" : @NO, @"started" : @YES});
         [self loadRewarded];
@@ -163,8 +317,8 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
 - (void)loadRewarded {
     // 已经有一条或正在加载就不重复请求（点了入口、到点重试可能同时触发）
     if (self.rewardedUnit.length == 0 || self.rewarded || self.rewardedLoading) return;
-    // 同意被收回后，排队的重试不再发请求（fishsort #215）
-    if (!UMPConsentInformation.sharedInstance.canRequestAds) return;
+    // 同意被收回、年龄路线变了以后，排队的重试不再发请求（fishsort #215）
+    if (![self canLoad]) return;
     self.rewardedLoading = YES;
     [GADRewardedAd loadWithAdUnitID:self.rewardedUnit
                             request:[GADRequest request]
@@ -186,7 +340,7 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
 
 - (void)loadInterstitial {
     if (self.interstitialUnit.length == 0 || self.interstitial || self.interstitialLoading) return;
-    if (!UMPConsentInformation.sharedInstance.canRequestAds) return;
+    if (![self canLoad]) return;
     self.interstitialLoading = YES;
     [GADInterstitialAd loadWithAdUnitID:self.interstitialUnit
                                 request:[GADRequest request]
@@ -229,6 +383,7 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
     if (self.bannerUnit.length == 0) return;
     UIViewController *vc = GameRootViewController();
     if (show && !self.banner) {
+        if (![self canLoad]) return;
         CGFloat width = vc.view.bounds.size.width;
         self.banner = [[GADBannerView alloc] initWithAdSize:GADCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(width)];
         self.banner.adUnitID = self.bannerUnit;
@@ -250,6 +405,7 @@ static const NSTimeInterval GAME_RETRY_MAX = 300;
                                                   // 表单打不开（没网、这个地区不需要）回给脚本提示；改完同意重新判断：原来不同意、现在同意了就初始化并拉广告
                                                   GameSend(@"game.privacy", @{@"ok" : @(error == nil)});
                                                   [self sendConsent];
+                                                  [self updateAnalytics];
                                                   [self startSdk];
                                               }];
 }
@@ -575,7 +731,8 @@ typedef void (^GameProductsDone)(void);
 static void GameTrack(NSDictionary *ev) {
 #if GAME_FIREBASE
     NSString *name = ev[@"name"];
-    if (![name isKindOfClass:[NSString class]] || name.length == 0 || [FIRApp defaultApp] == nil) return;
+    // 没资格（没答年龄题、未满 18 岁、在设置里关了、GDPR 地区没同意）不记
+    if (![name isKindOfClass:[NSString class]] || name.length == 0 || [FIRApp defaultApp] == nil || !gameAnalyticsOn) return;
     NSDictionary *raw = [ev[@"params"] isKindOfClass:[NSDictionary class]] ? ev[@"params"] : @{};
     NSMutableDictionary *params = [NSMutableDictionary dictionary];
     [raw enumerateKeysAndObjectsUsingBlock:^(id key, id value, BOOL *stop) {
@@ -596,12 +753,36 @@ static void GameTrack(NSDictionary *ev) {
 
     [bridge addScriptEventListener:@"game.init"
                           listener:^(NSString *arg) {
+                              NSDictionary *init = GameParse(arg);
+                              gameAnalyticsOff = [init[@"analyticsOff"] boolValue];
+                              NSString *age = [init[@"age"] isKindOfClass:[NSString class]] ? init[@"age"] : @"";
 #if GAME_ADMOB
-                              NSDictionary *units = GameParse(arg)[@"ads"];
-                              [[GameAds shared] startWithUnits:[units isKindOfClass:[NSDictionary class]] ? units : @{}];
+                              NSDictionary *units = init[@"ads"];
+                              [[GameAds shared] startWithUnits:[units isKindOfClass:[NSDictionary class]] ? units : @{} age:age];
 #else
+                              // 没有广告 SDK 也就没有 UMP：问不了欧洲的同意，统计一律不开（保守；本作有广告，不走这条）
                               GameSend(@"game.ads", @{@"ready" : @NO, @"off" : @YES});
+                              GameApplyAnalytics();
 #endif
+                          }];
+
+    [bridge addScriptEventListener:@"game.age"
+                          listener:^(NSString *arg) {
+                              id age = GameParse(arg)[@"age"];
+#if GAME_ADMOB
+                              dispatch_async(dispatch_get_main_queue(), ^{
+                                  [[GameAds shared] setAge:[age isKindOfClass:[NSString class]] ? age : @""];
+                              });
+#endif
+                          }];
+
+    [bridge addScriptEventListener:@"game.analytics"
+                          listener:^(NSString *arg) {
+                              BOOL off = [GameParse(arg)[@"off"] boolValue];
+                              dispatch_async(dispatch_get_main_queue(), ^{
+                                  gameAnalyticsOff = off;
+                                  GameApplyAnalytics();
+                              });
                           }];
 
     [bridge addScriptEventListener:@"game.rewarded"
