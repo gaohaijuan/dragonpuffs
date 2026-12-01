@@ -16,15 +16,13 @@ const PITCH = 22;
 
 /**
  * @param levelId 第几关（按关卡总数夹住）
- * @param fill 雕像外接球直径占 min(w, h) 的比例
+ * @param fill 雕像（转起来最宽处、连同俯视看到的顶面）占 min(w, h) 的比例
  */
 export function statueHero(parent: Node, w: number, h: number, levelId: number, fill = 0.92): Node {
   const root = box('statue', parent, w, h);
   const side = Math.min(w, h);
   const halo = img(root, 'kit/fx_glow', side * 1.5, side * 1.5, 'halo');
   opacity(halo).opacity = 80;
-  const shadow = rounded(root, side * 0.62, side * 0.1, side * 0.05, new Color(0, 0, 0, 255), 70, 'shadow');
-  at(shadow, 0, -side * 0.46);
   const spinner = { yaw: 0 };
   let model: VoxelModel | null = null;
   root.on(Node.EventType.NODE_DESTROYED, () => {
@@ -39,8 +37,13 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
     const grid = gridOf(level);
     const colors: number[] = [];
     for (let i = 0; i < COLOR_CHARS.length; i++) colors.push(pieceRgb(i));
-    const R = Math.hypot(grid.sx, grid.sy, grid.sz) / 2;
-    const cell = (side * fill) / (2 * R);
+    // 按转起来最宽的地方（水平对角线）和高度定格子大小，比外接球紧，雕像显得大
+    const wide = Math.hypot(grid.sx, grid.sz);
+    const cell = Math.min((side * fill) / wide, (side * fill) / (grid.sy + wide * Math.sin((PITCH * Math.PI) / 180)));
+    // 影子贴在雕像脚下
+    const foot = (grid.sy * cell * Math.cos((PITCH * Math.PI) / 180)) / 2 + (wide * cell * Math.sin((PITCH * Math.PI) / 180)) / 2;
+    const sw = wide * cell * 0.9;
+    at(rounded(root, sw, sw * 0.2, sw * 0.1, new Color(0, 0, 0, 255), 60, 'shadow'), 0, -foot - cell * 0.5);
     model = new VoxelModel(root, grid, colors, cell);
     const m = model;
     m.setView(-30, PITCH);

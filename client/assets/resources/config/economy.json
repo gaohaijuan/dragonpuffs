@@ -107,7 +107,7 @@
  },
  "freeCoin": {
   "amount": 200,
-  "daily": 99999
+  "daily": 3
  },
  "easeAfterFails": [
   2,
@@ -523,7 +523,7 @@
   "album": 99999,
   "wheel": 99999,
   "tasks": 99999,
-  "daily": 20,
+  "daily": 99999,
   "challenge": 99999,
   "endless": 99999,
   "decor": 99999

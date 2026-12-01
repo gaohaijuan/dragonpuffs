@@ -243,7 +243,8 @@ export class HomePage extends Page {
     Tween.stopAllByTarget(this.logo);
     this.logo.setScale(1, 1, 1);
     fx.breathe(this.logo, 0.025, 2.4);
-    this.startLight();
+    // 玩法块的深色舞台不要底座的暖色光柱（docs/11 第 1 节第 2 条：背景安静）
+    if (!gameplay().backdrop) this.startLight();
     this.startParticles();
     // 有红点的入口隔一会晃一下图标，提醒「这里有东西可领」
     for (const e of this.entries.values()) {
