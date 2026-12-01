@@ -664,7 +664,7 @@ describe('体素玩法：关卡格式和自动配队（level.ts）', () => {
       bays: 4,
       merge: true,
       view: [5, 10],
-      mechanics: ['merge'],
+      mechanics: ['vox_merge'],
     });
     // queue 写成 {color, ammo} 也认；merge 关掉就没有这个机制
     const o = parseLevel({ ...GOOD, queue: [{ color: 0, ammo: 2 }, { color: 1, ammo: 1 }], merge: false, bays: 5, view: [0, 6], kind: 'hard' });

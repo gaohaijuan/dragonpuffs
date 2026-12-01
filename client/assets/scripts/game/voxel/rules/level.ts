@@ -145,7 +145,8 @@ function finish(raw: Record<string, unknown>, issues: ImportIssue[], where: stri
   if (pass !== null) lv.pass = pass;
   if (Array.isArray(raw.solution)) lv.solution = raw.solution as number[];
   const mech: string[] = [];
-  if (merge) mech.push('merge');
+  // 机制名 = 说明弹窗的文案键 TIP_<名字大写>（TIP_VOX_MERGE）
+  if (merge) mech.push('vox_merge');
   lv.mechanics = Array.isArray(raw.mechanics) ? (raw.mechanics as string[]) : mech;
   return lv;
 }
