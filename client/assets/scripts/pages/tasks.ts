@@ -31,11 +31,14 @@ const TASK_ICON: Record<string, string> = {
   clear: 'icon/star',
   ad: 'icon/task_ad',
   combo: 'icon/task_combo',
-  skill: 'icon/skill_rope',
   daily: 'icon/entry_daily',
   wheel: 'icon/entry_wheel',
   play: 'icon/entry_levels',
 };
+/** 「用一次道具」任务画本作第一个道具（底座原来写死排序玩法的「加绳」图标） */
+function taskIcon(kind: string): string | undefined {
+  return kind === 'skill' ? `icon/skill_${App.config.eco.skills.order[0] ?? 'pick'}` : TASK_ICON[kind];
+}
 const TASK_PAGE: Record<string, string> = { ad: 'shop', daily: 'daily', wheel: 'wheel' };
 
 export class TasksPage extends Page {
@@ -185,7 +188,7 @@ export class TasksPage extends Page {
     const card = slice(parent, done ? 'kit/panel_glass' : 'kit/panel_blue', w, h, t.id);
     // 卡片矮的时候（屏幕矮、任务多）图标跟着缩
     const iconS = Math.min(92, h * 0.33);
-    const icon = img(card, TASK_ICON[t.id] ?? 'icon/gift', iconS, iconS, 'icon');
+    const icon = img(card, taskIcon(t.id) ?? 'icon/gift', iconS, iconS, 'icon');
     at(icon, 0, h / 2 - 14 - iconS / 2);
     const tag = slice(card, 'kit/tag_amber', 84, 40, 'points');
     at(tag, w / 2 - 54, h / 2 - 32);

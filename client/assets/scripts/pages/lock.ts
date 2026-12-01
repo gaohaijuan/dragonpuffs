@@ -41,7 +41,8 @@ function rewardItems(r: Reward, mult = 1): PrizeItem[] {
   const out: PrizeItem[] = [];
   if (r.coins) out.push({ icon: 'icon/coin', amount: fmt(r.coins * mult) });
   const skills = (r.tools ?? 0) * App.config.eco.skills.order.length * mult + (r.skills ?? 0) * mult;
-  if (skills) out.push({ icon: 'icon/skill_hint', amount: `×${skills}` });
+  // 道具格画本作第一个道具（底座原来写死排序玩法的「提示」图标）
+  if (skills) out.push({ icon: `icon/skill_${App.config.eco.skills.order[0] ?? 'pick'}`, amount: `×${skills}` });
   if (r.unlimited) out.push({ icon: 'icon/heart_inf', amount: tr('PRIZE_HOURS', Math.round((r.unlimited * mult) / 3600)) });
   return out;
 }
