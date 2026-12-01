@@ -96,6 +96,8 @@ export class HomePage extends Page {
   /** 背景（慢慢漂）、中间的主视觉 */
   private bg!: Node;
   private hero: Node | null = null;
+  /** 主视觉是按哪一关拼的（-1 = 全部通关后的那一版） */
+  private heroKey = 0;
   private heroBox = { x: 0, y: 0, w: 0, h: 0 };
 
   build(root: Node): void {
@@ -222,14 +224,23 @@ export class HomePage extends Page {
 
   override show(): void {
     this.refresh();
-    // 主视觉每次进主页重新拼一次（入场动画重播）
-    this.hero?.destroy();
+    // 主视觉：关卡变了才重新拼；没变（从商城、设置回来）沿用原来的，只重播一下弹出。
+    // 原来每次进主页都销毁重建：体素雕像是真 3D 网格，安卓模拟器上反复建、销时偶尔闪一帧乱三角面
     const hb = this.heroBox;
     const lvl = App.save.data.level;
     const done = Meta.allCleared(lvl, App.config.levelCount);
-    this.hero = gameplay().homeHero(this.node, hb.w, Math.min(hb.h, hb.w * 1.1), done ? undefined : lvl);
-    at(this.hero, hb.x, hb.y);
-    this.hero.setSiblingIndex(this.particles.getSiblingIndex() + 1);
+    const key = done ? -1 : lvl;
+    if (this.hero?.isValid && this.heroKey === key) {
+      Tween.stopAllByTarget(this.hero);
+      this.hero.setScale(0.92, 0.92, 1);
+      tween(this.hero).to(0.3, { scale: new Vec3(1, 1, 1) }, { easing: 'backOut' }).start();
+    } else {
+      this.hero?.destroy();
+      this.hero = gameplay().homeHero(this.node, hb.w, Math.min(hb.h, hb.w * 1.1), done ? undefined : lvl);
+      this.heroKey = key;
+      at(this.hero, hb.x, hb.y);
+      this.hero.setSiblingIndex(this.particles.getSiblingIndex() + 1);
+    }
     // 背景慢慢漂（很慢、幅度很小：只是让画面不死）
     Tween.stopAllByTarget(this.bg);
     this.bg.setPosition(0, 0, 0);
