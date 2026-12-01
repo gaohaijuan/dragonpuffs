@@ -22,8 +22,14 @@
 //   game.cloudLoad {}                      game.cloudLoad {ok: 读到了没有, data: 云端那份（还没有是空串）}（iOS iCloud 键值存储、Android Play 游戏存档）
 //   game.cloudSave {data}                  game.cloudSave {ok}
 //                                          game.cloudChange {}（iCloud 说别的设备改了云端那份）
+//   内购（docs/01 4.22；platform.json 的 iap 开着才发；Android GameBilling.java 的 Play 结算库，iOS GameBridge.mm 的 StoreKit）：
+//   game.iapPrices {ids}                   game.iapPrices {prices: {id: 本地价格文字}}（查不到的不给；第一次问时原生顺便查没确认的购买）
+//   game.buy     {id, consumable}          game.buy      {status: ok | cancel | pending | error, orderId（Android purchaseToken、iOS 交易号）, message}
+//   game.finish  {orderId, consumable}（发完货、存了档再调：Android 消耗 / 确认，iOS finishTransaction；不回复）
+//   game.restore {}                        game.restore  {ok, ids: 这个帐号名下的非消耗型商品}
+//                                          game.iapLate  {id, orderId}（付了钱还没发货的：等待中的后来到账、上次发货前退出了）
 import { native, sys } from 'cc';
-import { AdResult, AGE_BANDS, AgeBand, Capability, PlatformBase, VibrateKind } from './platformBase';
+import { AdResult, AGE_BANDS, AgeBand, Capability, PlatformBase, PurchaseResult, VibrateKind } from './platformBase';
 import { adUnits, legalUrl, loadPlatformConfig, PlatformConfig } from './platformConfig';
 
 const PREFIX = 'dragonpuffs.'; // 存档键前缀 = game.json 的 codeName + '.'（./run.sh check 会查两边一致）
@@ -47,6 +53,11 @@ const EV = {
   cloudLoad: 'game.cloudLoad',
   cloudSave: 'game.cloudSave',
   cloudChange: 'game.cloudChange',
+  iapPrices: 'game.iapPrices',
+  buy: 'game.buy',
+  finish: 'game.finish',
+  restore: 'game.restore',
+  iapLate: 'game.iapLate',
 } as const;
 
 /** 等原生回复最多几秒：看一条激励视频连加载带播放不会超过这么久，超时按没看完算 */
@@ -61,6 +72,10 @@ const INTERSTITIAL_TIMEOUT = 45;
  * 超时按读不到 / 没写成算，下次再来
  */
 const CLOUD_TIMEOUT = 60;
+/** 内购：问价格等多久；付款最多等多久（玩家在支付页里输密码、换卡）；恢复购买等多久（iOS 要登录 Apple 帐号） */
+const PRICE_TIMEOUT = 20;
+const BUY_TIMEOUT = 900;
+const RESTORE_TIMEOUT = 120;
 
 export class PlatformNative extends PlatformBase {
   readonly id: string;
@@ -146,7 +161,13 @@ export class PlatformNative extends PlatformBase {
       this.analytics = { eligible: r.eligible === true, on: r.on === true, id: typeof r.id === 'string' ? r.id : '' };
     });
     bridge.addNativeEventListener(EV.cloudChange, () => this.onCloudChange());
-    for (const ev of [EV.rewarded, EV.interstitial, EV.share, EV.privacy, EV.cloudLoad, EV.cloudSave]) {
+    bridge.addNativeEventListener(EV.iapLate, (arg: string) => {
+      const r = parse(arg);
+      const id = typeof r.id === 'string' ? r.id : '';
+      const orderId = typeof r.orderId === 'string' ? r.orderId : '';
+      if (id && orderId) this.onPurchaseLate(id, orderId);
+    });
+    for (const ev of [EV.rewarded, EV.interstitial, EV.share, EV.privacy, EV.cloudLoad, EV.cloudSave, EV.iapPrices, EV.buy, EV.restore]) {
       bridge.addNativeEventListener(ev, (arg: string) => {
         const done = this.waiting.get(ev);
         this.waiting.delete(ev);
@@ -250,6 +271,41 @@ export class PlatformNative extends PlatformBase {
     return r.ok === true;
   }
 
+  override async storePrices(ids: string[]): Promise<Record<string, string>> {
+    if (!this.hasCapability('iap')) return {};
+    const r = await this.ask(EV.iapPrices, { ids }, PRICE_TIMEOUT);
+    const out: Record<string, string> = {};
+    const prices = r.prices;
+    if (typeof prices === 'object' && prices !== null) {
+      for (const [id, v] of Object.entries(prices as Record<string, unknown>)) if (typeof v === 'string' && v) out[id] = v;
+    }
+    return out;
+  }
+
+  override async purchase(id: string, consumable: boolean): Promise<PurchaseResult> {
+    if (!this.hasCapability('iap')) return { status: 'error', message: 'iap off' };
+    // 同时只能买一件：上一件还在等（ask 发现有人在等会直接回空），按失败算
+    if (this.waiting.has(EV.buy)) return { status: 'error', message: 'busy' };
+    const r = await this.ask(EV.buy, { id, consumable }, BUY_TIMEOUT);
+    const message = typeof r.message === 'string' ? r.message : '';
+    if (r.status === 'ok' && typeof r.orderId === 'string' && r.orderId) return { status: 'ok', orderId: r.orderId };
+    if (r.status === 'cancel' || r.status === 'pending') return { status: r.status, message };
+    // 超时也按失败：真付了钱的话原生下次启动（或到账时）会走 game.iapLate 补发
+    return { status: 'error', message: message || 'no reply' };
+  }
+
+  override finishPurchase(orderId: string, consumable: boolean): void {
+    if (!orderId || !this.hasCapability('iap')) return;
+    native.jsbBridgeWrapper.dispatchEventToNative(EV.finish, JSON.stringify({ orderId, consumable }));
+  }
+
+  override async restorePurchases(): Promise<string[] | null> {
+    if (!this.hasCapability('iap')) return null;
+    const r = await this.ask(EV.restore, {}, RESTORE_TIMEOUT);
+    if (r.ok !== true || !Array.isArray(r.ids)) return null;
+    return r.ids.filter((x): x is string => typeof x === 'string');
+  }
+
   override loadData(key: string): string {
     const v: unknown = sys.localStorage.getItem(PREFIX + key);
     return typeof v === 'string' ? v : '';
@@ -284,6 +340,7 @@ export class PlatformNative extends PlatformBase {
     // 广告测试页：入口只在测试模式里出（devtools/testMode.ts），上架包也能看原生广告状态
     if (cap === 'ad_test') return this.hasAds();
     if (cap === 'cloud_save') return (this.id === 'ios' ? this.cfg?.cloud?.ios : this.cfg?.cloud?.android) === true;
+    if (cap === 'iap') return this.cfg?.iap === true;
     return cap === 'share' || cap === 'vibrate';
   }
 

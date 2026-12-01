@@ -49,6 +49,8 @@ const appLangs = game.languages.app;
 for (const l of appLangs) if (!LOCALES[l]) throw new Error(`game.json 的 languages.app 里有 ${l}，apply.mjs 的 LOCALES 里没有`);
 /** 广告总开关（game.json 的 ads.enabled）：关掉时三端都没有广告，原生包里不带广告 SDK */
 const adsOn = game.ads.enabled === true;
+// 内购（docs/01 4.22）：game.json 的 iap.enabled；关掉时 Android 不链结算库、脚本没有 iap 能力（商店只剩看广告）
+const iapOn = game.iap?.enabled === true;
 /**
  * 上架包（package.sh 的 iOS IPA、Android AAB，GAME_RELEASE=1）才用 AdMob 后台的真实广告位；其它包（Xcode 工程、模拟器、APK、
  * run.sh 试玩）用 game.json 的 ads.test 里 Google 官方的测试广告位：测试时点到真广告会被 AdMob 判成无效流量。
@@ -142,6 +144,8 @@ write(
     ads: { ios: units('ios'), android: units('android'), wechat: game.ads.wechat },
     // 云存档（docs/01 4.13）：脚本按这个决定有没有（hasCapability('cloud_save')）
     cloud: { ios: cloudIos, android: cloudAndroid, wechat: game.wechat?.cloudEnv ?? '' },
+    // 内购：脚本按这个决定有没有（hasCapability('iap')，iOS、Android；微信小游戏不做）
+    iap: iapOn,
   }),
 );
 
@@ -224,7 +228,8 @@ if (existsSync(android)) {
       .replace(/versionCode \d+/, `versionCode ${game.build}`)
       .replace(/versionName "[^"]*"/, `versionName "${game.version}"`)
       .replace(/def GAME_ADS = (true|false)/, `def GAME_ADS = ${adsOn}`)
-      .replace(/def GAME_CLOUD = (true|false)/, `def GAME_CLOUD = ${cloudAndroid}`),
+      .replace(/def GAME_CLOUD = (true|false)/, `def GAME_CLOUD = ${cloudAndroid}`)
+      .replace(/def GAME_IAP = (true|false)/, `def GAME_IAP = ${iapOn}`),
   );
   // 广告 ID 权限（连同 Privacy Sandbox 的两个）：关掉广告时显式去掉（tools:node="remove"），Play 后台的「广告 ID」声明就能选不用。
   // AdMob 和 Firebase Analytics 的库都会把它们合并进来，所以开着 Analytics 也要去
@@ -236,6 +241,8 @@ if (existsSync(android)) {
       const re = new RegExp(`<uses-permission android:name="${p.replace(/\./g, '\\.')}"[^>]*/>`);
       s = s.replace(re, `<uses-permission android:name="${p}"${adsOn ? '' : ' tools:node="remove"'}/>`);
     }
+    // 应用内购买权限：开着内购时保留（结算库要），关掉时删掉（依赖库合并进来的，带着 Play 会标「含应用内购买」）
+    s = s.replace(/<uses-permission android:name="com\.android\.vending\.BILLING"[^>]*\/>/, `<uses-permission android:name="com.android.vending.BILLING"${iapOn ? '' : ' tools:node="remove"'}/>`);
     // AdMob 的全屏广告页换了铺进刘海的主题；关掉广告时没有广告 SDK、也就没有这个类，整个声明去掉
     s = s.replace(
       /<activity\s+android:name="com\.google\.android\.gms\.ads\.AdActivity"[^>]*\/>/,

@@ -90,6 +90,23 @@ public final class GameBridge {
             String data = parse(arg).optString("data", "");
             ui(() -> GameCloud.save(data));
         });
+        // 内购在 GameBilling：开着内购时是 app/iap/on 里的 Play 结算库实现，关掉时是 app/iap/off 里的空实现（app/build.gradle 的 GAME_IAP）
+        GameBilling.start(act);
+        bridge.addScriptEventListener("game.iapPrices", arg -> {
+            org.json.JSONArray ids = parse(arg).optJSONArray("ids");
+            ui(() -> GameBilling.prices(ids == null ? new org.json.JSONArray() : ids));
+        });
+        bridge.addScriptEventListener("game.buy", arg -> {
+            String id = parse(arg).optString("id", "");
+            ui(() -> GameBilling.buy(id));
+        });
+        bridge.addScriptEventListener("game.finish", arg -> {
+            JSONObject f = parse(arg);
+            String token = f.optString("orderId", "");
+            boolean consumable = f.optBoolean("consumable", false);
+            ui(() -> GameBilling.finish(token, consumable));
+        });
+        bridge.addScriptEventListener("game.restore", arg -> ui(GameBilling::restore));
     }
 
     // ---------------------------------------------------------------- 统计

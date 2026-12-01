@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.8)
 
 set(CMAKE_SYSTEM_NAME iOS)
-set(APP_NAME "TengdaBase"  CACHE STRING "Project Name")
+set(APP_NAME "DragonPuffs"  CACHE STRING "Project Name")
 
 project(${APP_NAME} CXX)
 
@@ -65,6 +65,9 @@ set(GAME_CLOUD OFF)
 if(GAME_CLOUD)
     set_target_properties(${EXECUTABLE_NAME} PROPERTIES XCODE_ATTRIBUTE_CODE_SIGN_ENTITLEMENTS "${CC_PROJECT_DIR}/game.entitlements")
 endif()
+
+# 内购（StoreKit，系统框架，GameBridge.mm 的 GameStore）：一直链；有没有内购由脚本按 platform.json 的 iap 决定发不发事件
+target_link_libraries(${EXECUTABLE_NAME} "-framework StoreKit")
 
 # 第三方 SDK：./package.sh 选择 iOS 时下载到 sdk/（不进仓库），都是 xcframework。CMake 3.24 不能直接链 xcframework，
 # 按真机 / 模拟器分别指到各自的切片目录（GAME_FRAMEWORKS 收集要链的，最后统一设搜索路径）。没下载的不链，桥里按没有这项功能编译

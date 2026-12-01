@@ -1,17 +1,17 @@
 {
   "name": {
-    "en": "Tengda Base",
-    "zh_CN": "腾达底座",
-    "zh_TW": "騰達底座",
-    "ja": "Tengda Base",
-    "ko": "Tengda Base",
-    "de": "Tengda Base",
-    "fr": "Tengda Base",
-    "es": "Tengda Base",
-    "pt": "Tengda Base",
-    "it": "Tengda Base",
-    "ru": "Tengda Base",
-    "tr": "Tengda Base"
+    "en": "Dragon Puffs",
+    "zh_CN": "喷喷小龙",
+    "zh_TW": "噴噴小龍",
+    "ja": "Dragon Puffs",
+    "ko": "Dragon Puffs",
+    "de": "Dragon Puffs",
+    "fr": "Dragon Puffs",
+    "es": "Dragon Puffs",
+    "pt": "Dragon Puffs",
+    "it": "Dragon Puffs",
+    "ru": "Dragon Puffs",
+    "tr": "Dragon Puffs"
   },
   "version": "3.0.0",
   "languages": {
@@ -66,5 +66,6 @@
     "ios": false,
     "android": false,
     "wechat": ""
-  }
+  },
+  "iap": true
 }

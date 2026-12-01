@@ -91,6 +91,10 @@
   "_decorComment": "布置小空间（docs/01 4.21）总开关：false = 主页没有入口、过关不提示，config/decor.json 不读；第几关开放在 economy.json 的 features.decor",
   "levelLab": false,
   "_levelLabComment": "旧的难度调试页已去掉（v3 用 ./run.sh level-pick 和 game-tuner），保留字段只为兼容打包脚本",
+  "iap": {
+    "_comment": "内购总开关（docs/01 4.22、docs/06）：true = iOS（StoreKit）、Android（Play 结算库 8）能买商品（config/offers.json 里 live 的）；false = 不链结算库，商店只剩看广告领的。商品 ID 在两端商店后台建，和 offers.json 的 id 一致，一经上线不改",
+    "enabled": true
+  },
   "ads": {
     "_comment": "默认只用激励视频（基线第 31 条）。ios/android 是 AdMob 真实广告位，只有上架包（IPA、AAB）用；底座里是 Google 官方测试广告位（占位）",
     "enabled": true,

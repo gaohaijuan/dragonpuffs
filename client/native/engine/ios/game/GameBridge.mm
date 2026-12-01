@@ -10,8 +10,13 @@
 //
 // 云存档：iCloud 键值存储（game.cloudLoad / game.cloudSave / game.cloudChange，docs/01 4.13）。要 iCloud 权限（ios/game.entitlements，
 // game.json 的 ios.cloudSave 开着时 CMakeLists 签进去）；脚本只在 platform.json 说开着时才发这两个事件
+//
+// 内购：StoreKit（GameStore，game.iapPrices / game.buy / game.finish / game.restore / game.iapLate，docs/01 4.22）。系统框架，一直链；
+// 脚本只在 platform.json 的 iap 开着时才发。订单号 = 交易号（transactionIdentifier），脚本发完货、存了档才 finishTransaction，
+// 没 finish 的交易下次启动 StoreKit 会再给（报 game.iapLate 补发）
 #import "GameBridge.h"
 
+#import <StoreKit/StoreKit.h>
 #import <UIKit/UIKit.h>
 #include "platform/apple/JsbBridgeWrapper.h"
 
@@ -368,6 +373,193 @@ static const NSUInteger GAME_CLOUD_MAX_BYTES = 900 * 1024;
 
 @end
 
+// ---------------------------------------------------------------- 内购（StoreKit）
+
+typedef void (^GameProductsDone)(void);
+
+@interface GameStore : NSObject <SKProductsRequestDelegate, SKPaymentTransactionObserver>
+@property(nonatomic, strong) NSMutableDictionary<NSString *, SKProduct *> *products;
+/** 付了钱、等脚本发完货 finish 的交易：交易号 → 交易 */
+@property(nonatomic, strong) NSMutableDictionary<NSString *, SKPaymentTransaction *> *pending;
+/** 已经报给脚本的交易号（同一笔不重复报） */
+@property(nonatomic, strong) NSMutableSet<NSString *> *reported;
+/** 进行中的商品查询：请求 → 查完做什么（请求本身也要拿住，不然被释放收不到回调） */
+@property(nonatomic, strong) NSMapTable<SKProductsRequest *, GameProductsDone> *requests;
+/** 正在买的商品 id（一次只买一件；结果回 game.buy，别的到账走 game.iapLate） */
+@property(nonatomic, copy) NSString *buying;
+@property(nonatomic, assign) BOOL observing;
+@property(nonatomic, assign) BOOL restoring;
+@property(nonatomic, strong) NSMutableOrderedSet<NSString *> *restored;
+@end
+
+@implementation GameStore
+
++ (instancetype)shared {
+    static GameStore *s;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        s = [GameStore new];
+        s.products = [NSMutableDictionary dictionary];
+        s.pending = [NSMutableDictionary dictionary];
+        s.reported = [NSMutableSet set];
+        s.requests = [NSMapTable strongToStrongObjectsMapTable];
+        s.restored = [NSMutableOrderedSet orderedSet];
+    });
+    return s;
+}
+
+/** 第一次用到时才开始收交易：脚本已经接好 game.iapLate，上次没 finish 的交易这时送来，能补发 */
+- (void)observe {
+    if (self.observing) return;
+    self.observing = YES;
+    [[SKPaymentQueue defaultQueue] addTransactionObserver:self];
+}
+
+- (void)query:(NSArray<NSString *> *)ids done:(GameProductsDone)done {
+    if (ids.count == 0) { done(); return; }
+    SKProductsRequest *req = [[SKProductsRequest alloc] initWithProductIdentifiers:[NSSet setWithArray:ids]];
+    req.delegate = self;
+    [self.requests setObject:[done copy] forKey:req];
+    [req start];
+}
+
+- (void)productsRequest:(SKProductsRequest *)request didReceiveResponse:(SKProductsResponse *)response {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        for (SKProduct *p in response.products) self.products[p.productIdentifier] = p;
+    });
+}
+
+- (void)requestDidFinish:(SKRequest *)request {
+    [self requestEnded:request];
+}
+
+- (void)request:(SKRequest *)request didFailWithError:(NSError *)error {
+    NSLog(@"[GameStore] product request failed: %@", error.localizedDescription);
+    [self requestEnded:request];
+}
+
+- (void)requestEnded:(SKRequest *)request {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (![request isKindOfClass:[SKProductsRequest class]]) return;
+        SKProductsRequest *req = (SKProductsRequest *)request;
+        GameProductsDone done = [self.requests objectForKey:req];
+        [self.requests removeObjectForKey:req];
+        if (done) done();
+    });
+}
+
+/** game.iapPrices {ids} → game.iapPrices {prices}：按商店地区的货币写好的价格 */
+- (void)prices:(NSArray *)raw {
+    [self observe];
+    NSMutableArray<NSString *> *ids = [NSMutableArray array];
+    for (id x in raw) if ([x isKindOfClass:[NSString class]]) [ids addObject:x];
+    [self query:ids done:^{
+        NSMutableDictionary *out = [NSMutableDictionary dictionary];
+        NSNumberFormatter *fmt = [NSNumberFormatter new];
+        fmt.numberStyle = NSNumberFormatterCurrencyStyle;
+        for (NSString *pid in ids) {
+            SKProduct *p = self.products[pid];
+            if (!p) continue;
+            fmt.locale = p.priceLocale;
+            NSString *text = [fmt stringFromNumber:p.price];
+            if (text) out[pid] = text;
+        }
+        GameSend(@"game.iapPrices", @{@"prices" : out});
+    }];
+}
+
+- (void)reply:(NSString *)status order:(NSString *)orderId message:(NSString *)message {
+    self.buying = nil;
+    GameSend(@"game.buy", @{@"status" : status, @"orderId" : orderId ?: @"", @"message" : message ?: @""});
+}
+
+/** game.buy {id} → game.buy {status, orderId, message} */
+- (void)buy:(NSString *)pid {
+    if (self.buying) { GameSend(@"game.buy", @{@"status" : @"error", @"orderId" : @"", @"message" : @"busy"}); return; }
+    if (![SKPaymentQueue canMakePayments]) { GameSend(@"game.buy", @{@"status" : @"error", @"orderId" : @"", @"message" : @"payments disabled"}); return; }
+    [self observe];
+    self.buying = pid;
+    SKProduct *p = self.products[pid];
+    if (p) { [[SKPaymentQueue defaultQueue] addPayment:[SKPayment paymentWithProduct:p]]; return; }
+    [self query:@[ pid ] done:^{
+        SKProduct *q = self.products[pid];
+        if (q) [[SKPaymentQueue defaultQueue] addPayment:[SKPayment paymentWithProduct:q]];
+        else [self reply:@"error" order:@"" message:@"product not found"];
+    }];
+}
+
+- (void)paymentQueue:(SKPaymentQueue *)queue updatedTransactions:(NSArray<SKPaymentTransaction *> *)transactions {
+    for (SKPaymentTransaction *t in transactions) {
+        NSString *pid = t.payment.productIdentifier ?: @"";
+        BOOL current = self.buying && [self.buying isEqualToString:pid];
+        switch (t.transactionState) {
+            case SKPaymentTransactionStatePurchasing:
+                break;
+            case SKPaymentTransactionStatePurchased: {
+                NSString *tx = t.transactionIdentifier ?: @"";
+                if (tx.length == 0) break;
+                self.pending[tx] = t;
+                if ([self.reported containsObject:tx]) break;
+                [self.reported addObject:tx];
+                if (current) [self reply:@"ok" order:tx message:@""];
+                else GameSend(@"game.iapLate", @{@"id" : pid, @"orderId" : tx});
+                break;
+            }
+            case SKPaymentTransactionStateFailed: {
+                [queue finishTransaction:t];
+                if (!current) break;
+                BOOL cancel = t.error.code == SKErrorPaymentCancelled;
+                [self reply:(cancel ? @"cancel" : @"error") order:@"" message:(cancel ? @"" : (t.error.localizedDescription ?: @""))];
+                break;
+            }
+            case SKPaymentTransactionStateRestored: {
+                // 恢复购买：商品 id 记下来，restore 结束时一起报给脚本（脚本按商品补发，不看交易号）；恢复的交易直接 finish
+                [self.restored addObject:t.originalTransaction.payment.productIdentifier ?: pid];
+                [queue finishTransaction:t];
+                break;
+            }
+            case SKPaymentTransactionStateDeferred:
+                // 等家长批准（家人共享的「购买前询问」）：批了以后走 Purchased（不是正在买的那件，按 iapLate 补发）
+                if (current) [self reply:@"pending" order:@"" message:@""];
+                break;
+        }
+    }
+}
+
+/** game.finish {orderId}：脚本发完货、存了档 */
+- (void)finish:(NSString *)tx {
+    SKPaymentTransaction *t = self.pending[tx];
+    if (!t) return;
+    [self.pending removeObjectForKey:tx];
+    [[SKPaymentQueue defaultQueue] finishTransaction:t];
+}
+
+/** game.restore {} → game.restore {ok, ids}（要登录 Apple 帐号，可能弹窗） */
+- (void)restore {
+    if (self.restoring) return;
+    [self observe];
+    self.restoring = YES;
+    [self.restored removeAllObjects];
+    [[SKPaymentQueue defaultQueue] restoreCompletedTransactions];
+}
+
+- (void)paymentQueueRestoreCompletedTransactionsFinished:(SKPaymentQueue *)queue {
+    self.restoring = NO;
+    GameSend(@"game.restore", @{@"ok" : @YES, @"ids" : self.restored.array});
+}
+
+- (void)paymentQueue:(SKPaymentQueue *)queue restoreCompletedTransactionsFailedWithError:(NSError *)error {
+    self.restoring = NO;
+    GameSend(@"game.restore", @{@"ok" : @NO, @"ids" : @[]});
+}
+
+/** App Store 里点「推荐的内购」直接拉起购买：不支持（商品要在游戏里按关卡出），不加进队列 */
+- (BOOL)paymentQueue:(SKPaymentQueue *)queue shouldAddStorePayment:(SKPayment *)payment forProduct:(SKProduct *)product {
+    return NO;
+}
+
+@end
+
 @implementation GameBridge
 
 + (void)launch {
@@ -483,6 +675,37 @@ static void GameTrack(NSDictionary *ev) {
                           listener:^(NSString *arg) {
                               id data = GameParse(arg)[@"data"];
                               [[GameCloud shared] save:[data isKindOfClass:[NSString class]] ? data : @""];
+                          }];
+
+    [bridge addScriptEventListener:@"game.iapPrices"
+                          listener:^(NSString *arg) {
+                              id ids = GameParse(arg)[@"ids"];
+                              dispatch_async(dispatch_get_main_queue(), ^{
+                                  [[GameStore shared] prices:[ids isKindOfClass:[NSArray class]] ? ids : @[]];
+                              });
+                          }];
+
+    [bridge addScriptEventListener:@"game.buy"
+                          listener:^(NSString *arg) {
+                              id pid = GameParse(arg)[@"id"];
+                              dispatch_async(dispatch_get_main_queue(), ^{
+                                  [[GameStore shared] buy:[pid isKindOfClass:[NSString class]] ? pid : @""];
+                              });
+                          }];
+
+    [bridge addScriptEventListener:@"game.finish"
+                          listener:^(NSString *arg) {
+                              id tx = GameParse(arg)[@"orderId"];
+                              dispatch_async(dispatch_get_main_queue(), ^{
+                                  if ([tx isKindOfClass:[NSString class]]) [[GameStore shared] finish:tx];
+                              });
+                          }];
+
+    [bridge addScriptEventListener:@"game.restore"
+                          listener:^(NSString *arg) {
+                              dispatch_async(dispatch_get_main_queue(), ^{
+                                  [[GameStore shared] restore];
+                              });
                           }];
 }
 

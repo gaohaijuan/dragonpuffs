@@ -35,6 +35,8 @@ export interface PlatformConfig {
    * wechat = 云开发环境 ID（wechat.cloudEnv，空 = 微信版没有云存档）
    */
   cloud?: { ios?: boolean; android?: boolean; wechat?: string };
+  /** 内购总开关（game.json 的 iap.enabled，docs/01 4.22）：iOS、Android 才用 */
+  iap?: boolean;
 }
 
 const EMPTY: PlatformConfig = { name: {}, version: '', adsEnabled: false, ads: {} };

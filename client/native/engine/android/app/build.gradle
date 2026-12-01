@@ -28,6 +28,9 @@ def GAME_ADS = true
 // 带不带 Play 游戏服务（云存档，docs/01 4.13）：tools/native/apply.mjs 按 game.json 的 android.playGamesAppId 改写（空着 = false）。
 // 关掉时不依赖 Play 游戏 SDK，GameCloud 用 cloud/off 里的空实现
 def GAME_CLOUD = false
+// 带不带 Play 结算库（内购，docs/01 4.22）：tools/native/apply.mjs 按 game.json 的 iap.enabled 改写。
+// 关掉时不依赖结算库，GameBilling 用 iap/off 里的空实现
+def GAME_IAP = true
 // Windows 候选包在构建后单独签名；即使本机或 Cocos 配了发布签名，也跳过它。
 def gameReleaseSigning = !providers.gradleProperty("gameUnsigned").getOrElse("false").toBoolean() && project.hasProperty("RELEASE_STORE_FILE")
 
@@ -63,7 +66,7 @@ android {
     }
 
     sourceSets.main {
-        java.srcDirs "../src", "src", GAME_ADS ? "ads/on" : "ads/off", GAME_CLOUD ? "cloud/on" : "cloud/off"
+        java.srcDirs "../src", "src", GAME_ADS ? "ads/on" : "ads/off", GAME_CLOUD ? "cloud/on" : "cloud/off", GAME_IAP ? "iap/on" : "iap/off"
         res.srcDirs "../res", 'res', "${RES_PATH}/proj/res"
         jniLibs.srcDirs "../libs", 'libs'
         manifest.srcFile "AndroidManifest.xml"
@@ -192,6 +195,11 @@ dependencies {
     // 云存档：Play 游戏服务 v2 的存档，cloud/on/.../GameCloud.java 用
     if (GAME_CLOUD) {
         implementation 'com.google.android.gms:play-services-games-v2:21.0.0'
+    }
+    // 内购：Play 结算库，iap/on/.../GameBilling.java 用。Google Play 要求新版本用结算库 8 及以上（2026-08-31 起）；
+    // 结算库自带 com.android.vending.BILLING 权限
+    if (GAME_IAP) {
+        implementation 'com.android.billingclient:billing:8.0.0'
     }
     if (Boolean.parseBoolean(PROP_ENABLE_INPUTSDK)) {
         implementation 'com.google.android.libraries.play.games:inputmapping:1.1.0-beta'
