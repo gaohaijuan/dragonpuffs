@@ -13,10 +13,11 @@ import { buzz, sfx } from '../services/audio';
 import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, button, COLOR, fmt, img, lazyImg, opacity, setImg, slice, text, twoLines } from '../ui/kit';
+import { at, box, button, COLOR, fmt, img, opacity, setImg, slice, text, twoLines } from '../ui/kit';
 import { PrizeItem, cardItem, needCoins, oddsPopup, offerAd, revealCards, rewardGranted, rewardPopup, skillIcon, skillName, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, headBottom, pageHead, ui } from '../ui/shell';
+import { pageBackdrop } from '../ui/stage';
 
 /** 一次抽奖结果 → 奖品格 */
 export function spinItem(r: Wheel.SpinResult): PrizeItem {
@@ -54,8 +55,7 @@ export class WheelPage extends Page {
 
   build(root: Node): void {
     this.root = root;
-    const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    lazyImg(root, 'bg/chapter_4', (bgH * 1024) / 1536, bgH);
+    pageBackdrop(root, 'bg/chapter_4');
   }
 
   override show(): void {

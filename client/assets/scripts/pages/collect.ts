@@ -12,11 +12,12 @@ import { sfx } from '../services/audio';
 import { now } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, button, COLOR, fit, hex, img, lazyImg, onTap, opacity, progressBar, redDot, setInk, slice, text, textWidth, WHITE_INK } from '../ui/kit';
+import { at, box, button, COLOR, fit, hex, img, onTap, opacity, progressBar, redDot, setInk, slice, text, textWidth, WHITE_INK } from '../ui/kit';
 import { RARITY_GLOW, oddsPopup, prizeItems, rewardPopup, cardName } from '../ui/popups';
 import { Scroller } from '../ui/scroll';
 import { Screen } from '../ui/screen';
 import { PAGE_BOTTOM, Page, enterStagger, pageHead, ui } from '../ui/shell';
+import { pageBackdrop } from '../ui/stage';
 
 /** 册子卡片：两列，卡片之间的空，最高多高 */
 const CARD_GAP = 16;
@@ -42,8 +43,7 @@ export class CollectPage extends Page {
 
   build(root: Node): void {
     this.root = root;
-    const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    lazyImg(root, 'bg/home', (bgH * 1024) / 1536, bgH);
+    pageBackdrop(root, 'bg/home');
   }
 
   override show(): void {

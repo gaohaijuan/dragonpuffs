@@ -1,6 +1,6 @@
 // 金币的账（./run.sh eco-sim）：用游戏里真实的发奖代码，按「一个活跃玩家每天打几关」跑若干天，
 // 看一天挣多少金币、道具要花多少、金币不够时要看几次广告。动 economy.json 的金币、价格、奖励前后都要跑（docs/01）。
-// 用法：./run.sh eco-sim [--days=30] [--levels=10] [--win=0.7] [--items=1] [--runs=20] [--no-ads] [--eco=<另一份 economy.json>]
+// 用法：./run.sh eco-sim [--days=30] [--levels=10] [--win=0.7] [--items=1] [--runs=20] [--no-ads] [--pay=0.6] [--save=0.6] [--eco=<另一份 economy.json>]
 //   --win    不用道具一关能过的概率（示例：难度没有尺子量，先给一个数；有了机器人量具就换成量出来的）
 //   --items  输了以后每局最多花几样道具再打（每样把输的概率乘 0.5）
 //   --no-ads 没有广告：金币不够就买不了，只能白打
@@ -60,6 +60,11 @@ const WIN = Number(arg('win', '0.7'));
 const ITEMS = Number(arg('items', '1'));
 const RUNS = Number(arg('runs', '20'));
 const ADS = !flag('no-ads');
+/** 卡住时愿意花金币继续的概率（失败弹窗的金币继续，shell_ui.json 的 lose.reviveCoinsBy 逐次涨价）；继续后救回来的概率 */
+const PAY = Number(arg('pay', '0.6'));
+const SAVE = Number(arg('save', '0.6'));
+const loseCfg = (JSON.parse(readFileSync(join(CONFIG, 'shell_ui.json'), 'utf8')) as { lose: { reviveMax: number; reviveCoins: number; reviveCoinsBy?: number[] } }).lose;
+const revivePrices = loseCfg.reviveCoinsBy?.length ? loseCfg.reviveCoinsBy : [loseCfg.reviveCoins];
 const DECOR = !flag('no-decor') && eco.features.decor !== undefined;
 const RESERVE = Number(arg('decor-reserve', String(Math.max(...eco.skills.order.map((id) => Skills.price(eco, id))))));
 
@@ -103,6 +108,10 @@ interface Tally {
   firstDoneDay: number;
   /** 想用道具时金币不够（要看广告或买不了）的次数：布置花太狠会让它变多 */
   short: number;
+  /** 金币复活几次、花了多少；看广告复活几次 */
+  revives: number;
+  reviveSpent: number;
+  adRevives: number;
   /** 每天结束时身上的金币 */
   balance: number[];
 }
@@ -110,7 +119,7 @@ interface Tally {
 function run(seed: number): Tally {
   const rng = new Rng(seed);
   const save = PlayerData.create(eco);
-  const t: Tally = { by: {}, earned: 0, spent: 0, ads: 0, levels: 0, decorItems: 0, decorSpent: 0, decorItemsInLevels: 0, decorDone: 0, firstDoneDay: 0, short: 0, balance: [] };
+  const t: Tally = { by: {}, earned: 0, spent: 0, ads: 0, levels: 0, decorItems: 0, decorSpent: 0, decorItemsInLevels: 0, decorDone: 0, firstDoneDay: 0, short: 0, revives: 0, reviveSpent: 0, adRevives: 0, balance: [] };
   /** 逛一次布置：留底以外的钱够就一直买最便宜的下一件 */
   const shop = (d: number, inLevels: boolean): void => {
     if (!DECOR || !Features.isUnlocked(eco, 'decor', save.level)) return;
@@ -173,8 +182,26 @@ function run(seed: number): Tally {
       }
       Tasks.add(save, eco, day, 'play');
       if (rng.randf() < lose) {
-        Meta.failLevel(save, eco, level);
-        continue;
+        // 卡住：先金币继续（逐次涨价，愿意付的概率 PAY），再看广告继续（每关一次），每次救回来的概率 SAVE
+        let saved = false;
+        for (let k = 0; k < revivePrices.length && !saved; k++) {
+          const price = revivePrices[k];
+          if (save.coins < price || rng.randf() >= PAY) break;
+          save.coins -= price;
+          t.spent += price;
+          t.reviveSpent += price;
+          t.revives++;
+          saved = rng.randf() < SAVE;
+        }
+        if (!saved && ADS && rng.randf() < 0.7) {
+          t.ads++;
+          t.adRevives++;
+          saved = rng.randf() < SAVE;
+        }
+        if (!saved) {
+          Meta.failLevel(save, eco, level);
+          continue;
+        }
       }
       won++;
       t.levels++;
@@ -202,11 +229,13 @@ function run(seed: number): Tally {
       Tasks.add(save, eco, day, 'clear', 10);
       shop(d, true);
     }
-    if (DailyChallenge.canStartFree(save, day) && DailyChallenge.enter(save, eco, day, 'free') && rng.randf() < WIN)
+    const on = (f: string): boolean => Features.isUnlocked(eco, f, save.level);
+    if (on('daily') && DailyChallenge.canStartFree(save, day) && DailyChallenge.enter(save, eco, day, 'free') && rng.randf() < WIN)
       earn('每日挑战', () => DailyChallenge.win(save, eco, cards, day, now, rng, 4, day));
     let guard = 0;
-    while (Wheel.spinsLeft(save, eco, day) > 0 && guard++ < 20) earn('转盘', () => Wheel.spin(save, eco, cards, rng, day, now, 'spin'));
-    for (const scope of ['day', 'week'] as const)
+    while (on('wheel') && Wheel.spinsLeft(save, eco, day) > 0 && guard++ < 20) earn('转盘', () => Wheel.spin(save, eco, cards, rng, day, now, 'spin'));
+    if (on('tasks'))
+      for (const scope of ['day', 'week'] as const)
       for (let i = 0; i < Tasks.tiers(eco, scope).length; i++) if (Tasks.canClaim(save, eco, scope, i, day)) earn('任务', () => Tasks.claim(save, eco, cards, scope, i, day, now, rng));
     shop(d, false);
     t.balance.push(save.coins);
@@ -214,7 +243,7 @@ function run(seed: number): Tally {
   return t;
 }
 
-const sum: Tally = { by: {}, earned: 0, spent: 0, ads: 0, levels: 0, decorItems: 0, decorSpent: 0, decorItemsInLevels: 0, decorDone: 0, firstDoneDay: 0, short: 0, balance: new Array<number>(DAYS).fill(0) };
+const sum: Tally = { by: {}, earned: 0, spent: 0, ads: 0, levels: 0, decorItems: 0, decorSpent: 0, decorItemsInLevels: 0, decorDone: 0, firstDoneDay: 0, short: 0, revives: 0, reviveSpent: 0, adRevives: 0, balance: new Array<number>(DAYS).fill(0) };
 let doneRuns = 0;
 for (let r = 0; r < RUNS; r++) {
   const t = run(r + 1);
@@ -228,6 +257,9 @@ for (let r = 0; r < RUNS; r++) {
   sum.decorItemsInLevels += t.decorItemsInLevels;
   sum.decorDone += t.decorDone;
   sum.short += t.short;
+  sum.revives += t.revives;
+  sum.reviveSpent += t.reviveSpent;
+  sum.adRevives += t.adRevives;
   if (t.firstDoneDay) {
     sum.firstDoneDay += t.firstDoneDay;
     doneRuns++;
@@ -237,6 +269,7 @@ for (let r = 0; r < RUNS; r++) {
 const per = (v: number): string => (v / RUNS / DAYS).toFixed(1);
 console.log(`${DAYS} 天 × ${RUNS} 遍，每天目标 ${PER_DAY} 关，不用道具过关率 ${WIN}${ADS ? '' : '，没有广告'}${DECOR ? `，布置 ${decor.spaces.length} 个空间（留底 ${RESERVE}）` : '，不买布置'}`);
 console.log(`一天：过 ${per(sum.levels)} 关 · 挣 ${per(sum.earned)} 金币 · 花 ${per(sum.spent)} 金币（道具） · 看 ${per(sum.ads)} 次广告 · 用道具缺钱 ${per(sum.short)} 次`);
+console.log(`  复活：金币 ${per(sum.revives)} 次（花 ${per(sum.reviveSpent)}）· 广告 ${per(sum.adRevives)} 次；卡住愿意付金币的概率 ${PAY}、救回来的概率 ${SAVE}`);
 console.log(`  其中：${Object.entries(sum.by).map(([k, v]) => `${k} ${per(v)}`).join(' · ')}`);
 if (DECOR) {
   const perLevel = sum.levels ? (sum.decorItemsInLevels / sum.levels).toFixed(2) : '0';

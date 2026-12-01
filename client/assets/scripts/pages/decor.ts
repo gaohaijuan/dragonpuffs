@@ -11,13 +11,14 @@ import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, button, COLOR, fmt, img, keyButton, lazyImg, onTap, opacity, plate, progressBar, slice, text, type Capsule } from '../ui/kit';
+import { at, box, button, COLOR, fmt, img, keyButton, onTap, opacity, plate, progressBar, slice, text, type Capsule } from '../ui/kit';
 import { jiggle } from '../ui/motion';
 import { openPopup } from '../ui/popup';
 import { needCoins, prizeItems, rewardPopup } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, headBottom, pageHead, ui } from '../ui/shell';
 import * as Flow from './flow';
+import { pageBackdrop } from '../ui/stage';
 
 /** 底部那一块（进度 + 两个按钮）的高度 */
 const FOOT_H = 250;
@@ -42,8 +43,7 @@ export class DecorPage extends Page {
 
   build(root: Node): void {
     this.root = root;
-    const bgH = Math.max(Screen.H, Screen.W * 1.5) * 1.04;
-    lazyImg(root, App.config.theme.images.homeBg ?? 'bg/home', (bgH * 1024) / 1536, bgH);
+    pageBackdrop(root, App.config.theme.images.homeBg ?? 'bg/home');
   }
 
   override show(): void {

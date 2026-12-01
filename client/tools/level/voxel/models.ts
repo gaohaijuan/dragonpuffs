@@ -2,78 +2,8 @@
 // 颜色编号：0 红 1 蓝 2 黄 3 绿 4 紫 5 橙 6 粉 7 青 8 白 9 炭黑 a 棕 b 青柠（和主题表 pieces 同序）。
 // 约定：雕像里常藏一个「芯」（外面看不见的颜色），打开才露出来。新雕像在 MODELS 里加一项，./run.sh level-gen 出题。
 
-/** 一块可以往里填方块的画布（x 右、y 上、z 朝前） */
-export class Canvas3 {
-  readonly cells: string[];
-  constructor(readonly sx: number, readonly sy: number, readonly sz: number) {
-    this.cells = new Array<string>(sx * sy * sz).fill('.');
-  }
-
-  private at(x: number, y: number, z: number): number {
-    return (y * this.sz + z) * this.sx + x;
-  }
-
-  inside(x: number, y: number, z: number): boolean {
-    return x >= 0 && y >= 0 && z >= 0 && x < this.sx && y < this.sy && z < this.sz;
-  }
-
-  get(x: number, y: number, z: number): string {
-    return this.inside(x, y, z) ? this.cells[this.at(x, y, z)] : '.';
-  }
-
-  set(x: number, y: number, z: number, c: string): void {
-    if (this.inside(x, y, z)) this.cells[this.at(x, y, z)] = c;
-  }
-
-  solid(x: number, y: number, z: number): boolean {
-    return this.get(x, y, z) !== '.';
-  }
-
-  /** 每格过一遍：fn 返回字符就填上（返回 null 不动） */
-  fill(fn: (x: number, y: number, z: number, cur: string) => string | null): void {
-    for (let y = 0; y < this.sy; y++)
-      for (let z = 0; z < this.sz; z++)
-        for (let x = 0; x < this.sx; x++) {
-          const c = fn(x, y, z, this.get(x, y, z));
-          if (c !== null) this.set(x, y, z, c);
-        }
-  }
-
-  /** 六面都被包住的格子（外面看不见） */
-  buried(x: number, y: number, z: number): boolean {
-    return this.solid(x, y, z) && this.solid(x + 1, y, z) && this.solid(x - 1, y, z) && this.solid(x, y + 1, z) && this.solid(x, y - 1, z) && this.solid(x, y, z + 1) && this.solid(x, y, z - 1);
-  }
-
-  /** 把现在被包住的格子全换成 c（做芯）；先算完再换，免得边换边变 */
-  core(c: string, keep?: (x: number, y: number, z: number) => boolean): void {
-    const hit: [number, number, number][] = [];
-    this.fill((x, y, z) => {
-      if (this.buried(x, y, z) && (!keep || keep(x, y, z))) hit.push([x, y, z]);
-      return null;
-    });
-    for (const [x, y, z] of hit) this.set(x, y, z, c);
-  }
-
-  /** (x, z) 这一竖列最上面的那一格的 y（没有返回 -1） */
-  top(x: number, z: number): number {
-    for (let y = this.sy - 1; y >= 0; y--) if (this.solid(x, y, z)) return y;
-    return -1;
-  }
-
-  layers(): string[][] {
-    const out: string[][] = [];
-    for (let y = 0; y < this.sy; y++) {
-      const rows: string[] = [];
-      for (let z = 0; z < this.sz; z++) {
-        let r = '';
-        for (let x = 0; x < this.sx; x++) r += this.get(x, y, z);
-        rows.push(r);
-      }
-      out.push(rows);
-    }
-    return out;
-  }
-}
+import { Canvas3, bandsY, box, cylX, cylY, cylZ, depthMap, ell, extrude, inner, recolor, skin, stamp, stats } from './shapes';
+export { Canvas3 };
 
 export interface ModelSpec {
   /** 雕像的名字（收藏、内部沟通用；玩家可见的名字走文案表） */
@@ -112,7 +42,808 @@ function toadstool(): ModelSpec {
   return { name: '蘑菇屋 Toadstool', size: [9, 8, 9], layers: m.layers() };
 }
 
+
+/** 一个格子的伪随机数（同一格每次一样）：撒点用 */
+function hash(x: number, y: number, z: number, n: number): number {
+  let h = (x * 73856093) ^ (y * 19349663) ^ (z * 83492791);
+  h = Math.imul(h ^ (h >>> 13), 0x5bd1e995);
+  return ((h ^ (h >>> 15)) >>> 0) % n;
+}
+
+function spec(name: string, m: Canvas3): ModelSpec {
+  return { name, size: [m.sx, m.sy, m.sz], layers: m.layers() };
+}
+
+/** 2「苹果」：红苹果，背面咬了一口露出果肉（转过去才看得见），棕柄绿叶 */
+function apple(): ModelSpec {
+  const m = new Canvas3(8, 9, 8);
+  ell(m, 3.5, 3.6, 3.5, 3.6, 3.7, 3.6, '0');
+  m.core('8');
+  ell(m, 3.5, 4, -0.6, 2.4, 2.3, 2.2, '.');
+  box(m, 3, 7, 3, 4, 8, 4, 'a');
+  box(m, 5, 7, 3, 6, 7, 4, '3');
+  return spec('苹果 Apple', m);
+}
+
+/** 3「小黄鸭」：黄身子、橙嘴、黑眼睛 */
+function duckling(): ModelSpec {
+  const m = new Canvas3(9, 10, 10);
+  ell(m, 4, 2.6, 4, 3.8, 2.7, 4.2, '2');
+  ell(m, 4, 6.4, 5.4, 2.6, 2.6, 2.4, '2');
+  box(m, 3, 5, 8, 5, 6, 9, '5');
+  box(m, 2, 0, 1, 6, 0, 3, '5');
+  stamp(m, '+z', ['X...X'], 2, 7, { X: '9' });
+  return spec('小黄鸭 Duckling', m);
+}
+
+/** 4「纸杯蛋糕」：棕纸杯、粉奶油、白糖粒、红樱桃 */
+function cupcake(): ModelSpec {
+  const m = new Canvas3(9, 11, 9);
+  cylY(m, 4, 4, 0, 3, 3.0, 3.8, 'a');
+  ell(m, 4, 4.6, 4, 4.3, 2.6, 4.3, '6', (_x, y) => y >= 4);
+  ell(m, 4, 7.2, 4, 2.8, 1.8, 2.8, '6');
+  ell(m, 4, 9.4, 4, 1.1, 1.1, 1.1, '0');
+  skin(m, (x, y, z, cur) => (cur === '6' && hash(x, y, z, 6) === 0 ? '8' : null));
+  inner(m, [[3, '2']]);
+  return spec('纸杯蛋糕 Cupcake', m);
+}
+
+/** 5「西瓜片」：半圆的一片，绿皮白边红瓤黑籽，两面都有籽 */
+function watermelon(): ModelSpec {
+  const m = new Canvas3(15, 8, 5);
+  m.fill((x, y, z) => {
+    if (z < 1 || z > 3) return null;
+    const r = Math.hypot(x - 7, y + 0.2);
+    if (r > 7.2) return null;
+    return r > 6.3 ? '3' : r > 5.5 ? '8' : '0';
+  });
+  const seeds = ['..X...X..', '.........', 'X...X...X', '.........', '..X...X..'];
+  stamp(m, '+z', seeds, 3, 5, { X: '9' });
+  stamp(m, '-z', seeds, 11, 5, { X: '9' });
+  return spec('西瓜片 Watermelon', m);
+}
+
+/** 6「仙人掌盆栽」：棕盆、黑土、绿仙人掌两条胳膊、头顶一朵粉花 */
+function cactus(): ModelSpec {
+  const m = new Canvas3(11, 14, 9);
+  cylY(m, 5, 4, 0, 3, 3.0, 3.8, 'a');
+  cylY(m, 5, 4, 3, 3, 3.2, 3.2, '9');
+  cylY(m, 5, 4, 4, 11, 1.8, 1.6, '3');
+  box(m, 1, 6, 3, 3, 7, 5, '3');
+  box(m, 1, 7, 3, 2, 9, 5, '3');
+  box(m, 7, 7, 3, 9, 8, 5, '3');
+  box(m, 8, 8, 3, 9, 10, 5, '3');
+  ell(m, 5, 12.4, 4, 1.6, 1.2, 1.6, '6');
+  return spec('仙人掌 Cactus', m);
+}
+
+/** 7「冰淇淋」：蛋筒、粉色和白色两个球、红樱桃 */
+function iceCream(): ModelSpec {
+  const m = new Canvas3(9, 15, 9);
+  cylY(m, 4, 4, 0, 6, 0.7, 3.2, 'a');
+  ell(m, 4, 8, 4, 3.7, 2.8, 3.7, '6');
+  ell(m, 4, 11, 4, 3.1, 2.5, 3.1, '8');
+  ell(m, 4, 13.6, 4, 1.1, 1.1, 1.1, '0');
+  inner(m, [[3, '0']], (_x, _y, _z, cur) => cur === '6');
+  inner(m, [[3, '9']], (_x, _y, _z, cur) => cur === '8');
+  return spec('冰淇淋 Ice Cream', m);
+}
+
+/** 8「热气球」：红黄竖条纹的球、里面藏一团蓝、四根绳、棕篮子 */
+function balloon(): ModelSpec {
+  const m = new Canvas3(11, 17, 11);
+  ell(m, 5, 10.5, 5, 5.2, 5.6, 5.2, '0', (_x, y) => y >= 5);
+  m.fill((x, _y, z, cur) => (cur === '0' ? (Math.floor(((Math.atan2(z - 5, x - 5) + Math.PI) / (2 * Math.PI)) * 10) % 2 ? '2' : '0') : null));
+  inner(m, [[2, '1'], [4, '7']], (_x, _y, _z, cur) => cur === '0' || cur === '2');
+  for (const [x, z] of [[3, 3], [7, 3], [3, 7], [7, 7]]) box(m, x, 3, z, x, 5, z, '9');
+  box(m, 3, 0, 3, 7, 2, 7, 'a');
+  return spec('热气球 Balloon', m);
+}
+
+/** 9「雪人」：三个雪球、黑帽子、橙鼻子、红围巾、黑扣子 */
+function snowman(): ModelSpec {
+  const m = new Canvas3(9, 16, 9);
+  ell(m, 4, 3, 4, 4.2, 3.3, 4.2, '8');
+  ell(m, 4, 7.6, 4, 3.2, 2.7, 3.2, '8');
+  ell(m, 4, 11.4, 4, 2.5, 2.4, 2.5, '8');
+  cylY(m, 4, 4, 9, 9, 3.3, 3.3, '0', (x, _y, z) => (x - 4) ** 2 + (z - 4) ** 2 > 4.2);
+  cylY(m, 4, 4, 13, 13, 3.2, 3.2, '9');
+  cylY(m, 4, 4, 14, 15, 2.0, 2.0, '9');
+  box(m, 4, 11, 7, 4, 11, 8, '5');
+  stamp(m, '+z', ['X.X'], 3, 12, { X: '9' });
+  stamp(m, '+z', ['X', '.', 'X'], 4, 8, { X: '9' });
+  inner(m, [[2, '7']], (_x, _y, _z, cur) => cur === '8');
+  return spec('雪人 Snowman', m);
+}
+
+/** 10「草莓」：上宽下尖的红果子、黄籽、绿叶冠 */
+function strawberry(): ModelSpec {
+  const m = new Canvas3(9, 11, 9);
+  m.fill((x, y, z) => {
+    if (y > 8) return null;
+    const r = 0.9 + 3.3 * Math.sqrt(Math.min(1, (y + 0.5) / 7));
+    return (x - 4) ** 2 + (z - 4) ** 2 <= r * r ? '0' : null;
+  });
+  skin(m, (x, y, z, cur) => (cur === '0' && y < 8 && hash(x, y, z, 5) === 0 ? '2' : null));
+  stamp(m, '+y', ['..X..', '.XXX.', 'XXXXX', '.XXX.', '..X..'], 2, 2, { X: '3' });
+  box(m, 4, 9, 4, 4, 10, 4, '3');
+  inner(m, [[2, '6'], [3, '8']], (_x, _y, _z, cur) => cur === '0' || cur === '2');
+  return spec('草莓 Strawberry', m);
+}
+
+/** 11「灯塔」：黑礁石、红白条纹塔身、黑色围栏、黄灯、红顶、棕门 */
+function lighthouse(): ModelSpec {
+  const m = new Canvas3(11, 19, 11);
+  ell(m, 5, 0.5, 5, 5.2, 2.2, 5.2, '9', (_x, y) => y <= 1);
+  cylY(m, 5, 5, 2, 13, 2.9, 2.1, '8');
+  bandsY(m, ['0', '8'], 2, '8', 2);
+  cylY(m, 5, 5, 14, 14, 3.1, 3.1, '9');
+  cylY(m, 5, 5, 15, 16, 1.6, 1.6, '2');
+  cylY(m, 5, 5, 17, 18, 1.8, 0.6, '0');
+  stamp(m, '+z', ['X', 'X'], 5, 4, { X: 'a' });
+  return spec('灯塔 Lighthouse', m);
+}
+
+/** 12「小丑鱼」：橙身子两道白纹、蓝鳍、两边各一只眼 */
+function fish(): ModelSpec {
+  const m = new Canvas3(16, 11, 7);
+  ell(m, 9, 5, 3, 6.2, 4.2, 3.0, '5');
+  m.fill((x, y, z) => (x <= 3 && z >= 2 && z <= 4 && Math.abs(y - 5) <= 4 - x * 0.9 + 1 ? '1' : null));
+  recolor(m, '5', '8', (x) => x === 7 || x === 11);
+  box(m, 8, 9, 3, 10, 10, 3, '1');
+  stamp(m, '+z', ['X'], 13, 6, { X: '9' });
+  stamp(m, '-z', ['X'], 13, 6, { X: '9' });
+  inner(m, [[2, '6']], (_x, _y, _z, cur) => cur === '5' || cur === '8');
+  return spec('小丑鱼 Clownfish', m);
+}
+
+/** 13「企鹅」：黑背白肚、橙嘴橙脚、粉脸蛋，肚子里藏一团黄 */
+function penguin(): ModelSpec {
+  const m = new Canvas3(11, 14, 11);
+  ell(m, 5, 6.5, 5, 4.6, 6.2, 4.2, '9', (_x, y) => y >= 1);
+  m.core('2');
+  skin(m, (x, y, z, cur) => (cur === '9' && z >= 6 && Math.abs(x - 5) <= 3 && y <= 10 ? '8' : null));
+  box(m, 4, 8, 9, 6, 8, 10, '5');
+  box(m, 2, 0, 5, 4, 0, 8, '5');
+  box(m, 6, 0, 5, 8, 0, 8, '5');
+  stamp(m, '+z', ['X...X', '.....', '6...6'], 3, 10, { X: '9', 6: '6' });
+  return spec('企鹅 Penguin', m);
+}
+
+/** 14「火箭」：白箭身、红箭头、蓝舷窗、四片红尾翼、橙黄火焰 */
+function rocket(): ModelSpec {
+  const m = new Canvas3(11, 19, 11);
+  cylY(m, 5, 5, 4, 13, 3.0, 3.0, '8');
+  cylY(m, 5, 5, 14, 18, 3.0, 0.6, '0');
+  stamp(m, '+z', ['.XX.', 'XXXX', 'XXXX', '.XX.'], 4, 12, { X: '1' });
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (let k = 3; k <= 5; k++) box(m, 5 + dx * k, 2, 5 + dz * k, 5 + dx * k, 7 - k, 5 + dz * k, '0');
+  }
+  cylY(m, 5, 5, 1, 3, 1.4, 2.2, '5');
+  cylY(m, 5, 5, 0, 0, 1.0, 1.0, '2');
+  inner(m, [[2, '9']], (_x, y, _z, cur) => cur === '8' && y >= 4);
+  return spec('火箭 Rocket', m);
+}
+
+/** 15「乌龟」：绿壳棕纹、青柠色的头和四条腿、黑眼睛 */
+function turtle(): ModelSpec {
+  const m = new Canvas3(14, 9, 15);
+  ell(m, 6.5, 2, 7, 5.6, 5.0, 6.2, '3', (_x, y) => y >= 2);
+  skin(m, (x, _y, z, cur) => (cur === '3' && ((x + z) % 5 === 0 || (x - z + 20) % 5 === 0) ? 'a' : null));
+  ell(m, 6.5, 3, 13.2, 1.9, 1.7, 1.9, 'b');
+  for (const [x, z] of [[2, 3], [11, 3], [2, 10], [11, 10]]) cylY(m, x, z, 0, 2, 1.3, 1.3, 'b');
+  stamp(m, '+z', ['X.X'], 5, 4, { X: '9' });
+  inner(m, [[2, '2']], (_x, _y, _z, cur) => cur === '3' || cur === 'a');
+  return spec('乌龟 Turtle', m);
+}
+
+/** 16「南瓜灯」：橙南瓜一道道棱、棕柄绿叶、黑脸，里面亮着一团黄 */
+function pumpkin(): ModelSpec {
+  const m = new Canvas3(13, 12, 13);
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    ell(m, 6 + Math.cos(a) * 2.2, 4.6, 6 + Math.sin(a) * 2.2, 3.9, 4.4, 3.9, '5');
+  }
+  ell(m, 6, 4.6, 6, 4.4, 4.6, 4.4, '5');
+  inner(m, [[2, '2'], [4, '0']]);
+  box(m, 6, 9, 6, 6, 11, 6, 'a');
+  box(m, 7, 10, 5, 9, 10, 7, '3');
+  stamp(m, '+z', ['XX...XX', 'XX...XX', '.......', '.X.X.X.', '.XXXXX.'], 3, 7, { X: '9' });
+  return spec('南瓜灯 Pumpkin', m);
+}
+
+/** 17「橘猫」：橘色大头、粉耳朵粉鼻子、白嘴套、绿眼睛、棕条纹 */
+function catHead(): ModelSpec {
+  const m = new Canvas3(13, 13, 11);
+  ell(m, 6, 5, 5, 6.0, 5.0, 4.6, '5');
+  for (const sx of [-1, 1]) {
+    for (let y = 9; y <= 12; y++) {
+      const w = 12 - y;
+      box(m, 6 + sx * 4 - w * 0.5, y, 4, 6 + sx * 4 + w * 0.5, y, 6, '5');
+    }
+  }
+  stamp(m, '+z', ['X', 'X'], 2, 11, { X: '6' });
+  stamp(m, '+z', ['X', 'X'], 10, 11, { X: '6' });
+  ell(m, 6, 2.8, 8.6, 2.6, 1.8, 1.6, '8');
+  box(m, 6, 4, 10, 6, 4, 10, '6');
+  stamp(m, '+z', ['GG...GG', 'G9...9G'], 2, 7, { G: '3', 9: '9' });
+  stamp(m, '+z', ['A.A.A'], 4, 9, { A: 'a' });
+  inner(m, [[2, '8'], [4, '6']], (_x, _y, _z, cur) => cur === '5');
+  return spec('橘猫 Ginger Cat', m);
+}
+
+/** 18「苹果树」：棕树干、绿树冠（顶上亮一点）、挂满红苹果 */
+function appleTree(): ModelSpec {
+  const m = new Canvas3(13, 16, 13);
+  cylY(m, 6, 6, 0, 6, 1.6, 1.4, 'a');
+  ell(m, 6, 10, 6, 6.0, 5.2, 6.0, '3');
+  skin(m, (x, y, z, cur) => (cur !== '3' ? null : hash(x, y, z, 9) === 0 ? '0' : y >= 12 && hash(x, y, z, 3) === 0 ? 'b' : null));
+  inner(m, [[2, 'b'], [4, 'a']], (_x, y, _z, cur) => cur === '3' && y >= 5);
+  return spec('苹果树 Apple Tree', m);
+}
+
+/** 19「生日蛋糕」：两层（粉、白）、红樱桃一圈、三根黄蜡烛橙火苗、青色糖粒 */
+function cake(): ModelSpec {
+  const m = new Canvas3(13, 14, 13);
+  cylY(m, 6, 6, 0, 4, 6.1, 6.1, '6');
+  cylY(m, 6, 6, 5, 8, 4.3, 4.3, '8');
+  skin(m, (x, y, z, cur) => (cur === '6' && y === 4 ? '8' : cur === '6' && hash(x, y, z, 7) === 0 ? '7' : null));
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    box(m, Math.round(6 + Math.cos(a) * 5), 5, Math.round(6 + Math.sin(a) * 5), Math.round(6 + Math.cos(a) * 5), 5, Math.round(6 + Math.sin(a) * 5), '0');
+  }
+  for (const x of [4, 6, 8]) {
+    box(m, x, 9, 6, x, 11, 6, '2');
+    box(m, x, 12, 6, x, 12, 6, '5');
+  }
+  inner(m, [[2, '2'], [4, '0']], (_x, y, _z, cur) => (cur === '6' || cur === '8' || cur === '7') && y <= 8);
+  return spec('生日蛋糕 Birthday Cake', m);
+}
+
+/** 20「城堡」（超难）：白墙、四座圆塔蓝尖顶、中间主楼、红旗、棕门、黄窗 */
+function castle(): ModelSpec {
+  const m = new Canvas3(17, 17, 13);
+  box(m, 1, 0, 2, 15, 5, 10, '8');
+  for (let x = 1; x <= 15; x += 2) for (const z of [2, 10]) box(m, x, 6, z, x, 6, z, '8');
+  for (const [x, z] of [[2, 2], [14, 2], [2, 10], [14, 10]]) {
+    cylY(m, x, z, 0, 9, 2.2, 2.2, '8');
+    cylY(m, x, z, 10, 13, 2.6, 0.5, '1');
+  }
+  box(m, 5, 6, 4, 11, 10, 8, '8');
+  cylY(m, 8, 6, 11, 14, 3.4, 0.6, '1');
+  box(m, 8, 15, 6, 8, 16, 6, '9');
+  box(m, 9, 16, 6, 10, 16, 6, '0');
+  stamp(m, '+z', ['.XXX.', 'XXXXX', 'XXXXX', 'XXXXX'], 6, 3, { X: 'a' });
+  stamp(m, '+z', ['Y...Y...Y'], 4, 9, { Y: '2' });
+  inner(m, [[2, '9'], [4, '4']], (_x, _y, _z, cur) => cur === '8');
+  return spec('城堡 Castle', m);
+}
+
+
+/** 21「机器人」：蓝身子、白脑袋青眼睛、红天线、黄红面板，肚子里是齿轮（黑）和电池（黄） */
+function robot(): ModelSpec {
+  const m = new Canvas3(12, 17, 10);
+  box(m, 3, 0, 4, 4, 3, 5, '9');
+  box(m, 7, 0, 4, 8, 3, 5, '9');
+  box(m, 2, 4, 2, 9, 9, 7, '1');
+  box(m, 0, 6, 4, 1, 9, 5, '9');
+  box(m, 10, 6, 4, 11, 9, 5, '9');
+  box(m, 3, 10, 3, 8, 14, 6, '8');
+  box(m, 5, 15, 4, 6, 15, 5, '9');
+  box(m, 5, 16, 4, 6, 16, 5, '0');
+  stamp(m, '+z', ['YY.RR', 'YY.RR'], 3, 8, { Y: '2', R: '0' });
+  stamp(m, '+z', ['CC..CC', 'CC..CC'], 3, 13, { C: '7' });
+  inner(m, [[2, '9'], [3, '2']], (_x, _y, _z, cur) => cur === '1');
+  return spec('机器人 Robot', m);
+}
+
+/** 22「汉堡」：一层层叠：橙面包（里面是白面包心）、棕肉饼、黄芝士、青柠生菜、红番茄、白芝麻 */
+function burger(): ModelSpec {
+  const m = new Canvas3(13, 12, 13);
+  cylY(m, 6, 6, 0, 2, 5.6, 6.1, '5');
+  cylY(m, 6, 6, 3, 4, 6.3, 6.3, 'a');
+  box(m, 0, 5, 0, 12, 5, 12, '2');
+  m.fill((x, y, z, cur) => (y === 5 && cur === '2' && (x - 6) ** 2 + (z - 6) ** 2 > 7.4 ** 2 ? '.' : null));
+  cylY(m, 6, 6, 6, 6, 6.6, 6.6, 'b');
+  cylY(m, 6, 6, 7, 7, 5.9, 5.9, '0');
+  ell(m, 6, 8, 6, 6.1, 3.9, 6.1, '5', (_x, y) => y >= 8);
+  skin(m, (x, y, z, cur) => (cur === '5' && y >= 10 && hash(x, y, z, 5) === 0 ? '8' : null));
+  inner(m, [[2, '8']], (_x, _y, _z, cur) => cur === '5');
+  return spec('汉堡 Burger', m);
+}
+
+/** 23「宝箱」：棕木箱、黄铜箍、红宝石锁，里面金币（黄）和钻石（青） */
+function chest(): ModelSpec {
+  const m = new Canvas3(14, 13, 10);
+  box(m, 1, 0, 1, 12, 6, 8, 'a');
+  cylX(m, 6.5, 4.5, 1, 12, 4.6, 'a');
+  m.fill((_x, y, z, cur) => (cur === 'a' && y < 7 && (z < 1 || z > 8) ? '.' : null));
+  recolor(m, 'a', '2', (x) => x === 3 || x === 10);
+  stamp(m, '+z', ['YYY', 'YRY', 'YYY'], 6, 8, { Y: '2', R: '0' });
+  inner(m, [[2, '2'], [4, '7']]);
+  return spec('宝箱 Treasure Chest', m);
+}
+
+/** 24「猫头鹰」：棕身子、奶白肚子、黄圈大眼、橙嘴橙脚，肚子里藏着一团紫（魔法） */
+function owl(): ModelSpec {
+  const m = new Canvas3(12, 16, 11);
+  ell(m, 6, 6.5, 5, 5.2, 6.4, 4.5, 'a', (_x, y) => y >= 1);
+  box(m, 2, 12, 4, 3, 14, 5, 'a');
+  box(m, 8, 12, 4, 9, 14, 5, 'a');
+  skin(m, (x, y, z, cur) => (cur === 'a' && z >= 6 && Math.abs(x - 6) <= 3 && y <= 7 ? (hash(x, y, z, 4) === 0 ? 'a' : '8') : null));
+  stamp(m, '+z', ['YYY.YYY', 'Y9Y.Y9Y', 'YYY.YYY', '...O...'], 2, 11, { Y: '2', 9: '9', O: '5' });
+  box(m, 3, 0, 4, 4, 0, 7, '5');
+  box(m, 7, 0, 4, 8, 0, 7, '5');
+  inner(m, [[2, '5'], [4, '4']], (_x, _y, _z, cur) => cur === 'a' || cur === '8');
+  return spec('猫头鹰 Owl', m);
+}
+
+/** 25「寿司卷」：黑海苔一圈、白米饭、橙三文鱼、绿黄瓜芯，顶上几颗红鱼籽 */
+function sushi(): ModelSpec {
+  const m = new Canvas3(13, 9, 13);
+  m.fill((x, y, z) => {
+    if (y > 6) return null;
+    const r = Math.hypot(x - 6, z - 6);
+    if (r > 6.2) return null;
+    return r > 5.2 ? '9' : r > 2.6 ? '8' : r > 1.3 ? '5' : '3';
+  });
+  skin(m, (x, y, z, cur) => (cur === '8' && y === 6 && hash(x, y, z, 4) === 0 ? '0' : null));
+  ell(m, 6, 7, 6, 3.5, 1.4, 2.2, '5', (_x, y) => y >= 7);
+  return spec('寿司卷 Sushi Roll', m);
+}
+
+/** 26「茶壶」：青色壶身、白盖子、壶嘴和把手、粉花黄蕊，里面是蓝色釉和棕色的茶 */
+function teapot(): ModelSpec {
+  const m = new Canvas3(17, 12, 11);
+  ell(m, 8, 4.6, 5, 5.2, 4.6, 4.6, '7');
+  cylY(m, 8, 5, 9, 9, 2.8, 2.8, '8');
+  cylY(m, 8, 5, 10, 10, 1.6, 1.6, '8');
+  box(m, 8, 11, 5, 8, 11, 5, '8');
+  for (let k = 0; k < 4; k++) box(m, 13 + k, 3 + k, 4, 13 + k, 4 + k, 6, '7');
+  for (let y = 3; y <= 7; y++) box(m, y === 3 || y === 7 ? 1 : 0, y, 4, y === 3 || y === 7 ? 3 : 1, y, 6, '7');
+  const flower = ['.P.', 'PYP', '.P.'];
+  stamp(m, '+z', flower, 6, 6, { P: '6', Y: '2' });
+  stamp(m, '-z', flower, 10, 6, { P: '6', Y: '2' });
+  inner(m, [[2, '1'], [3, 'a']], (_x, _y, _z, cur) => cur === '7');
+  return spec('茶壶 Teapot', m);
+}
+
+/** 27「熊猫」：白脸、黑耳朵黑眼圈、粉脸蛋、叼着一根绿竹子，脑袋里粉色、竹子芯青柠 */
+function panda(): ModelSpec {
+  const m = new Canvas3(14, 13, 11);
+  ell(m, 7, 5.5, 5, 6.0, 5.4, 4.8, '8');
+  ell(m, 2.6, 10, 5, 1.9, 1.9, 1.5, '9');
+  ell(m, 11.4, 10, 5, 1.9, 1.9, 1.5, '9');
+  stamp(m, '+z', ['99...99', '98...89', '99...99', '...9...', '6.....6'], 3, 8, { 9: '9', 8: '8', 6: '6' });
+  box(m, 0, 3, 8, 13, 3, 9, '3');
+  inner(m, [[2, '6']], (_x, _y, _z, cur) => cur === '8');
+  inner(m, [[2, 'b']], (_x, _y, _z, cur) => cur === '3');
+  return spec('熊猫 Panda', m);
+}
+
+/** 28「帆船」：棕船身一道蓝边、白帆两张、黑桅杆、红旗，船舱里是橙色货物 */
+function sailboat(): ModelSpec {
+  const m = new Canvas3(17, 18, 8);
+  for (let y = 0; y <= 3; y++) box(m, 3 - y, y, 1, 13 + y, y, 6, 'a');
+  recolor(m, 'a', '1', (_x, y) => y === 2);
+  box(m, 8, 4, 3, 8, 15, 4, '9');
+  for (let y = 5; y <= 14; y++) {
+    const w = Math.round((14 - y) * 0.6) + 1;
+    box(m, 9, y, 3, 8 + w, y, 3, '8');
+    if (y <= 11) box(m, 7 - Math.round((11 - y) * 0.5), y, 4, 7, y, 4, '8');
+  }
+  box(m, 9, 16, 3, 11, 17, 3, '0');
+  box(m, 8, 16, 3, 8, 17, 3, '9');
+  inner(m, [[2, '5']], (_x, _y, _z, cur) => cur === 'a' || cur === '1');
+  return spec('帆船 Sailboat', m);
+}
+
+/** 29「甜甜圈」：橙面圈、上半粉糖霜撒青黄白糖粒，里面是黄色奶油 */
+function donut(): ModelSpec {
+  const m = new Canvas3(15, 7, 15);
+  m.fill((x, y, z) => ((Math.hypot(x - 7, z - 7) - 4.4) ** 2 + (y - 3) ** 2 <= 2.8 ** 2 ? '5' : null));
+  skin(m, (x, y, z, cur) => {
+    if (cur !== '5' || y < 3) return null;
+    const h = hash(x, y, z, 9);
+    return h === 0 ? '7' : h === 1 ? '2' : h === 2 ? '8' : '6';
+  });
+  inner(m, [[2, '2']]);
+  return spec('甜甜圈 Donut', m);
+}
+
+/** 30「风车」：绿草地、白塔身、红尖顶、棕风叶白帆布、青窗棕门，塔里是黄色面粉 */
+function windmill(): ModelSpec {
+  const m = new Canvas3(15, 18, 14);
+  cylY(m, 7, 6, 0, 0, 6.4, 6.4, '3');
+  cylY(m, 7, 6, 1, 11, 3.6, 2.6, '8');
+  cylY(m, 7, 6, 12, 15, 3.2, 0.5, '0');
+  stamp(m, '+z', ['A', 'A'], 7, 3, { A: 'a' });
+  stamp(m, '+z', ['C...C'], 5, 7, { C: '7' });
+  box(m, 1, 12, 10, 13, 12, 10, 'a');
+  box(m, 7, 6, 10, 7, 17, 10, 'a');
+  box(m, 2, 13, 10, 6, 13, 10, '8');
+  box(m, 8, 11, 10, 12, 11, 10, '8');
+  box(m, 8, 13, 10, 8, 16, 10, '8');
+  box(m, 6, 7, 10, 6, 10, 10, '8');
+  inner(m, [[2, '2']], (_x, y, _z, cur) => cur === '8' && y <= 11);
+  return spec('风车 Windmill', m);
+}
+
+/** 31「青蛙」：绿身子青柠肚皮、白眼睛黑眼珠、粉嘴巴，里面黄、再里面粉 */
+function frog(): ModelSpec {
+  const m = new Canvas3(13, 10, 12);
+  ell(m, 6, 3.6, 5.5, 5.6, 3.6, 5.0, '3');
+  ell(m, 2, 1.2, 6, 1.8, 1.2, 3.0, '3');
+  ell(m, 10, 1.2, 6, 1.8, 1.2, 3.0, '3');
+  skin(m, (_x, y, z, cur) => (cur === '3' && z >= 8 && y <= 3 ? 'b' : null));
+  ell(m, 3.5, 7, 7, 1.8, 1.8, 1.6, '8');
+  ell(m, 8.5, 7, 7, 1.8, 1.8, 1.6, '8');
+  stamp(m, '+z', ['9....9'], 3, 7, { 9: '9' });
+  stamp(m, '+z', ['PPPP'], 4, 4, { P: '6' });
+  inner(m, [[2, '2'], [3, '6']], (_x, _y, _z, cur) => cur === '3' || cur === 'b');
+  return spec('青蛙 Frog', m);
+}
+
+/** 32「叶子上的瓢虫」：绿叶子青柠叶脉、红壳黑点、黑脑袋白眼睛，壳里橙、再里黄 */
+function ladybug(): ModelSpec {
+  const m = new Canvas3(17, 8, 17);
+  m.fill((x, y, z) => (y <= 1 && ((x - 8) / 8.2) ** 2 + ((z - 8) / 6.2) ** 2 <= 1 ? '3' : null));
+  m.fill((x, y, z, cur) => (cur === '3' && y === 1 && (z === 8 || Math.abs(x - 8) === Math.abs(z - 8) * 2) ? 'b' : null));
+  ell(m, 8, 2, 8, 4.6, 3.6, 5.0, '0', (_x, y) => y >= 2);
+  ell(m, 8, 3, 13.4, 2.3, 2.0, 1.8, '9', (_x, y) => y >= 2);
+  skin(m, (x, y, z, cur) => (cur === '0' && (x === 8 || (hash(Math.floor(x / 2), Math.floor(y / 2), Math.floor(z / 2), 4) === 0)) ? '9' : null));
+  stamp(m, '+z', ['8.8'], 7, 4, { 8: '8' });
+  inner(m, [[2, '5'], [3, '2']], (_x, _y, _z, cur) => cur === '0' || (cur === '9' && _y >= 3));
+  return spec('瓢虫 Ladybug', m);
+}
+
+/** 33「菠萝」：黄身子橙棕菱格、绿叶冠青柠叶尖，果肉白、芯黄 */
+function pineapple(): ModelSpec {
+  const m = new Canvas3(11, 19, 11);
+  ell(m, 5, 6.2, 5, 4.7, 6.3, 4.7, '2');
+  skin(m, (x, y, z, cur) => {
+    if (cur !== '2') return null;
+    const a = Math.round(((Math.atan2(z - 5, x - 5) + Math.PI) / (2 * Math.PI)) * 16);
+    return (a + y) % 4 === 0 || (a - y + 40) % 4 === 0 ? ((a + y) % 8 === 0 ? 'a' : '5') : null;
+  });
+  for (let y = 12; y <= 18; y++) {
+    const r = 2.8 - (y - 12) * 0.38;
+    cylY(m, 5, 5, y, y, r, r, y >= 16 ? 'b' : '3', (x, _y, z) => (x + z + y) % 2 === 0 || r < 1.5);
+  }
+  inner(m, [[2, '8'], [4, '2']], (_x, y, _z, cur) => y <= 12 && (cur === '2' || cur === '5' || cur === 'a'));
+  return spec('菠萝 Pineapple', m);
+}
+
+/** 34「姜饼屋」：棕墙、白糖霜屋顶撒红绿糖豆、粉门，墙里是橙色姜饼、屋顶里粉 */
+function gingerHouse(): ModelSpec {
+  const m = new Canvas3(15, 16, 13);
+  box(m, 2, 0, 2, 12, 7, 10, 'a');
+  for (let y = 8; y <= 14; y++) box(m, 1, y, 1 + (y - 8), 13, y, 11 - (y - 8), '8');
+  skin(m, (x, y, z, cur) => (cur === '8' && hash(x, y, z, 7) === 0 ? '0' : cur === '8' && hash(x, y, z, 7) === 1 ? '3' : null));
+  box(m, 10, 11, 4, 11, 15, 5, '0');
+  stamp(m, '+z', ['.PP.', 'PPPP', 'PPPP', 'PPPP'], 6, 4, { P: '6' });
+  stamp(m, '+z', ['88..88', '88..88'], 3, 6, { 8: '8' });
+  inner(m, [[2, '5']], (_x, _y, _z, cur) => cur === 'a');
+  inner(m, [[2, '6']], (_x, y, _z, cur) => y >= 8 && cur !== '.');
+  return spec('姜饼屋 Gingerbread House', m);
+}
+
+/** 35「章鱼」：紫脑袋、八条腿底下粉吸盘、白眼黑珠，里面粉、再里蓝 */
+function octopus(): ModelSpec {
+  const m = new Canvas3(15, 12, 15);
+  ell(m, 7, 7, 7, 4.6, 4.6, 4.4, '4');
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    for (let t = 0; t <= 6; t++) {
+      const x = Math.round(7 + Math.cos(a) * (2 + t));
+      const z = Math.round(7 + Math.sin(a) * (2 + t));
+      const y = t < 3 ? 2 - Math.floor(t / 2) : t === 6 ? 1 : 0;
+      box(m, x, y, z, x, y + 1, z, '4');
+    }
+  }
+  skin(m, (_x, y, _z, cur) => (cur === '4' && y === 0 ? '6' : null));
+  stamp(m, '+z', ['88.88', '89.98'], 5, 8, { 8: '8', 9: '9' });
+  inner(m, [[2, '6'], [3, '1']], (_x, y, _z, cur) => cur === '4' && y >= 3);
+  return spec('章鱼 Octopus', m);
+}
+
+/** 36「水晶球」：棕底座黄金边、青色玻璃球，里面白雪、绿松树挂红球、顶上黄星 */
+function snowGlobe(): ModelSpec {
+  const m = new Canvas3(13, 16, 13);
+  cylY(m, 6, 6, 0, 2, 5.6, 5.0, 'a');
+  recolor(m, 'a', '2', (_x, y) => y === 1);
+  ell(m, 6, 8.6, 6, 5.7, 5.7, 5.7, '7', (_x, y) => y >= 3);
+  inner(m, [[2, '8']], (_x, _y, _z, cur) => cur === '7');
+  const d = depthMap(m);
+  m.fill((x, y, z, cur) => {
+    if (cur !== '8' || y < 5 || y > 12) return null;
+    if (d[(y * m.sz + z) * m.sx + x] < 2) return null;
+    const r = 3.0 - (y - 5) * 0.38;
+    if ((x - 6) ** 2 + (z - 6) ** 2 > r * r) return null;
+    return hash(x, y, z, 6) === 0 ? '0' : y === 12 ? '2' : '3';
+  });
+  return spec('水晶球 Snow Globe', m);
+}
+
+/** 37「小蜜蜂」：黄黑条纹、白翅膀青边、脸朝左，里面橙色蜂蜜、再里黄 */
+function bee(): ModelSpec {
+  const m = new Canvas3(15, 12, 12);
+  ell(m, 7.5, 5, 6, 6.2, 4.3, 4.6, '2');
+  recolor(m, '2', '9', (x) => x === 6 || x === 7 || x === 10 || x === 11);
+  box(m, 14, 5, 6, 14, 5, 6, '9');
+  ell(m, 5.5, 10, 4, 2.2, 1.4, 1.2, '8');
+  ell(m, 9.5, 10, 4, 2.2, 1.4, 1.2, '8');
+  ell(m, 5.5, 10, 8, 2.2, 1.4, 1.2, '7');
+  ell(m, 9.5, 10, 8, 2.2, 1.4, 1.2, '7');
+  stamp(m, '-x', ['9..9'], 4, 7, { 9: '9' });
+  inner(m, [[2, '5'], [3, '2']], (_x, y, _z, cur) => (cur === '2' || cur === '9') && y <= 9);
+  return spec('小蜜蜂 Bee', m);
+}
+
+/** 38「小木屋」：白墙红顶、黑烟囱、棕门、青窗、窗下粉花绿叶，墙里木头（棕）、屋顶里橙 */
+function cottage(): ModelSpec {
+  const m = new Canvas3(15, 16, 14);
+  box(m, 2, 0, 2, 12, 6, 11, '8');
+  for (let y = 7; y <= 13; y++) box(m, 1, y, 1 + (y - 7), 13, y, 12 - (y - 7), '0');
+  box(m, 10, 10, 5, 11, 15, 6, '9');
+  stamp(m, '+z', ['....AA....', '....AA....', 'CC..AA..CC', 'CC..AA..CC', 'PG......GP'], 2, 5, { A: 'a', C: '7', P: '6', G: '3' });
+  inner(m, [[2, 'a']], (_x, _y, _z, cur) => cur === '8');
+  inner(m, [[2, '5']], (_x, y, _z, cur) => y >= 7 && cur === '0');
+  return spec('小木屋 Cottage', m);
+}
+
+/** 39「芭菲杯」：青色玻璃杯（打破才看见里面一层层：红莓、白奶油、紫莓、黄芒果），顶上奶油、红樱桃、绿薄荷 */
+function parfait(): ModelSpec {
+  const m = new Canvas3(11, 18, 11);
+  cylY(m, 5, 5, 0, 0, 3.2, 3.2, '7');
+  cylY(m, 5, 5, 1, 3, 1.0, 1.0, '7');
+  cylY(m, 5, 5, 4, 14, 3.4, 4.7, '8');
+  const bands = ['0', '0', '0', '8', '8', '4', '4', '2', '2', '8', '8'];
+  m.fill((_x, y, _z, cur) => (cur === '8' && y >= 4 && y <= 14 ? bands[y - 4] : null));
+  const d = depthMap(m);
+  m.fill((x, y, z, cur) => (y >= 4 && y <= 13 && cur !== '.' && d[(y * m.sz + z) * m.sx + x] === 1 ? '7' : null));
+  ell(m, 5, 15, 5, 3.6, 1.8, 3.6, '8', (_x, y) => y >= 15);
+  box(m, 5, 17, 5, 5, 17, 5, '0');
+  box(m, 6, 16, 5, 7, 16, 5, '3');
+  return spec('芭菲杯 Parfait', m);
+}
+
+/** 40「小龙」（超难）：绿身子黄肚皮、白角、黑眼睛、橙背刺、紫翅膀，肚子里一团火（橙、红） */
+function dragon(): ModelSpec {
+  const m = new Canvas3(18, 18, 16);
+  ell(m, 9, 6, 7, 5.4, 5.6, 5.0, '3');
+  ell(m, 9, 12.6, 9.4, 4.0, 3.5, 3.8, '3');
+  box(m, 7, 10, 12, 11, 12, 14, '3');
+  skin(m, (x, y, z, cur) => (cur === '3' && z >= 10 && Math.abs(x - 9) <= 3 && y <= 9 ? '2' : null));
+  box(m, 6, 16, 9, 6, 17, 9, '8');
+  box(m, 12, 16, 9, 12, 17, 9, '8');
+  stamp(m, '+z', ['9...9'], 7, 14, { 9: '9' });
+  for (let y = 3; y <= 15; y += 2) box(m, 9, y, Math.max(0, Math.round(7 - 5.6 + (y > 10 ? 4 : 0)) - 1), 9, y, Math.max(0, Math.round(7 - 5.6 + (y > 10 ? 4 : 0)) - 1), '5');
+  extrude(m, ['XXXX..', 'XXXXX.', 'XXXXXX', '.XXXXX', '..XXXX'], 0, 13, 5, 5, { X: '4' });
+  extrude(m, ['..XXXX', '.XXXXX', 'XXXXXX', 'XXXXX.', 'XXXX..'], 12, 13, 5, 5, { X: '4' });
+  for (let t = 0; t < 7; t++) box(m, 9 + Math.round(Math.sin(t / 2) * 3), 1, Math.max(0, 2 - t), 9 + Math.round(Math.sin(t / 2) * 3), 2, Math.max(0, 2 - t), '3');
+  cylY(m, 6, 9, 0, 1, 1.6, 1.6, '3');
+  cylY(m, 12, 9, 0, 1, 1.6, 1.6, '3');
+  inner(m, [[2, '5'], [4, '0']], (_x, _y, _z, cur) => cur === '3' || cur === '2');
+  return spec('小龙 Little Dragon', m);
+}
+
+/** 41「刺猬」：棕身子黑刺、奶白小脸、黑鼻子、背上一颗红苹果，里面橙、再里黄 */
+function hedgehog(): ModelSpec {
+  const m = new Canvas3(14, 11, 14);
+  ell(m, 7, 4.2, 6, 6.0, 4.5, 6.0, 'a');
+  ell(m, 7, 3.4, 11.4, 2.7, 2.4, 2.0, '8');
+  box(m, 7, 3, 13, 7, 3, 13, '9');
+  skin(m, (x, y, z, cur) => (cur === 'a' && z <= 9 && hash(x, y, z, 2) === 0 ? '9' : null));
+  stamp(m, '+z', ['9.9'], 6, 5, { 9: '9' });
+  box(m, 6, 9, 5, 8, 10, 7, '0');
+  inner(m, [[2, '5'], [3, '2']], (_x, _y, _z, cur) => cur === 'a' || cur === '9');
+  return spec('刺猬 Hedgehog', m);
+}
+
+/** 42「蘑菇丛」：绿草堆上三朵蘑菇：红白、紫黄、蓝白，伞盖里都是青柠色 */
+function mushrooms(): ModelSpec {
+  const m = new Canvas3(17, 13, 14);
+  ell(m, 8, 0, 7, 8.0, 2.2, 6.6, '3', (_x, y) => y >= 0);
+  const one = (cx: number, cz: number, stemH: number, r: number, cap: string, dot: string) => {
+    cylY(m, cx, cz, 1, stemH, r * 0.35, r * 0.35, '8');
+    ell(m, cx, stemH + 1, cz, r, r * 0.7, r, cap, (_x, y) => y >= stemH + 1);
+    skin(m, (x, y, z, cur) => (cur === cap && y > stemH + 1 && hash(x, y, z, 5) === 0 ? dot : null));
+  };
+  one(5, 7, 6, 4.2, '0', '8');
+  one(12, 5, 4, 3.0, '4', '2');
+  one(11, 10, 2, 2.4, '1', '8');
+  inner(m, [[2, 'b']], (_x, y, _z, cur) => y >= 3 && (cur === '0' || cur === '4' || cur === '1'));
+  return spec('蘑菇丛 Mushrooms', m);
+}
+
+/** 43「塔可」：黄饼皮、里面棕肉、白芝士、青柠生菜、红番茄 */
+function taco(): ModelSpec {
+  const m = new Canvas3(16, 11, 11);
+  m.fill((x, y, z) => {
+    if (x < 1 || x > 14 || y > 8) return null;
+    const r = Math.hypot(y - 8, z - 5);
+    return r <= 5.2 && r >= 3.8 ? '2' : r < 3.8 ? 'a' : null;
+  });
+  m.fill((x, y, z, cur) => (cur === 'a' && y === 8 ? (hash(x, y, z, 3) === 0 ? '0' : 'b') : cur === 'a' && y === 7 && hash(x, y, z, 2) === 0 ? '8' : null));
+  for (let x = 1; x <= 14; x++) for (const z of [1, 9]) if (hash(x, 9, z, 2) === 0) box(m, x, 9, z, x, 9, z, 'b');
+  inner(m, [[2, '5']], (_x, _y, _z, cur) => cur === '2');
+  return spec('塔可 Taco', m);
+}
+
+/** 44「锦鲤」：白身子橙红花斑、橙尾鳍、黑眼睛，肉是粉色、再里红 */
+function koi(): ModelSpec {
+  const m = new Canvas3(18, 9, 9);
+  ell(m, 9, 4, 4, 7.0, 3.3, 3.0, '8');
+  m.fill((x, y, z) => (x <= 2 && z === 4 && Math.abs(y - 4) <= 4 - x ? '5' : null));
+  box(m, 8, 7, 4, 11, 8, 4, '5');
+  skin(m, (x, y, z, cur) => {
+    if (cur !== '8') return null;
+    const v = Math.sin(x * 0.9) + Math.cos(z * 1.3 + y * 0.7);
+    return v > 0.9 ? '0' : v > 0.3 ? '5' : null;
+  });
+  stamp(m, '+z', ['9'], 14, 5, { 9: '9' });
+  stamp(m, '-z', ['9'], 14, 5, { 9: '9' });
+  inner(m, [[2, '6'], [3, '0']], (_x, _y, _z, cur) => cur === '8' || cur === '0' || cur === '5');
+  return spec('锦鲤 Koi', m);
+}
+
+/** 45「宝藏岛」：蓝海、黄沙滩（里面橙沙）、棕椰树绿叶青柠叶尖、红叉记号 */
+function island(): ModelSpec {
+  const m = new Canvas3(18, 14, 18);
+  cylY(m, 9, 9, 0, 0, 8.6, 8.6, '1');
+  ell(m, 9, 1, 9, 6.2, 3.2, 6.2, '2', (_x, y) => y >= 1);
+  for (let y = 4; y <= 10; y++) box(m, 9 + Math.round((y - 4) * 0.35), y, 9, 9 + Math.round((y - 4) * 0.35), y, 9, 'a');
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+    for (let t = 1; t <= 4; t++) box(m, 11 + dx * t, 11 - (t >= 3 ? 1 : 0), 9 + dz * t, 11 + dx * t, 11 - (t >= 3 ? 1 : 0), 9 + dz * t, t === 4 ? 'b' : '3');
+  }
+  box(m, 11, 11, 9, 11, 11, 9, '3');
+  stamp(m, '+y', ['0...0', '.0.0.', '..0..', '.0.0.', '0...0'], 4, 10, { 0: '0' });
+  inner(m, [[2, '5']], (_x, _y, _z, cur) => cur === '2');
+  return spec('宝藏岛 Treasure Island', m);
+}
+
+/** 46「热可可」：红杯子白雪花、棕可可、白粉棉花糖，杯壁里白、可可里黑巧克力 */
+function cocoa(): ModelSpec {
+  const m = new Canvas3(14, 13, 11);
+  cylY(m, 6, 5, 0, 9, 4.6, 4.6, '0');
+  cylY(m, 6, 5, 7, 9, 3.6, 3.6, 'a');
+  for (let y = 2; y <= 7; y++) box(m, y === 2 || y === 7 ? 11 : 12, y, 4, y === 2 || y === 7 ? 13 : 13, y, 6, '0');
+  box(m, 4, 10, 4, 5, 11, 5, '8');
+  box(m, 7, 10, 5, 8, 11, 6, '6');
+  box(m, 5, 10, 6, 6, 10, 7, '8');
+  stamp(m, '+z', ['8.8', '.8.', '8.8'], 5, 6, { 8: '8' });
+  inner(m, [[2, '8']], (_x, _y, _z, cur) => cur === '0');
+  inner(m, [[2, '9']], (_x, _y, _z, cur) => cur === 'a');
+  return spec('热可可 Hot Cocoa', m);
+}
+
+/** 47「独角兽」：白脑袋粉鼻子、黄独角、紫粉青的鬃毛、黑眼睛，里面粉、再里紫 */
+function unicorn(): ModelSpec {
+  const m = new Canvas3(13, 17, 13);
+  ell(m, 6, 6, 5.5, 4.6, 5.6, 4.4, '8');
+  ell(m, 6, 3.4, 9.6, 3.0, 2.4, 2.4, '6');
+  for (let y = 11; y <= 16; y++) box(m, 6, y, 7, 6, y, 7, '2');
+  box(m, 3, 11, 4, 4, 12, 5, '8');
+  box(m, 8, 11, 4, 9, 12, 5, '8');
+  const mane = ['4', '6', '7'];
+  for (let y = 2; y <= 11; y++) box(m, 5, y, 0, 7, y, 1, mane[Math.floor(y / 2) % 3]);
+  stamp(m, '+z', ['9...9'], 4, 8, { 9: '9' });
+  inner(m, [[2, '6'], [4, '4']], (_x, _y, _z, cur) => cur === '8');
+  return spec('独角兽 Unicorn', m);
+}
+
+/** 48「飞碟」：白碟身一圈黄红灯、青玻璃罩里坐着绿色外星人，碟身里黑、再里紫 */
+function ufo(): ModelSpec {
+  const m = new Canvas3(17, 11, 17);
+  ell(m, 8, 4, 8, 8.2, 2.3, 8.2, '8');
+  skin(m, (x, y, z, cur) => (cur === '8' && y === 4 && Math.hypot(x - 8, z - 8) > 7 ? ((x + z) % 2 ? '2' : '0') : null));
+  ell(m, 8, 6, 8, 3.8, 3.8, 3.8, '7', (_x, y) => y >= 6);
+  ell(m, 8, 7, 8, 1.8, 1.8, 1.8, '3', (_x, y) => y >= 6);
+  box(m, 7, 8, 9, 7, 8, 9, '9');
+  box(m, 9, 8, 9, 9, 8, 9, '9');
+  for (const [x, z] of [[5, 5], [11, 5], [5, 11], [11, 11]]) box(m, x, 0, z, x, 1, z, '9');
+  inner(m, [[2, '9'], [3, '4']], (_x, y, _z, cur) => y <= 5 && cur === '8');
+  return spec('飞碟 UFO', m);
+}
+
+/** 49「樱花盆景」：蓝花盆、棕土、弯弯的棕树干、粉樱花团撒白花，花团里红、土上绿苔 */
+function bonsai(): ModelSpec {
+  const m = new Canvas3(17, 16, 13);
+  box(m, 3, 0, 3, 13, 3, 9, '1');
+  box(m, 4, 3, 4, 12, 3, 8, 'a');
+  m.fill((x, y, z, cur) => (cur === 'a' && hash(x, y, z, 3) === 0 ? '3' : null));
+  for (let y = 4; y <= 10; y++) box(m, 8 + Math.round(Math.sin(y * 0.7) * 2), y, 6, 9 + Math.round(Math.sin(y * 0.7) * 2), y, 6, 'a');
+  ell(m, 5, 11.5, 6, 3.6, 2.6, 3.4, '6');
+  ell(m, 11, 12.5, 6, 3.9, 2.8, 3.6, '6');
+  ell(m, 8, 13.5, 6, 3.2, 2.2, 3.0, '6');
+  skin(m, (x, y, z, cur) => (cur === '6' && hash(x, y, z, 4) === 0 ? '8' : null));
+  inner(m, [[2, '0']], (_x, y, _z, cur) => y >= 9 && (cur === '6' || cur === '8'));
+  return spec('樱花盆景 Bonsai', m);
+}
+
+/** 50「小火车」：红车头锅炉、蓝驾驶室黑顶、黑烟囱、黑轮子黄轮毂、青窗、黄车灯，车身里橙、再里黄 */
+function train(): ModelSpec {
+  const m = new Canvas3(18, 13, 10);
+  box(m, 2, 1, 2, 16, 2, 7, '9');
+  cylX(m, 5.5, 4.5, 8, 16, 2.6, '0');
+  box(m, 2, 3, 2, 7, 9, 7, '1');
+  box(m, 1, 10, 1, 8, 10, 8, '9');
+  box(m, 13, 8, 4, 14, 11, 5, '9');
+  stamp(m, '+z', ['CCCC', 'CCCC'], 3, 8, { C: '7' });
+  stamp(m, '-z', ['CCCC', 'CCCC'], 6, 8, { C: '7' });
+  box(m, 17, 5, 4, 17, 6, 5, '2');
+  for (const x of [4, 9, 14]) {
+    cylZ(m, x, 1.5, 0, 1, 1.6, '9');
+    cylZ(m, x, 1.5, 8, 9, 1.6, '9');
+    box(m, x, 1, 0, x, 2, 0, '2');
+    box(m, x, 1, 9, x, 2, 9, '2');
+  }
+  inner(m, [[2, '5'], [3, '2']], (_x, _y, _z, cur) => cur === '0' || cur === '1');
+  return spec('小火车 Toy Train', m);
+}
+
 /** 关卡编号 → 雕像 */
 export const MODELS: Record<number, () => ModelSpec> = {
   1: toadstool,
+  2: apple,
+  3: duckling,
+  4: cupcake,
+  5: watermelon,
+  6: cactus,
+  7: iceCream,
+  8: balloon,
+  9: snowman,
+  10: strawberry,
+  11: lighthouse,
+  12: fish,
+  13: penguin,
+  14: rocket,
+  15: turtle,
+  16: pumpkin,
+  17: catHead,
+  18: appleTree,
+  19: cake,
+  20: castle,
+  21: robot,
+  22: burger,
+  23: chest,
+  24: owl,
+  25: sushi,
+  26: teapot,
+  27: panda,
+  28: sailboat,
+  29: donut,
+  30: windmill,
+  31: frog,
+  32: ladybug,
+  33: pineapple,
+  34: gingerHouse,
+  35: octopus,
+  36: snowGlobe,
+  37: bee,
+  38: cottage,
+  39: parfait,
+  40: dragon,
+  41: hedgehog,
+  42: mushrooms,
+  43: taco,
+  44: koi,
+  45: island,
+  46: cocoa,
+  47: unicorn,
+  48: ufo,
+  49: bonsai,
+  50: train,
 };
+
+/** 看一眼每个雕像多大、几色、几块（tsx tools/level/voxel/models.ts） */
+export function report(): void {
+  for (const [id, f] of Object.entries(MODELS)) {
+    const m = f();
+    const c = new Canvas3(m.size[0], m.size[1], m.size[2]);
+    m.layers.forEach((rows, y) => rows.forEach((r, z) => [...r].forEach((ch, x) => c.set(x, y, z, ch))));
+    const st = stats(c);
+    console.log(`${id.padStart(3)} ${m.name.padEnd(24)} ${m.size.join('×').padEnd(9)} ${st.colors} 色 ${st.cubes} 块`);
+  }
+}

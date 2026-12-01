@@ -12,10 +12,11 @@ import { sfx } from '../services/audio';
 import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { COLOR, INK, at, box, button, fit, fmt, hex, img, lazyImg, onTap, progressBar, redDot, slice, text } from '../ui/kit';
+import { COLOR, INK, at, box, button, fit, fmt, hex, img, onTap, progressBar, redDot, slice, text } from '../ui/kit';
 import { PrizeItem, prizeItems, revealCards, rewardPopup } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, enterStagger, pageHead, ui } from '../ui/shell';
+import { pageBackdrop } from '../ui/stage';
 
 /** 积分面板的高、宝箱大小 */
 const PANEL_W = 690;
@@ -45,8 +46,7 @@ export class TasksPage extends Page {
 
   build(root: Node): void {
     this.root = root;
-    const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    lazyImg(root, 'bg/home', (bgH * 1024) / 1536, bgH);
+    pageBackdrop(root, 'bg/home');
   }
 
   override show(): void {

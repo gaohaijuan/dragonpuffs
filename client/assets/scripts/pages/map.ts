@@ -12,6 +12,7 @@ import { WHITE_INK, at, box, fit, img, lazyImg, onTap, opacity, progressBar, set
 import { Screen } from '../ui/screen';
 import { Scroller } from '../ui/scroll';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, enterStagger, pageHead, ui } from '../ui/shell';
+import { pageBackdrop } from '../ui/stage';
 
 /** 一张章节卡多大（竖版，两列；横条只截到一截背景，看着空，改竖版卡）、卡之间空多少 */
 const CARD_W = 330;
@@ -41,8 +42,7 @@ export class MapPage extends Page {
     this.view?.destroy();
     const v = box('view', this.root, Screen.W, Screen.H);
     this.view = v;
-    const bg = lazyImg(v, 'bg/home', Math.max(Screen.W, Screen.H / 1.5), Math.max(Screen.H, Screen.W * 1.5));
-    bg.setSiblingIndex(0);
+    pageBackdrop(v, 'bg/home');
     pageHead(v, tr('MAP_TITLE'));
     const total = App.config.levelCount;
     // 关卡不循环（docs/01 4.12）：起始关超过总关数的章节不出，最后一章到最后一关为止

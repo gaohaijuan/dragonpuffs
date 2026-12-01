@@ -11,10 +11,11 @@ import { today } from '../services/clock';
 import * as Flow from './flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { COLOR, at, box, button, fmt, hex, img, lazyImg, opacity, setImg, slice, text, tint } from '../ui/kit';
+import { COLOR, at, box, button, fmt, hex, img, opacity, setImg, slice, text, tint } from '../ui/kit';
 import { needCoins, offerAd, prizeCell, prizeItems, revealCards, rewardGranted, rewardPopup, watchAd } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, pageHead, ui } from '../ui/shell';
+import { pageBackdrop } from '../ui/stage';
 
 interface WonArg {
   won?: { prizes: Prize[]; big: boolean };
@@ -31,8 +32,7 @@ export class DailyPage extends Page {
 
   build(root: Node): void {
     this.root = root;
-    const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    lazyImg(root, 'bg/chapter_2', (bgH * 1024) / 1536, bgH);
+    pageBackdrop(root, 'bg/chapter_2');
   }
 
   override show(arg?: unknown): void {

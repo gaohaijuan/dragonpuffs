@@ -12,10 +12,11 @@ import { today } from '../services/clock';
 import * as Flow from './flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, capsule, fit, img, keyButton, lazyImg, onTap, opacity, slice, text } from '../ui/kit';
+import { at, box, capsule, fit, img, keyButton, onTap, opacity, slice, text } from '../ui/kit';
 import { Screen } from '../ui/screen';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, pageHead, ui } from '../ui/shell';
 import { KIND_STYLE, levelKind } from '../ui/levelKind';
+import { pageBackdrop } from '../ui/stage';
 
 const COLS = 4;
 const ROWS = 5;
@@ -103,8 +104,7 @@ export class LevelsPage extends Page {
     if (sea !== this.sea) {
       this.sea = sea;
       this.bg.destroyAllChildren();
-      const bgH = Math.max(Screen.H, Screen.W * 1.5);
-      lazyImg(this.bg, `bg/chapter_${sea}`, (bgH * 1024) / 1536, bgH);
+      pageBackdrop(this.bg, `bg/chapter_${sea}`);
     }
     pageHead(v, tr(`CHAPTER_${seaIdx + 1}`));
     // 版面：页头下面到翻页键上面，是一块白色面板；面板顶上一行写今日重玩奖励还剩几次（原来是浮在面板上面的一根细条），

@@ -6,11 +6,12 @@ import * as Features from '../core/meta/features';
 import { App } from '../services/app';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, fmt, img, lazyImg, slice, text } from '../ui/kit';
+import { at, box, fmt, img, slice, text } from '../ui/kit';
 import { PrizeItem, prizeCell } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, PAGE_BOTTOM, pageHead } from '../ui/shell';
 import { tierPreview } from './tasks';
+import { pageBackdrop } from '../ui/stage';
 
 const NAME: Record<string, string> = {
   album: 'UI_TAB_COLLECTION',
@@ -79,8 +80,7 @@ export function lockPrizes(feature: string): PrizeItem[] {
 /** 画一张锁页 */
 function lockView(parent: Node, feature: string): void {
   const eco = App.config.eco;
-  const bgH = Math.max(Screen.H, Screen.W * 1.5);
-  lazyImg(parent, 'bg/home', (bgH * 1024) / 1536, bgH);
+  pageBackdrop(parent, 'bg/home');
   const top = Screen.headTop;
   pageHead(parent, tr(NAME[feature] ?? feature));
   const span = top - 170 - (Screen.bottom + PAGE_BOTTOM);

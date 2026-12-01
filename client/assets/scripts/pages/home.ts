@@ -156,6 +156,8 @@ export class HomePage extends Page {
     this.levelsKey(root, startX + startW / 2 + START_GAP + LEVELS_W / 2, btnY);
     this.settingsKey(root, startX - startW / 2 - START_GAP - LEVELS_W / 2, btnY);
     const row = this.start.node.getChildByName('row') as Node;
+    // 每 4 秒一道扫光（裁在按钮顶面中间那块，避开圆角）
+    fx.sheen(this.start.node, startW - START_H * 0.8, START_H * 0.62, 4, 6);
     // 大字是「第 N 关」（docs/11 第 5 节），小字「开始」；待机轻轻呼吸
     this.levelLabel = text(row, '', 64);
     at(this.levelLabel.node, 0, 18);

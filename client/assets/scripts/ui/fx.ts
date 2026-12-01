@@ -1,5 +1,5 @@
 // 常用动效：弹出、呼吸、轻晃、上下浮、弧线飞、数字滚动、彩纸、火花、闪屏（docs/09、docs/01）。
-import { Color, Label, Node, Sprite, Tween, TweenEasing, Vec3, game, tween } from 'cc';
+import { Color, Label, Mask, Node, Sprite, Tween, TweenEasing, UITransform, Vec3, game, tween } from 'cc';
 import { box, fxImg, img, opacity, recycleFx } from './kit';
 
 const V = (x: number, y: number, z = 1) => new Vec3(x, y, z);
@@ -352,6 +352,32 @@ export function rays(parent: Node, s: number): Node {
   const n = img(parent, 'kit/fx_rays', s, s, 'rays');
   tween(n).repeatForever(tween(n).by(6, { angle: 360 })).start();
   return n;
+}
+
+/**
+ * 扫光（docs/11 第 5 节：主按钮每隔几秒一道）：一条斜的白色亮带从左扫到右，裁在 w×h 的矩形里（给按钮顶面那块，避开圆角）。
+ * 挂在 parent 下面；parent 销毁时一起没
+ */
+export function sheen(parent: Node, w: number, h: number, every = 4, y = 0): Node {
+  const clip = box('sheen', parent, w, h);
+  clip.setPosition(0, y, 0);
+  const mask = clip.addComponent(Mask);
+  mask.type = Mask.Type.GRAPHICS_RECT;
+  const band = img(clip, 'kit/round_white', h * 0.42, h * 2.2, 'band');
+  band.angle = -20;
+  opacity(band).opacity = 0;
+  const from = -w / 2 - h;
+  const to = w / 2 + h;
+  band.setPosition(from, 0, 0);
+  const run = (): void => {
+    if (!band.isValid) return;
+    band.setPosition(from, 0, 0);
+    tween(opacity(band)).to(0.08, { opacity: 110 }).delay(0.42).to(0.1, { opacity: 0 }).start();
+    tween(band).to(0.6, { position: V(to, 0, 0) }, { easing: 'quadInOut' }).start();
+  };
+  tween(clip).delay(1.2).call(run).repeatForever(tween(clip).delay(every).call(run)).start();
+  (clip.getComponent(UITransform) as UITransform).setContentSize(w, h);
+  return clip;
 }
 
 /** 飘字（夸奖词、金币 +N）：往上飘并淡出 */

@@ -7,10 +7,11 @@ import { PlatformDebug } from '../platform/platformDebug';
 import { App } from '../services/app';
 import { adNow, today } from '../services/clock';
 import { tr } from '../ui/i18n';
-import { COLOR, at, box, button, lazyImg, slice, text } from '../ui/kit';
+import { COLOR, at, box, button, slice, text } from '../ui/kit';
 import { Scroller } from '../ui/scroll';
 import { Screen } from '../ui/screen';
 import { Page, pageHead, ui } from '../ui/shell';
+import { pageBackdrop } from '../ui/stage';
 
 export class AdTestPage extends Page {
   private root!: Node;
@@ -18,8 +19,7 @@ export class AdTestPage extends Page {
 
   build(root: Node): void {
     this.root = root;
-    const bgH = Math.max(Screen.H, Screen.W * 1.5);
-    lazyImg(root, 'bg/home', (bgH * 1024) / 1536, bgH);
+    pageBackdrop(root, 'bg/home');
   }
 
   override show(): void {
