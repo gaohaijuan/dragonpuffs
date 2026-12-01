@@ -264,7 +264,7 @@
    {
     "id": 2,
     "chapter": "2",
-    "unlock": 11,
+    "unlock": 21,
     "cards": [
      "c13",
      "c14",
@@ -287,7 +287,7 @@
    {
     "id": 3,
     "chapter": "3",
-    "unlock": 21,
+    "unlock": 41,
     "cards": [
      "c25",
      "c26",
@@ -310,7 +310,7 @@
    {
     "id": 4,
     "chapter": "4",
-    "unlock": 31,
+    "unlock": 61,
     "cards": [
      "c37",
      "c38",
@@ -600,15 +600,15 @@
   },
   {
    "id": "2",
-   "levelFrom": 11
-  },
-  {
-   "id": "3",
    "levelFrom": 21
   },
   {
+   "id": "3",
+   "levelFrom": 41
+  },
+  {
    "id": "4",
-   "levelFrom": 31
+   "levelFrom": 61
   }
  ]
 }

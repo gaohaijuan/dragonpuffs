@@ -48,25 +48,41 @@ function tune(row: GenRow, model: { size: [number, number, number]; layers: stri
   const capMin = Math.max(10, Math.ceil(cubes / 60));
   const caps = [60, 48, 40, 32, 26, 22, 18, 15, 12, 10].filter((c) => c >= capMin);
   if (caps.length === 0) caps.push(capMin);
+  const BURY = [0, 0.3, 0.6, 0.9];
   let best = { bury: 0, seed: 0, cap: caps[0], err: Infinity, rate: 0 };
   let below = 0;
+  const rate = new Map<string, number>();
+  const trial = (cap: number, bury: number, seed: number): void => {
+    const key = `${cap}|${bury}|${seed}`;
+    if (rate.has(key)) return;
+    const { level } = rules.fromParams({ ...row, cap, bury, size: model.size, layers: model.layers }, (row.id * 7919 + 13 + seed * 104729) >>> 0);
+    if (!level) return;
+    const r = measure(level, 'casual', TRIALS).rate;
+    rate.set(key, r);
+    if (r < want) below++;
+    // 能不能过不靠高手机器人判（单位多时它反而不如随手玩的稳）：随手玩过得了就有解，出题时还要找到参考解
+    if (r <= 0 || Math.abs(r - want) >= best.err) return;
+    best = { bury, seed, cap, err: Math.abs(r - want), rate: r };
+  };
   for (const cap of caps) {
-    for (const bury of [0, 0.3, 0.6, 0.9]) {
-      for (let seed = 0; seed < 2; seed++) {
-        const { level } = rules.fromParams({ ...row, cap, bury, size: model.size, layers: model.layers }, (row.id * 7919 + 13 + seed * 104729) >>> 0);
-        if (!level) continue;
-        const casual = measure(level, 'casual', TRIALS);
-        if (Math.abs(casual.rate - want) >= best.err) {
-          if (casual.rate < want) below++;
-          continue;
-        }
-        // 能不能过不靠高手机器人判（单位多时它反而不如随手玩的稳）：随手玩过得了就有解，出题时还要找到参考解
-        if (casual.rate <= 0) continue;
-        best = { bury, seed, cap, err: Math.abs(casual.rate - want), rate: casual.rate };
-        if (casual.rate < want) below++;
+    for (const bury of BURY) for (let seed = 0; seed < 2; seed++) trial(cap, bury, seed);
+    if (best.err < 0.04 || below >= 4) break;
+  }
+  // 过关率常常在两档 cap 之间断崖（cap 22 还 95%、cap 12 就 20%）：在跨过目标的两档之间逐个试整数 cap，多试几个发牌种子
+  if (best.err >= 0.06) {
+    const at = (cap: number, bury: number): number[] =>
+      [0, 1].map((s) => rate.get(`${cap}|${bury}|${s}`)).filter((r): r is number => r !== undefined);
+    for (const bury of BURY) {
+      for (let i = 0; i + 1 < caps.length; i++) {
+        const hi = at(caps[i], bury);
+        const lo = at(caps[i + 1], bury);
+        if (!hi.length || !lo.length || Math.max(...hi) < want || Math.min(...lo) >= want) continue;
+        const span = caps[i] - caps[i + 1];
+        const step = Math.max(1, Math.floor(span / 4));
+        for (let cap = caps[i] - step; cap > caps[i + 1]; cap -= step) for (let seed = 0; seed < 4; seed++) trial(cap, bury, seed);
       }
     }
-    if (best.err < 0.04 || below >= 4) break;
+    for (let seed = 2; seed < 6 && best.err >= 0.06; seed++) trial(best.cap, best.bury, seed);
   }
   console.log(`  第 ${row.id} 关挑了 cap ${best.cap} · bury ${best.bury} · 种子 ${best.seed}（随手 ${(best.rate * 100).toFixed(0)}%，目标 ${(want * 100).toFixed(0)}%）`);
   return { bury: best.bury, seed: best.seed, cap: best.cap };
@@ -106,8 +122,16 @@ for (const row of table.levels) {
   out.push(lv);
 }
 if (out.length === 0) throw new Error('这个范围里没有关');
-// 挑出来的 bury、种子写回参数表（下次直接用，结果可重现）
-if (tuned) writeFileSync(file, `${JSON.stringify(table, null, 2)}\n`);
+// 挑出来的 bury、种子写回参数表（下次直接用，结果可重现）。写之前重新读一遍、只换这次范围里的行：
+// 几个范围可以同时跑（252 上最多 4 个），互不覆盖
+if (tuned) {
+  const now = JSON.parse(readFileSync(file, 'utf8')) as typeof table;
+  const mine = new Map(table.levels.filter((r) => r.id >= from && r.id <= to).map((r) => [r.id, r]));
+  const ids = new Set(now.levels.map((r) => r.id));
+  now.levels = now.levels.map((r) => mine.get(r.id) ?? r).concat([...mine.values()].filter((r) => !ids.has(r.id)));
+  now.levels.sort((a, b) => a.id - b.id);
+  writeFileSync(file, `${JSON.stringify(now, null, 2)}\n`);
+}
 for (const lv of out) writeLevel(lv);
 const ix = readIndex();
 ix.game = 'voxel';

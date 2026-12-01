@@ -2,7 +2,8 @@
 // 颜色编号：0 红 1 蓝 2 黄 3 绿 4 紫 5 橙 6 粉 7 青 8 白 9 炭黑 a 棕 b 青柠（和主题表 pieces 同序）。
 // 约定：雕像里常藏一个「芯」（外面看不见的颜色），打开才露出来。新雕像在 MODELS 里加一项，./run.sh level-gen 出题。
 
-import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, extrude, hiddenShare, inner, onionize, recolor, skin, stamp, stats } from './shapes';
+import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, extrude, hiddenShare, inner, onionize, recolor, skin, stamp, stats, thicken } from './shapes';
+import { BASE51 } from './models51';
 export { Canvas3 };
 
 export interface ModelSpec {
@@ -811,24 +812,24 @@ const BASE: Record<number, () => ModelSpec> = {
   22: burger,
   23: chest,
   24: owl,
-  25: sushi,
+  25: sailboat,
   26: teapot,
-  27: sailboat,
+  27: sushi,
   28: panda,
   29: donut,
   30: windmill,
   31: frog,
   32: gingerHouse,
-  33: pineapple,
-  34: ladybug,
+  33: ladybug,
+  34: pineapple,
   35: octopus,
   36: snowGlobe,
-  37: bee,
+  37: mushrooms,
   38: cottage,
   39: parfait,
   40: dragon,
   41: hedgehog,
-  42: mushrooms,
+  42: bee,
   43: taco,
   44: cocoa,
   45: island,
@@ -837,14 +838,21 @@ const BASE: Record<number, () => ModelSpec> = {
   48: unicorn,
   49: bonsai,
   50: train,
+  // 第 51–100 关在 models51.ts
+  ...BASE51,
 };
 
 /**
  * 每关雕像至少要有几成藏色（只在里面的颜色；docs/01 第 2.3 节：难度主要靠它）：第 8 关起普通关 35%、难关 50%、超难 55%；
  * 不够的按 deepen 把里面换成表面没有的颜色。难关 / 超难关号和 gen.json 一致（4 的倍数里的难关、20 的倍数超难）
  */
-const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48]);
-const BOSS = new Set([20, 40]);
+const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48, 52, 56, 64, 68, 72, 76, 84, 88, 92, 96]);
+/**
+ * 浅雕像（最深只有 3 层，藏色一剥就露，怎么排队都 100% 过）放进第 41 关以后的普通关时加厚一圈（shapes.ts 的 thicken）。
+ * 前面的浅雕像放在放松关（目标 ≥ 80%）不加厚；2026-12-02 换位：25↔27、33↔34、37↔42（深的进中等关、浅的进放松关）
+ */
+const THICK = new Set([43, 45, 46, 47, 49, 50, 80]);
+const BOSS = new Set([20, 40, 60, 80, 100]);
 export function hiddenMin(id: number): number {
   if (id < 8) return 0;
   return BOSS.has(id) ? 0.55 : HARD.has(id) ? 0.5 : 0.35;
@@ -857,12 +865,13 @@ export const MODELS: Record<number, () => ModelSpec> = Object.fromEntries(
       const spec = f();
       const min = hiddenMin(Number(k));
       if (min <= 0) return spec;
-      const c = new Canvas3(spec.size[0], spec.size[1], spec.size[2]);
+      let c = new Canvas3(spec.size[0], spec.size[1], spec.size[2]);
       spec.layers.forEach((rows, y) => rows.forEach((r, z) => [...r].forEach((ch, x) => c.set(x, y, z, ch))));
+      if (THICK.has(Number(k))) c = thicken(c);
       deepen(c, min);
       // 难关、超难关：藏色分成两种颜色一层层交替（一整块同色的芯一露就被同色单位一路打穿，等于不难）
       if (HARD.has(Number(k)) || BOSS.has(Number(k))) onionize(c, 2);
-      return { ...spec, layers: c.layers() };
+      return { ...spec, size: [c.sx, c.sy, c.sz], layers: c.layers() };
     },
   ]),
 );

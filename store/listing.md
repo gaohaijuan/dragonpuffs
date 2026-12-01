@@ -1,6 +1,6 @@
 # 上架文案（Google Play 和 App Store）
 
-规矩见 `docs/06` 第 7 节：只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 = 关卡索引的 `total`，现在 50；道具、标签的叫法和游戏里一致，见 `i18n/strings.csv` 的 `H_SKILL_*`、`UI_TAG_SUPER`、`UI_SIGNIN`）。每种语言按当地休闲游戏的说法写，不直译。字数上限按各商店当时的规定，提交前在后台再核一次（`python3 tools/store/check_listing.py`）。
+规矩见 `docs/06` 第 7 节：只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 = 关卡索引的 `total`，现在 100；道具、标签的叫法和游戏里一致，见 `i18n/strings.csv` 的 `H_SKILL_*`、`UI_TAG_SUPER`、`UI_SIGNIN`）。每种语言按当地休闲游戏的说法写，不直译。字数上限按各商店当时的规定，提交前在后台再核一次（`python3 tools/store/check_listing.py`）。
 
 > **2026-12-02 草稿**：名字「喷喷小龙 / Dragon Puffs」和小龙题材是工作名（`game.json`、文案 `BOOT_NAME` 现在用的），用户还没定题材（小龙还是猫咪）。题材一定，名称、副标题、关键词和说明里的「小龙 / 栖位」跟着换，玩法句子不用动。收藏册、转盘、每日任务、每日挑战现在关着（`economy.json` 的 `features` = 99999），说明里不提；开了再加。
 
@@ -38,7 +38,7 @@ How to play
 • In some levels, three dragons of one color merge into a big dragon and free two perches.
 
 What's inside
-• 50 hand-built statues, from a toadstool and a cupcake to a castle and a little dragon.
+• 100 hand-built statues, from a toadstool and a cupcake to a pirate ship and a pagoda.
 • Hard and Super Hard levels hide whole colors deep inside the statue.
 • Handy tools: Call any dragon from the nest, Shuffle the nest, or add a Perch.
 • Replay any level you've cleared, and drop by every day for a Daily Gift.
@@ -70,7 +70,7 @@ Free to play with ads. Optional in-app purchases include Remove Ads and coin pac
 • 有的关里，三条同色小龙会合成一条大龙，一下腾出两个栖位。
 
 游戏里有什么
-• 50 座原创雕像，从蘑菇屋、纸杯蛋糕到城堡和小龙。
+• 100 座原创雕像，从蘑菇屋、纸杯蛋糕到海盗船和宝塔。
 • 难关和超难关会把整种颜色藏在雕像最里面。
 • 道具帮忙：点名叫出龙巢里任意一条小龙、洗牌重排龙巢、加一个栖位。
 • 过了的关随时能重玩，每天上线还能领签到奖励。
@@ -100,7 +100,7 @@ Free to play with ads. Optional in-app purchases include Remove Ads and coin pac
 • 有些關卡裡，三條同色小龍會合體成一條大龍，一口氣空出兩個棲位。
 
 遊戲內容
-• 50 座原創雕像，從蘑菇屋、杯子蛋糕到城堡和小龍。
+• 100 座原創雕像，從蘑菇屋、杯子蛋糕到海盜船和寶塔。
 • 難關和超難關會把整種顏色藏在雕像最深處。
 • 道具幫忙：點名叫出龍巢裡任一條小龍、洗牌重排龍巢、多加一個棲位。
 • 過了的關卡隨時能重玩，每天上線還能領簽到獎勵。
@@ -130,7 +130,7 @@ Free to play with ads. Optional in-app purchases include Remove Ads and coin pac
 • ステージによっては、同じ色のドラゴンが3びきそろうと大きなドラゴンに合体し、とまり木が2つ空きます。
 
 ゲームの中身
-• キノコの家やカップケーキから、お城やドラゴンまで、オリジナルの像が50体。
+• キノコの家やカップケーキから、お城やドラゴンまで、オリジナルの像が100体。
 • ハードと超ハードのステージでは、ある色がまるごと像の奥深くにかくれています。
 • 便利なアイテム：巣のどのドラゴンでも呼べる「よぶ」、巣を並べ替える「シャッフル」、「とまり木+1」。
 • クリアしたステージはいつでも遊び直せます。毎日ログインでログボももらえます。
@@ -160,7 +160,7 @@ Free to play with ads. Optional in-app purchases include Remove Ads and coin pac
 • 어떤 레벨에서는 같은 색 드래곤 셋이 큰 드래곤으로 합쳐지고 횃대 두 개가 비어요.
 
 게임 속에는
-• 버섯 집과 컵케이크부터 성과 드래곤까지, 직접 만든 조각상 50개.
+• 버섯 집과 컵케이크부터 성과 드래곤까지, 직접 만든 조각상 100개.
 • 어려움, 매우 어려움 레벨에서는 한 가지 색이 통째로 조각상 깊숙이 숨어 있어요.
 • 편리한 아이템: 둥지의 아무 드래곤이나 불러오는 '부르기', 둥지를 섞는 '섞기', '횃대 +1'.
 • 깬 레벨은 언제든 다시 할 수 있고, 매일 출석하면 보상도 받아요.
@@ -190,7 +190,7 @@ So wird gespielt
 • In manchen Leveln verschmelzen drei gleichfarbige Drachen zu einem großen und machen zwei Stangen frei.
 
 Was dich erwartet
-• 50 selbst gebaute Statuen – vom Pilzhaus und Cupcake bis zur Burg und dem kleinen Drachen.
+• 100 selbst gebaute Statuen – vom Pilzhaus und Cupcake bis zur Burg und dem kleinen Drachen.
 • Schwere und superschwere Level verstecken ganze Farben tief im Inneren.
 • Praktische Helfer: Rufen holt jeden Drachen aus dem Nest, Mischen sortiert das Nest neu, Stange +1 gibt dir mehr Platz.
 • Geschaffte Level kannst du jederzeit wiederholen, und jeden Tag wartet ein Tagesbonus.
@@ -220,7 +220,7 @@ Comment jouer
 • Dans certains niveaux, trois dragons de la même couleur fusionnent en un grand dragon et libèrent deux perchoirs.
 
 Au programme
-• 50 statues originales, de la maison champignon au cupcake, jusqu'au château et au petit dragon.
+• 100 statues originales, de la maison champignon au cupcake, jusqu'au château et au petit dragon.
 • Les niveaux difficiles et très difficiles cachent des couleurs entières au cœur de la statue.
 • Des bonus pratiques : Appeler n'importe quel dragon du nid, Mélanger le nid ou ajouter un Perchoir.
 • Rejoue les niveaux réussis quand tu veux, et reviens chaque jour pour ton cadeau du jour.
@@ -250,7 +250,7 @@ Cómo se juega
 • En algunos niveles, tres dragones del mismo color se fusionan en uno grande y liberan dos perchas.
 
 Qué encontrarás
-• 50 estatuas originales, desde una casita seta y un cupcake hasta un castillo y un dragoncito.
+• 100 estatuas originales, desde una casita seta y un cupcake hasta un castillo y un dragoncito.
 • Los niveles difíciles y muy difíciles esconden colores enteros en lo más hondo de la estatua.
 • Ayudas útiles: Llamar a cualquier dragón del nido, Mezclar el nido o sumar una Percha.
 • Repite cuando quieras los niveles superados y entra cada día por tu regalo diario.
@@ -280,7 +280,7 @@ Como jogar
 • Em algumas fases, três dragões da mesma cor viram um dragão grande e liberam dois poleiros.
 
 O que tem no jogo
-• 50 estátuas originais, da casinha de cogumelo e do cupcake até o castelo e o dragãozinho.
+• 100 estátuas originais, da casinha de cogumelo e do cupcake até o castelo e o dragãozinho.
 • As fases difíceis e muito difíceis escondem cores inteiras bem no fundo da estátua.
 • Ajudinhas: Chamar qualquer dragão do ninho, Embaralhar o ninho ou ganhar mais um Poleiro.
 • Jogue de novo as fases que já passou e volte todo dia para pegar o presente diário.
@@ -310,7 +310,7 @@ Come si gioca
 • In alcuni livelli, tre draghi dello stesso colore si uniscono in un drago grande e liberano due trespoli.
 
 Cosa troverai
-• 50 statue originali, dalla casetta fungo al cupcake fino al castello e al draghetto.
+• 100 statue originali, dalla casetta fungo al cupcake fino al castello e al draghetto.
 • I livelli difficili e molto difficili nascondono interi colori nel cuore della statua.
 • Aiuti utili: Chiama qualsiasi drago dal nido, Mescola il nido o aggiungi un Trespolo.
 • Rigioca quando vuoi i livelli superati e passa ogni giorno per il regalo del giorno.
@@ -340,7 +340,7 @@ Gratis con pubblicità. Acquisti in-app facoltativi, come la rimozione della pub
 • На некоторых уровнях три дракона одного цвета сливаются в большого и освобождают две жёрдочки.
 
 Что внутри
-• 50 оригинальных статуй — от грибного домика и капкейка до замка и маленького дракона.
+• 100 оригинальных статуй — от грибного домика и капкейка до замка и маленького дракона.
 • На сложных и очень сложных уровнях целые цвета спрятаны глубоко внутри статуи.
 • Полезные бонусы: «Позвать» любого дракона из гнезда, «Перемешать» гнездо или «Жёрдочка +1».
 • Пройденные уровни можно переиграть, а каждый день ждёт подарок дня.
@@ -370,7 +370,7 @@ Nasıl oynanır
 • Bazı seviyelerde aynı renkten üç ejderha birleşip büyük bir ejderhaya dönüşür ve iki tüneği boşaltır.
 
 Neler var
-• Mantar evden keke, şatodan minik ejderhaya 50 özgün heykel.
+• Mantar evden keke, şatodan minik ejderhaya 100 özgün heykel.
 • Zor ve çok zor seviyeler, bütün bir rengi heykelin en derinine saklar.
 • Yardımcılar: Yuvadan istediğin ejderhayı Çağır, yuvayı Karıştır ya da bir Tünek daha ekle.
 • Geçtiğin seviyeleri istediğin zaman yeniden oyna, her gün günlük hediyeni al.
@@ -403,15 +403,15 @@ Neler var
 
 | 语言 | 简短说明 |
 |---|---|
-| en | Turn colorful block statues and send dragons to puff them away. 50 levels. |
-| zh_CN | 转动方块雕像，派同色小龙一块块喷光它。50 座雕像，越往里藏得越深。 |
-| zh_TW | 轉動方塊雕像，派同色小龍一塊塊噴光它。50 座雕像，越往裡藏得越深。 |
-| ja | ブロックの像をまわして、同じ色のドラゴンで消していこう！全50ステージ。 |
-| ko | 블록 조각상을 돌리고 같은 색 드래곤으로 하나씩 없애요. 50개 레벨! |
-| de | Dreh bunte Klötzchen-Statuen und lass Drachen sie wegpusten. 50 Level. |
-| fr | Tourne des statues de blocs et envoie des dragons les souffler. 50 niveaux. |
-| es | Gira estatuas de bloques y envía dragones a soplarlas. 50 niveles. |
-| pt | Gire estátuas de blocos e mande dragões soprarem tudo. 50 fases. |
-| it | Gira statue di blocchi e manda i draghi a soffiarle via. 50 livelli. |
-| ru | Крути статуи из кубиков и отправляй драконов сдувать их. 50 уровней. |
-| tr | Blok heykelleri çevir, ejderhaları gönder, hepsini üflet. 50 seviye. |
+| en | Turn colorful block statues and send dragons to puff them away. 100 levels. |
+| zh_CN | 转动方块雕像，派同色小龙一块块喷光它。100 座雕像，越往里藏得越深。 |
+| zh_TW | 轉動方塊雕像，派同色小龍一塊塊噴光它。100 座雕像，越往裡藏得越深。 |
+| ja | ブロックの像をまわして、同じ色のドラゴンで消していこう！全100ステージ。 |
+| ko | 블록 조각상을 돌리고 같은 색 드래곤으로 하나씩 없애요. 100개 레벨! |
+| de | Dreh bunte Klötzchen-Statuen und lass Drachen sie wegpusten. 100 Level. |
+| fr | Tourne des statues de blocs et envoie des dragons les souffler. 100 niveaux. |
+| es | Gira estatuas de bloques y envía dragones a soplarlas. 100 niveles. |
+| pt | Gire estátuas de blocos e mande dragões soprarem tudo. 100 fases. |
+| it | Gira statue di blocchi e manda i draghi a soffiarle via. 100 livelli. |
+| ru | Крути статуи из кубиков и отправляй драконов сдувать их. 100 уровней. |
+| tr | Blok heykelleri çevir, ejderhaları gönder, hepsini üflet. 100 seviye. |

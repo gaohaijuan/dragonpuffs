@@ -199,7 +199,7 @@ dependencies {
     // 内购：Play 结算库，iap/on/.../GameBilling.java 用。Google Play 要求新版本用结算库 8 及以上（2026-08-31 起）；
     // 结算库自带 com.android.vending.BILLING 权限
     if (GAME_IAP) {
-        implementation 'com.android.billingclient:billing:8.0.0'
+        implementation 'com.android.billingclient:billing:8.3.0'
     }
     if (Boolean.parseBoolean(PROP_ENABLE_INPUTSDK)) {
         implementation 'com.google.android.libraries.play.games:inputmapping:1.1.0-beta'

@@ -297,3 +297,33 @@ export function onionize(m: Canvas3, thick = 2): void {
     return Math.floor((v - 2) / thick) % 2 === 0 ? free[0] : free[1];
   });
 }
+
+/**
+ * 加厚一圈：四周和顶上各长一格（底面贴地不长），新格子取挨着它的实心格里最多的颜色。返回新画布（x、z 各大 2，y 大 1）。
+ * 用在「浅」雕像上（最深只有 3 层、藏色一剥就露）：加厚以后原来的表面成了第 2 层，deepen 才有地方藏颜色（docs/01 第 2.3 节）
+ */
+export function thicken(m: Canvas3): Canvas3 {
+  const c = new Canvas3(m.sx + 2, m.sy + 1, m.sz + 2);
+  m.fill((x, y, z, cur) => {
+    if (cur !== '.') c.set(x + 1, y, z + 1, cur);
+    return null;
+  });
+  const add: [number, number, number, string][] = [];
+  const dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  for (let y = 0; y < c.sy; y++)
+    for (let z = 0; z < c.sz; z++)
+      for (let x = 0; x < c.sx; x++) {
+        if (c.solid(x, y, z)) continue;
+        const cnt = new Map<string, number>();
+        for (const [dx, dy, dz] of dirs) {
+          const v = c.get(x + dx, y + dy, z + dz);
+          if (v && v !== '.') cnt.set(v, (cnt.get(v) ?? 0) + 1);
+        }
+        let best = '';
+        let n = 0;
+        for (const [k, v] of cnt) if (v > n || (v === n && k < best)) { best = k; n = v; }
+        if (best) add.push([x, y, z, best]);
+      }
+  for (const [x, y, z, col] of add) c.set(x, y, z, col);
+  return c;
+}
