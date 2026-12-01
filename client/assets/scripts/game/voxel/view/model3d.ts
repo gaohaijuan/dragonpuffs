@@ -2,7 +2,7 @@
 // 6 个朝向各一个动态网格、各一个材质：方块没了只重建网格（每帧最多一次）；转动只改节点角度和各朝向材质的亮度，不重传顶点。
 // 正交投影：模型坐标 → 界面坐标是一个固定公式（mesher.projectPoint），子弹、特效都按它算位置。
 // 自己留一份格子（显示用）：规则层那边方块是当场没的，画面上要等子弹飞到才没，两边各记各的。
-import { Material, MeshRenderer, Node, Texture2D, UIMeshRenderer, UITransform, Vec3, Vec4, Layers, gfx, utils } from 'cc';
+import { Director, Material, MeshRenderer, Node, director, Texture2D, UIMeshRenderer, UITransform, Vec3, Vec4, Layers, gfx, utils } from 'cc';
 import type { Mesh, primitives } from 'cc';
 import type { Grid } from '../rules/types';
 import { DIRS, buildFaces, emptyFaceMesh, faceLight, maxQuadsOf, projectPoint, type FaceMesh } from './mesher';
@@ -253,12 +253,28 @@ export class VoxelModel {
     return this.place(x + 0.5, y + 0.5, z + 0.5);
   }
 
+  /**
+   * 先把网格从渲染器上摘下、节点销毁，网格、材质、贴图等两帧画完再释放。
+   * 原来同一帧里一起销毁：原生包（安卓实测）这一帧的界面批次还引用着旧网格的顶点缓冲，
+   * 首页换雕像（切语言、从商城回来）时闪出拉得很长的乱三角面
+   */
   destroy(): void {
-    for (const f of this.faces) {
-      f.mesh?.destroy();
-      f.shared.destroy();
-    }
-    this.tex.destroy();
+    const faces = this.faces.slice();
+    const tex = this.tex;
+    for (const f of faces) if (f.mr.isValid) f.mr.mesh = null;
     if (this.node.isValid) this.node.destroy();
+    let frames = 0;
+    const release = (): void => {
+      if (++frames < 2) {
+        director.once(Director.EVENT_END_FRAME, release);
+        return;
+      }
+      for (const f of faces) {
+        f.mesh?.destroy();
+        f.shared.destroy();
+      }
+      tex.destroy();
+    };
+    director.once(Director.EVENT_END_FRAME, release);
   }
 }
