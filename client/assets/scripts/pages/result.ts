@@ -123,6 +123,8 @@ export class ResultPage extends Page {
     const stage = gameplay().backdrop;
     if (stage) stage(this.bg, Screen.W, bgH, levelKind(d.level));
     else lazyImg(this.bg, bgPath, (bgH * 1024) / 1536, bgH);
+    // 底座的奶白薄纱是给亮色花园压亮度的，深色舞台上去掉
+    opacity(this.veil).opacity = stage ? 0 : 120;
 
     const c = this.content;
     c.destroyAllChildren();
