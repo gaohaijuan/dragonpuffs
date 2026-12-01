@@ -32,6 +32,8 @@ export interface Popup {
 
 let layer: Node | null = null;
 const stack: Popup[] = [];
+/** 没有关闭键的弹窗（复活、年龄题这类必须点按钮离开的）：返回键不关它们 */
+const sticky = new WeakSet<Popup>();
 
 export function initPopups(l: Node): void {
   layer = l;
@@ -39,6 +41,17 @@ export function initPopups(l: Node): void {
 
 export function popupCount(): number {
   return stack.length;
+}
+
+/**
+ * 安卓返回键：有弹窗就关最上面那个（和点右上角关闭键一样）；最上面的没有关闭键就不动。
+ * 返回 true = 弹窗把这次返回键吃掉了，页面不再处理
+ */
+export function backPopup(): boolean {
+  const top = stack[stack.length - 1];
+  if (!top) return false;
+  if (!sticky.has(top)) top.close();
+  return true;
 }
 
 export function closeAllPopups(): void {
@@ -99,7 +112,7 @@ export function openPopup(o: PopupOpts): Popup {
     const x = keyButton(body, 'red', 'kit/ic_x', 72, () => p.close(), 0.5);
     x.setPosition(o.w / 2 - 18, o.h / 2 + head - 18, 0);
     x.name = 'close';
-  }
+  } else sticky.add(p);
   if (o.tapOutside) onTap(dim, () => p.close(), { press: 0, sound: null });
   // 出现：从 popupFrom 倍弹到 1（outBack），同时淡入
   body.setScale(MOTION.popupFrom, MOTION.popupFrom, 1);

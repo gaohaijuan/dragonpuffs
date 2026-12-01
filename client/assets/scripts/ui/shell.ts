@@ -1,6 +1,6 @@
 // 界面外壳：分层、页面切换、顶栏、提示条。
 // 没有底栏：主页是总入口，别的页面都从主页点进去、左上角返回（docs/01）；顶栏按需显示：主页、商店。
-import { Label, Node, UITransform, Vec3, tween } from 'cc';
+import { EventKeyboard, Input, KeyCode, Label, Node, UITransform, Vec3, input, tween } from 'cc';
 import * as Album from '../core/meta/album';
 import * as PlayerData from '../core/meta/playerData';
 import * as Lives from '../core/meta/lives';
@@ -8,7 +8,7 @@ import { App } from '../services/app';
 import { now } from '../services/clock';
 import { fadeIn, popIn } from './fx';
 import { COINS_SHOWN_MAX, COLOR, Capsule, at, fmtCoins, hex, blockInput, box, capsule, fit, img, keyButton, onTap, opacity, pageTitle, plate, setImg, size, slice, text, tint, resizePlate, textWidth } from './kit';
-import { closeAllPopups, initPopups, relayoutPopups } from './popup';
+import { backPopup, closeAllPopups, initPopups, relayoutPopups } from './popup';
 import { Screen } from './screen';
 
 /** 根页面：回到这里返回历史就清空 */
@@ -287,6 +287,21 @@ export class Shell {
     this.toasts = box('toasts', this.root, Screen.W, Screen.H);
     initPopups(this.popups);
     this.topbar = new TopBar(this.bars, topActions);
+    // 安卓返回键（网页上是 Esc）：引擎当成键盘事件 MOBILE_BACK 发过来
+    input.on(Input.EventType.KEY_UP, (e: EventKeyboard) => {
+      if (e.keyCode === KeyCode.MOBILE_BACK || e.keyCode === KeyCode.ESCAPE) this.backKey();
+    });
+  }
+
+  /**
+   * 返回键：挡着操作（看广告、读关卡）时不理；有弹窗关最上面那个（没有关闭键的不关）；
+   * 否则交给当前页（局内 = 暂停，结算 = 继续，其它 = 回上一页）；主页上不做事（不退出游戏，玩家用系统手势离开）
+   */
+  backKey(): void {
+    if (this.toasts.getChildByName('busy')) return;
+    if (backPopup()) return;
+    if (!this.current || this.current.name === HOME) return;
+    this.back();
   }
 
   register(name: string, make: () => Page): void {

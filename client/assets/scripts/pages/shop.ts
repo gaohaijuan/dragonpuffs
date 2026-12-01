@@ -126,20 +126,22 @@ export class ShopPage extends Page {
 
     // 免费金币（有广告）和生命（有生命系统）：各半行；只有一样时占满一行
     const halves: ((p: Node, w: number) => Node)[] = [];
-    if (App.platform.hasCapability('ads')) halves.push((p, w) => this.adCard(p, w, 150));
-    if (Lives.enabled(App.config.eco)) halves.push((p, w) => this.lifeCard(p, w, 150));
+    // 170 高：标题、一行小字、按钮上下排开（150 时按钮压住小字）
+    const HALF_H = 170;
+    if (App.platform.hasCapability('ads')) halves.push((p, w) => this.adCard(p, w, HALF_H));
+    if (Lives.enabled(App.config.eco)) halves.push((p, w) => this.lifeCard(p, w, HALF_H));
     if (halves.length) {
-      const row = box('row', c, W, 150);
+      const row = box('row', c, W, HALF_H);
       const hw = halves.length > 1 ? (W - G) / 2 : W;
       halves.forEach((f, i) => at(f(row, hw), halves.length > 1 ? (i === 0 ? -1 : 1) * (hw + G) / 2 : 0, 0));
-      put(row, 150);
+      put(row, HALF_H);
     }
 
     // 恢复购买：有内购就放（iOS 审核必查）
     if (Store.canBuy()) {
-      // 400 宽：德、俄、土耳其文的「恢复购买」都长，不缩字
+      // 400 宽：德、俄、土耳其文的「恢复购买」都长，不缩字。按钮自己会缩字（字按 2 倍渲染、节点缩 0.5），
+      // 这里别再 fit(label, …, 28)：那会把 2 倍的字号设回 28，实际只剩 14 号
       const r = button(c, { color: 'gray', w: 400, h: 70, label: tr('SHOP_RESTORE'), fontSize: 28, onTap: () => void this.restore() });
-      if (r.label) fit(r.label, 360, 28, 20);
       put(r.node, 70);
     }
 
@@ -285,13 +287,13 @@ export class ShopPage extends Page {
     at(pile, -w / 2 + 64, -4);
     pile.setScale(0.7, 0.7, 1);
     const title = text(n, tr('SHOP_FREE_COINS'), 28, { color: INK, align: 'left', shadow: false });
-    at(title.node, -w / 2 + 120, 34);
+    at(title.node, -w / 2 + 120, 52);
     fit(title, w - 150, 28, 18);
     this.adLeft = text(n, '', 22, { color: SOFT, align: 'left', shadow: false });
-    at(this.adLeft.node, -w / 2 + 120, 2);
+    at(this.adLeft.node, -w / 2 + 120, 20);
     const bw = Math.min(200, w - 140);
     this.adBtn = button(n, { color: 'yellow', w: bw, h: 70, icon: 'kit/ic_video', iconSize: 38, label: `+${eco.freeCoin.amount}`, fontSize: 30, onTap: () => void this.freeCoins() });
-    at(this.adBtn.node, w / 2 - 18 - bw / 2, -36);
+    at(this.adBtn.node, w / 2 - 18 - bw / 2, -42);
     this.adPanel = n;
     return n;
   }
@@ -301,12 +303,12 @@ export class ShopPage extends Page {
     this.heart = img(n, 'icon/heart', 84, 84, 'heart');
     at(this.heart, -w / 2 + 64, -4);
     const title = text(n, tr('H_LIVES_TITLE'), 28, { color: INK, align: 'left', shadow: false });
-    at(title.node, -w / 2 + 120, 34);
+    at(title.node, -w / 2 + 120, 52);
     this.lifeCount = text(n, '', 22, { color: SOFT, align: 'left', shadow: false });
-    at(this.lifeCount.node, -w / 2 + 120, 2);
+    at(this.lifeCount.node, -w / 2 + 120, 20);
     const bw = Math.min(200, w - 140);
     this.lifeBtn = button(n, { color: 'green', w: bw, h: 70, icon: 'icon/coin', iconSize: 38, label: fmt(App.config.eco.lives.buyOneCoins), fontSize: 30, onTap: () => this.buyLife() });
-    at(this.lifeBtn.node, w / 2 - 18 - bw / 2, -36);
+    at(this.lifeBtn.node, w / 2 - 18 - bw / 2, -42);
     return n;
   }
 
