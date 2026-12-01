@@ -130,7 +130,7 @@ $buildEnv = @{
     JAVA_HOME = $jdk; PATH = "$jdk\bin;$env:PATH"; GAME_PLATFORM = 'android'; GAME_WEB_RELEASE = '0'
     GAME_RELEASE = $(if ($Mode -eq 'aab') { '1' } else { '0' })
 }
-$out = Join-Path $work "orchard-android\$($game.version)"
+$out = Join-Path $work "$($game.codeName)-android\$($game.version)"
 $log = Join-Path $out ("logs\{0}-{1}" -f $Mode, (Get-Date -Format yyyyMMdd-HHmmss-fff))
 New-Item -ItemType Directory -Force -Path (Split-Path $log), "$out\evidence" | Out-Null
 
@@ -165,9 +165,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'apply.mjs 拒绝构建，请检查以上配置错误' }
     # Firebase 客户端配置不进仓库（工作室基线第 22 条），从本机密钥目录拷进这次构建，结束时删掉
     $gsSource = "C:\work\secrets\$($game.codeName)\google-services.json"
-    if (!(Test-Path -LiteralPath $gsSource)) { throw "缺 $gsSource（本作 Firebase 项目的 google-services.json，含正式包和 .qa 包；不进仓库，docs/new-game.md 第 1 步）" }
-    $gsCopy = Join-Path $client 'native\engine\android\app\google-services.json'
-    Copy-Item -LiteralPath $gsSource -Destination $gsCopy -Force
+    if (Test-Path -LiteralPath $gsSource) {
+        $gsCopy = Join-Path $client 'native\engine\android\app\google-services.json'
+        Copy-Item -LiteralPath $gsSource -Destination $gsCopy -Force
+    } elseif ($Mode -eq 'qa') {
+        # 还没建 Firebase 项目时也能出 QA 包：app/build.gradle 见不到这个文件就不套 Firebase 插件，包里不记统计、不报崩溃
+        Write-Warning "缺 $gsSource：这个 QA 包不带 Firebase 统计和崩溃上报"
+    } else {
+        throw "缺 $gsSource（本作 Firebase 项目的 google-services.json，含正式包和 .qa 包；不进仓库，docs/new-game.md 第 1 步）"
+    }
 
     Step '4 清理缓存，构建 Cocos Android 工程'
     foreach ($dir in 'library', 'temp', 'build\android') { Remove-BuildDirectory $client $dir }
