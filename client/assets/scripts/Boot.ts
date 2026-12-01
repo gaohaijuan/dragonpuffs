@@ -21,6 +21,7 @@ import { TasksPage } from './pages/tasks';
 import { WheelPage } from './pages/wheel';
 import { DecorPage } from './pages/decor';
 import { ShopPage } from './pages/shop';
+import * as Store from './services/store';
 import { LockPage } from './pages/lock';
 import { App } from './services/app';
 import { initAudio, sfx, startMusic } from './services/audio';
@@ -95,6 +96,8 @@ export class Boot extends Component {
         0.04,
         async () => {
           await App.start();
+          // 内购：拉本地价格、接上晚到的订单（不等它，拉不到用参考价）
+          void Store.init();
           gameplay.onConfig?.();
           // 主题表：界面颜色、部件影子边、按钮厚度（docs/theme.md）
           setTheme(App.config.theme);

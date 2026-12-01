@@ -112,6 +112,11 @@ export interface SaveData {
   savedAt: number;
   /** 布置小空间（docs/01 4.21）：每个槽买过哪些样式、现在摆的哪一种（键 = 空间.槽），完成并领过奖的空间 */
   decor: DecorSave;
+  /**
+   * 内购（docs/01 内购一节）：owned = 买过的非消耗型商品（去广告、新手礼包，恢复购买会补回来）；noAds = 去广告生效；
+   * orders = 发过货的订单号（最近 50 个，同一单不发两次）；count = 一共买过几次（统计、礼包频控用）
+   */
+  iap: { owned: string[]; noAds: boolean; orders: string[]; count: number };
   /** 玩法块：玩法自己的进度（GameSaveCodec 管版本和迁移） */
   game: GameSaveBlock;
 }

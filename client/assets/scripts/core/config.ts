@@ -249,6 +249,38 @@ export interface DecorSpace {
   slots: DecorSlot[];
 }
 
+/** 内购商品的种类：去广告、礼包（新手礼包）、金币包、失败礼包（失败弹窗里卖，买了就地复活） */
+export type OfferKind = 'noads' | 'bundle' | 'coins' | 'fail';
+
+/** 一件内购商品（config/offers.json，docs/01 内购一节） */
+export interface OfferDef {
+  /** 两端商店的商品 ID：上线后永远不改 */
+  id: string;
+  kind: OfferKind;
+  /** 名字的文案键 */
+  name: string;
+  /** 商店没回价格时显示的参考价（美元） */
+  usd: number;
+  /** 消耗型（金币包、失败礼包，能反复买）；非消耗型能「恢复购买」 */
+  consumable: boolean;
+  /** 只能买一次 */
+  once?: boolean;
+  /** 第几关起出现 */
+  from: number;
+  /** 正式包卖不卖（开发版全部显示） */
+  live: boolean;
+  coins?: number;
+  skills?: Record<string, number>;
+  noAds?: boolean;
+  /** 买了就地复活（失败礼包） */
+  revive?: boolean;
+  badge?: 'best' | 'popular';
+}
+
+export interface OffersConfig {
+  offers: OfferDef[];
+}
+
 export interface DecorConfig {
   spaces: DecorSpace[];
 }

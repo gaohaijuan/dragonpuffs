@@ -1,7 +1,7 @@
 // 开发用实现：头像昵称与排行榜写死，存档在 localStorage，广告是模拟的。
 // 浏览器试玩、截图都用它；真实平台接入前三端都先跑它（docs/04 第 5 节）。
 import { sys } from 'cc';
-import { AdResult, AgeBand, Capability, PlatformBase, Profile, RankEntry, VibrateKind, WindowRect } from './platformBase';
+import { AdResult, AgeBand, Capability, PlatformBase, Profile, PurchaseResult, RankEntry, VibrateKind, WindowRect } from './platformBase';
 import { legalUrl, loadPlatformConfig } from './platformConfig';
 
 const PREFIX = 'dragonpuffs.'; // 存档键前缀 = game.json 的 codeName + '.'（./run.sh check 会查两边一致）
@@ -30,6 +30,11 @@ export class PlatformDebug extends PlatformBase {
    * 控制台 gsDebug.App.platform.cloudLoad() / cloudSave(…) 能看能改，用来试换设备；?cloud=fail 模拟读不到云端
    */
   private cloud: '' | 'on' | 'fail' = '';
+  /**
+   * 模拟商店：开发版默认有（看商城、礼包的版式，买了直接成功、不花钱）；地址栏 ?iap=0 关掉（看没有内购的版本），
+   * ?iap=cancel / ?iap=fail 模拟玩家取消、付款失败。网页正式包没有内购
+   */
+  private iap: '' | 'on' | 'cancel' | 'fail' = '';
 
   override async init(): Promise<void> {
     const q = this.launchQuery().ads;
@@ -43,6 +48,8 @@ export class PlatformDebug extends PlatformBase {
     this.termsUrl = cfg.terms ?? '';
     this.email = cfg.contactEmail ?? '';
     this.storeUrl = cfg.store?.android || cfg.store?.ios || '';
+    const iq = this.launchQuery().iap;
+    this.iap = !this.isDevBuild() || iq === '0' ? '' : iq === 'cancel' ? 'cancel' : iq === 'fail' ? 'fail' : 'on';
     const c = this.launchQuery().cloud;
     this.cloud = !this.isDevBuild() ? '' : c === '1' ? 'on' : c === 'fail' ? 'fail' : '';
   }
@@ -174,7 +181,45 @@ export class PlatformDebug extends PlatformBase {
     console.log(`[age] ${band}`);
   }
 
+  override async storePrices(_ids: string[]): Promise<Record<string, string>> {
+    return {};
+  }
+
+  override async purchase(id: string, consumable: boolean): Promise<PurchaseResult> {
+    await new Promise((r) => setTimeout(r, 600));
+    if (this.iap === 'cancel') return { status: 'cancel' };
+    if (this.iap !== 'on') return { status: 'error', message: 'debug store off' };
+    const orderId = `debug_${Date.now()}`;
+    if (!consumable) {
+      const owned = this.debugOwned();
+      if (!owned.includes(id)) owned.push(id);
+      this.saveData('iap_debug', JSON.stringify(owned));
+    }
+    console.info('[调试] 模拟购买成功', id, orderId);
+    return { status: 'ok', orderId };
+  }
+
+  override finishPurchase(orderId: string, consumable: boolean): void {
+    console.info('[调试] 发货完成、通知商店', orderId, consumable ? '消耗' : '确认');
+  }
+
+  override async restorePurchases(): Promise<string[] | null> {
+    await new Promise((r) => setTimeout(r, 400));
+    return this.iap === 'on' ? this.debugOwned() : null;
+  }
+
+  /** 模拟商店里「这个账号」买过的非消耗型商品（本地存储另一个键；清存档不清它，用来试恢复购买） */
+  private debugOwned(): string[] {
+    try {
+      const v = JSON.parse(this.loadData('iap_debug') || '[]') as unknown;
+      return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
   override hasCapability(cap: Capability): boolean {
+    if (cap === 'iap') return this.iap !== '';
     if (cap === 'ads' || cap === 'banner') return this.hasAds;
     if (cap === 'ad_test') return this.hasAds;
     if (cap === 'privacy_policy') return this.privacyUrl !== '';

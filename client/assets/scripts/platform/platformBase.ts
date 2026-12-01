@@ -27,6 +27,12 @@ export type Capability = 'ads' | 'banner' | 'cloud_save' | 'health_notice' | 'ia
 
 export type VibrateKind = 'light' | 'medium' | 'heavy';
 
+/**
+ * 一次购买的结果（docs/06 内购一节）：ok 带订单号（发完货再 finishPurchase）；cancel = 玩家自己取消；
+ * pending = 等家长批准 / 慢速支付（以后到账时走 onPurchaseLate）；error = 失败（没网、商店不可用、商品没上架）
+ */
+export type PurchaseResult = { status: 'ok'; orderId: string } | { status: 'cancel' | 'pending' | 'error'; message?: string };
+
 /** 年龄题的答案（docs/06 第 4 节）：12 岁及以下、13–15、16–17、18 及以上、暂不回答 */
 export type AgeBand = 'u12' | '13_17' | '18';
 export const AGE_BANDS: AgeBand[] = ['u12', '13_17', '18'];
@@ -169,6 +175,30 @@ export abstract class PlatformBase {
 
   /** 请求一次应用内评价（docs/01 4.20）；弹不弹由商店决定，没有回复。hasCapability('review') 时才调 */
   requestReview(): void {}
+
+  /**
+   * 内购（hasCapability('iap') 时才调；Android Play Billing、iOS StoreKit，还没接）。
+   * 商品的本地价格（id → 「US$4.99」「¥30」这种商店给好的写法）；拿不到的不在结果里，界面用参考价
+   */
+  async storePrices(_ids: string[]): Promise<Record<string, string>> {
+    return {};
+  }
+
+  /** 买一件商品（consumable：消耗型，发完货要消耗掉才能再买） */
+  async purchase(_id: string, _consumable: boolean): Promise<PurchaseResult> {
+    return { status: 'error', message: 'iap not supported' };
+  }
+
+  /** 发完货告诉商店（Android 消耗 / 确认，iOS finishTransaction）；不调的话商店会退款或重发 */
+  finishPurchase(_orderId: string, _consumable: boolean): void {}
+
+  /** 恢复购买：商店里这个账号买过的非消耗型商品 id；查不到（没登录、没网）返回 null */
+  async restorePurchases(): Promise<string[] | null> {
+    return null;
+  }
+
+  /** 购买晚到（pending 的单批下来了、上次没发完货的单）：services/store.ts 启动时接上，发货 */
+  onPurchaseLate: (id: string, orderId: string) => void = () => undefined;
 
   hasCapability(_cap: Capability): boolean {
     return false;

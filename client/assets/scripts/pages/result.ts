@@ -10,6 +10,7 @@ import * as Settle from '../core/meta/settle';
 import * as Skills from '../core/meta/skills';
 import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
+import * as Store from '../services/store';
 import { buzz, sfx } from '../services/audio';
 import * as fx from '../ui/fx';
 import { gameplay } from '../ui/gameHost';
@@ -105,7 +106,7 @@ export class ResultPage extends Page {
     this.content.setScale(1, 1, 1);
     // 前几关不主动出广告（ads.json 的 quietUntilLevel，前 10 关关闭）
     const quiet = Meta.adsQuiet(App.config.ads, d.level);
-    if (quiet) App.platform.hideBanner();
+    if (quiet || Store.adsRemoved()) App.platform.hideBanner();
     else App.platform.showBanner('bn_result');
     const eco = App.config.eco;
     const s = App.save.data;

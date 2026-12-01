@@ -18,6 +18,7 @@ import * as Tasks from '../core/meta/tasks';
 import { Rng } from '../core/rng/rng';
 import * as TestMode from '../devtools/testMode';
 import { App } from '../services/app';
+import * as Store from '../services/store';
 import { playMusic, sfx } from '../services/audio';
 import { adNow, now, today } from '../services/clock';
 import { clearRun, clearRunLater, pendingRun } from '../services/run';
@@ -393,6 +394,8 @@ function restart(g: PlayPage): void {
 /** 按频控弹一次插屏；真播出来了才记（没拉到广告不算一次）。出错按没播处理 */
 async function tryInterstitial(placement: string, level: number, replay: boolean): Promise<void> {
   const s = App.save.data;
+  // 买了去广告：不出插屏（激励广告是玩家自己点的，照样有）
+  if (Store.adsRemoved()) return;
   if (!Meta.shouldShowInterstitial(s, App.config.ads, level, adNow(s.ads), today(), replay)) return;
   let shown = false;
   ui.busy(true);
