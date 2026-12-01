@@ -16,12 +16,12 @@ $logDir = Join-Path $client 'temp-build-logs'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
 $log = Join-Path $logDir "build_$stamp"
+# git 把进度写到 stderr；PowerShell 5 在 ErrorActionPreference=Stop 下会把它当成异常，所以经 cmd 丢掉输出、只看退出码
+function GitQ([string]$a) { cmd /c "git -C `"$repo`" $a >nul 2>nul"; return $LASTEXITCODE }
 try {
-    git -C $repo checkout -- client 2>$null
-    git -C $repo fetch origin 2>$null
-    if ($LASTEXITCODE -ne 0) { throw 'git fetch 失败' }
-    git -C $repo checkout --detach $Ref 2>$null
-    if ($LASTEXITCODE -ne 0) { throw "git checkout $Ref 失败" }
+    [void](GitQ 'checkout -- client')
+    if ((GitQ 'fetch origin') -ne 0) { throw 'git fetch 失败' }
+    if ((GitQ "checkout --detach $Ref") -ne 0) { throw "git checkout $Ref 失败" }
     $commit = (git -C $repo rev-parse --short HEAD).Trim()
     Write-Output "COMMIT=$commit"
     $drop = @('build\web-mobile')
@@ -40,7 +40,7 @@ try {
     $broken = Get-ChildItem -LiteralPath (Join-Path $client 'assets') -Recurse -Filter *.meta | Select-String -SimpleMatch '"importer": "*"' -List
     if ($broken) { throw "资源导入坏了（importer *）：$($broken[0].Path)" }
     # Cocos 构建时会改写仓库里的文件（.meta、设置），还原回提交的样子
-    git -C $repo checkout -- client 2>$null
+    [void](GitQ 'checkout -- client')
     Write-Output "BUILD_RESULT=OK $commit"
 } catch {
     Write-Output "BUILD_ERROR=$($_.Exception.Message)"
