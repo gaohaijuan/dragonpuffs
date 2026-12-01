@@ -3,7 +3,7 @@
 > 腾达游戏（郑州腾达游戏科技有限公司 / Tengda Games）的 Cocos 手游底座第 3 版。新游戏从这里开：步骤见 `docs/new-game.md`。
 >
 > - 来历：2026-12-01 从果园集市（Orchard Bazaar，`/home/dev/orca/projects/claude-work/star-ring-mobile`）抽出来。**代码、系统、特效**照果园（规则层、出题器、连击、庆祝、结算原样搬，参数不动）；**界面部件和手感**照糖果屋（Sweet Candy House / Sweet Triple）实测的参数，做成主题表默认值（`docs/theme.md` 第 5 节）
-> - 代号 `tengdabase`、名字「腾达底座 / Tengda Base」、包名 `com.tengdagames.placeholder`、AdMob 测试值、法律网址 PLACEHOLDER：全是占位，新游戏第 1 步换（`docs/new-game.md`）
+> - 身份（2026-12-02）：代号 `dragonpuffs`、名字「喷喷小龙 / Dragon Puffs」是**工作名**（题材没定：小龙还是猫咪）；包名 `com.tengdagames.placeholder`、AdMob 测试值、法律网址 PLACEHOLDER 仍是占位，建 Play 应用时再定（`docs/new-game.md` 第 1 步）
 > - **本作的玩法块是 voxel**（喷喷消雕像：把单位点上栖位，自动收走雕像上看得见的同色方块，转雕像露出被挡的；照参考项目 `voxel-puzzle-reference`），规则在 `docs/01` 第 1–3 节，`Boot.ts` import `game/voxel`。底座的 **sort**（排序，规则搬到 `docs/gameplay-sort.md`）和 **tapclear**（点消，最小模板）留在仓库里当模板
 > - 开发流程照用户层技能 game-studio-pipeline；本文件的规矩优先
 
