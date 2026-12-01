@@ -110,19 +110,22 @@ describe('结算与进度', () => {
 
   it('结算广告只在难关、超难关、计时无尽结束时有，只抽已经开放的技能；看完发奖', () => {
     const rng = new Rng(3);
-    assert.equal(Settle.drawFinishAd(ECO, 'normal', ['undo', 'hint', 'rope'], rng), null);
-    assert.ok(Settle.drawFinishAd(ECO, 'endless', ['undo', 'hint', 'rope'], rng));
+    // 技能 id 按 economy.json 的 skills.order 取（换玩法只换表）
+    const all = ECO.skills.order;
+    const one = all[0];
+    assert.equal(Settle.drawFinishAd(ECO, 'normal', all, rng), null);
+    assert.ok(Settle.drawFinishAd(ECO, 'endless', all, rng));
     for (let i = 0; i < 200; i++) {
-      const p = Settle.drawFinishAd(ECO, 'hard', ['undo'], rng);
+      const p = Settle.drawFinishAd(ECO, 'hard', [one], rng);
       assert.ok(p);
-      assert.ok(p.kind === 'coins' || p.id === 'undo', '没开放的技能不进奖池');
+      assert.ok(p.kind === 'coins' || p.id === one, '没开放的技能不进奖池');
     }
     const s = fresh(ECO, 10);
     const c0 = s.coins;
     Settle.grantFinishAd(s, { kind: 'coins', amount: 500, weight: 1 });
     assert.equal(s.coins, c0 + 500);
-    Settle.grantFinishAd(s, { kind: 'skill', id: 'hint', amount: 3, weight: 1 });
-    assert.equal(Skills.count(s, 'hint'), 3);
+    Settle.grantFinishAd(s, { kind: 'skill', id: one, amount: 3, weight: 1 });
+    assert.equal(Skills.count(s, one), 3);
   });
 
   it('前 10 关不主动出广告（quietUntilLevel），插屏也是第 11 关起', () => {
@@ -146,7 +149,7 @@ describe('结算与进度', () => {
 
   it('道具没库存看一次广告给 toolAdGrant 个', () => {
     for (const id of ECO.skills.order) assert.equal(Skills.adGrant(ECO, id), ECO.toolAdGrant?.[id] ?? 1);
-    assert.equal(Skills.adGrant({ ...ECO, toolAdGrant: undefined }, 'undo'), 1);
+    assert.equal(Skills.adGrant({ ...ECO, toolAdGrant: undefined }, ECO.skills.order[0]), 1);
   });
 
   it('重玩旧关不推进度', () => {
@@ -585,13 +588,13 @@ describe('特殊挑战', () => {
     assert.equal(Special.available(s, ECO), 3);
     assert.equal(Special.nextIndex(s, ECO), 1);
     const coins = s.coins;
-    const undo = Skills.count(s, 'undo');
+    const had = ECO.skills.order.map((id) => Skills.count(s, id));
     const r = Special.win(s, ECO, new Rng(3));
     assert.ok(r);
     assert.equal(Special.available(s, ECO), 2);
     assert.equal(Special.nextIndex(s, ECO), 2);
     assert.equal(s.coins, coins + (r.coins ?? 0));
-    assert.equal(Skills.count(s, 'undo'), undo + (r.tools?.undo ?? 0));
+    ECO.skills.order.forEach((id, i) => assert.equal(Skills.count(s, id), had[i] + (r.tools?.[id] ?? 0), id));
     s.special.done = C.bank;
     assert.equal(Special.nextIndex(s, ECO), 1, '题库打完从头再来');
   });

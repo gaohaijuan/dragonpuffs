@@ -8,7 +8,6 @@ import * as Cards from '../core/meta/cards';
 import * as Lives from '../core/meta/lives';
 import * as Meta from '../core/meta/meta';
 import * as Odds from '../core/meta/odds';
-import * as PlayerData from '../core/meta/playerData';
 import * as Skills from '../core/meta/skills';
 import * as Tasks from '../core/meta/tasks';
 import { App } from '../services/app';
@@ -105,7 +104,11 @@ export function prizeItems(prizes: Prize[]): PrizeItem[] {
   const out: PrizeItem[] = [];
   for (const p of prizes) {
     if (p.kind === 'coin') out.push({ icon: 'icon/coin', amount: String(p.amount), name: tr('PRIZE_COINS') });
-    else if (p.kind === 'skill') out.push({ icon: skillIcon(p.skill ?? 'hint'), amount: `×${p.amount ?? 1}`, name: skillName(p.skill ?? 'hint') });
+    else if (p.kind === 'skill') {
+      // 没写是哪个道具的（旧存档里的奖品）：按道具表的第一个画
+      const id = p.skill ?? Skills.ids(App.config.eco)[0] ?? '';
+      out.push({ icon: skillIcon(id), amount: `×${p.amount ?? 1}`, name: skillName(id) });
+    }
     else if (p.kind === 'inf_life') out.push({ icon: 'icon/heart_inf', amount: tr('UI_MINUTES', p.amount ?? 0) });
     else if (p.kind === 'frame') out.push({ icon: 'kit/fx_ring', amount: tr('H_PRIZE_FRAME') });
     else if (p.kind === 'card' && p.card_id) out.push({ icon: `card/${p.card_id}`, amount: tr(`UI_RARITY_${(p.rarity ?? 'common').toUpperCase()}`), rarity: p.rarity, name: cardName(p.card_id) });
@@ -852,31 +855,43 @@ export function oddsPopup(start = 0): void {
 
 // ---------------------------------------------------------------- 玩法说明
 
-/** 道具的一句话说明（玩法说明里，解锁了的道具才有） */
-const SKILL_TIP: Record<string, string> = { undo: 'BOOT_TIP_4', hint: 'BOOT_TIP_5', rope: 'BOOT_TIP_3', fill: 'TIP_FILL' };
+/** 道具的一句话说明（玩法说明里，解锁了的道具才有）：文案键 TIP_SKILL_<道具 id>，和 H_SKILL_<id>、icon/skill_<id> 一个规矩 */
+function skillTipKey(id: string): string {
+  return `TIP_SKILL_${id.toUpperCase()}`;
+}
 
-/**
- * 设置里的「玩法说明」：一页一条，左右翻。基本玩法 → 已经打到的关的说明（问号花、藤蔓锁……）→ 碰到过的特殊玩法 → 解锁了的道具。
- * 还没碰到的不剧透
- */
-/** 玩法说明的配图：游戏层用场上的贴图拼（game/tipArt.ts，Boot 里注册）；拼不出的（或没注册）用星星 */
+/** 玩法说明的配图：玩法块用场上的贴图拼（GameplayModule.tipArt，Boot 里注册）；拼不出的（或没注册）用星星 */
 let tipArt: ((parent: Node, key: string) => Node | null) | null = null;
 export function setTipArt(f: (parent: Node, key: string) => Node | null): void {
   tipArt = f;
 }
 
+/**
+ * 设置里的「玩法说明」：一页一条，左右翻。全按表来，不认具体玩法：
+ * 已经打到的关的说明（shell_ui.json 的 tips，按关号排；写在 "0" 下的只在这里列、开局不弹）→
+ * 碰到过的机制说明（关卡 mechanics 第一次出现时弹过的 TIP_*，存档 seenTips 记着）→ 解锁了的道具（TIP_SKILL_<id>）。
+ * 还没碰到的不剧透
+ */
 export function helpPopup(): void {
   const s = App.save.data;
   const eco = App.config.eco;
-  const pages: [string, string][] = [['icon/star', 'TIP_DRAG']];
+  const pages: [string, string][] = [];
+  const add = (icon: string, key: string): void => {
+    if (key !== '' && !pages.some((q) => q[1] === key)) pages.push([icon, key]);
+  };
   const tips = App.config.ui.tips;
-  for (const lv of Object.keys(tips).map(Number).sort((a, b) => a - b)) {
+  // 只认关号（表里还有 _comment）
+  const tipLevels = Object.keys(tips)
+    .filter((k) => /^\d+$/.test(k))
+    .map(Number)
+    .sort((a, b) => a - b);
+  for (const lv of tipLevels) {
     if (lv > App.unlockLevel()) continue;
-    for (const key of tips[String(lv)].split(',')) pages.push(['icon/star', key]);
+    for (const key of tips[String(lv)].split(',')) add('icon/star', key.trim());
   }
-  for (const key of ['TIP_SWAP', 'TIP_ICE', 'TIP_CAP', 'TIP_ROWS', 'TIP_TIE']) if (PlayerData.tipSeen(s, key)) pages.push(['icon/star', key]);
+  for (const key of Object.keys(s.seenTips ?? {})) if (key.startsWith('TIP_')) add('icon/star', key);
   for (const id of Skills.ids(eco)) {
-    if (SKILL_TIP[id] && Skills.isUnlocked(eco, id, App.unlockLevel())) pages.push([`icon/skill_${id}`, SKILL_TIP[id]]);
+    if (Skills.isUnlocked(eco, id, App.unlockLevel())) add(skillIcon(id), skillTipKey(id));
   }
   const p = openPopup({ w: 620, h: 620, title: tr('UI_HELP') });
   const holder = box('page', p.body, 620, 460);

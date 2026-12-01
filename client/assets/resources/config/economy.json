@@ -1,5 +1,5 @@
 {
- "_comment": "外壳的经济数值（docs/01 外围系统）。默认是示例玩法「排序」（果园 Flower Sort 的规则）的一套：技能 undo 撤销、hint 提示、rope 加绳、fill 收篮，过关金币按目标盆数（coinsPerPot）。新游戏开工第 3 步按本作重定，eco-sim 有广告/无广告各跑一次。可选系统默认关（数值留着、单测照测）：特殊挑战（features.challenge）、计时无尽（features.endless）、存钱罐（piggy.from）、IQ 分（iq.from）、主题轮换（themes.from）设成 99999 = 关；要开改成真实关号",
+ "_comment": "外壳的经济数值（docs/01 外围系统）。道具是本作（voxel 玩法）的三个：pick 点名（巢里任意一条小龙直接叫出来）、shuffle 洗牌（龙巢重排）、bay 加栖位（这一关多一个栖位），解锁关和价格是暂定值（照参考游戏的解锁顺序：第 6、9、12 关），等用户确认后用 eco-sim 有广告/无广告各跑一次再定；其余数值还是底座排序玩法那一套没动（过关金币 coinsPerPot 只对有目标盆数的玩法生效，本作按 levelCoins / 关卡的 reward.coins）。可选系统默认关（数值留着、单测照测）：特殊挑战（features.challenge）、计时无尽（features.endless）、存钱罐（piggy.from）、IQ 分（iq.from）、主题轮换（themes.from）设成 99999 = 关；要开改成真实关号",
  "coinsPerPot": 10,
  "levelCoins": 100,
  "challengeCoins": 100,
@@ -29,58 +29,53 @@
    },
    {
     "kind": "skill",
-    "id": "undo",
+    "id": "shuffle",
     "amount": 2,
     "weight": 10
    },
    {
     "kind": "skill",
-    "id": "undo",
+    "id": "shuffle",
     "amount": 3,
     "weight": 10
    },
    {
     "kind": "skill",
-    "id": "hint",
+    "id": "pick",
+    "amount": 1,
+    "weight": 10
+   },
+   {
+    "kind": "skill",
+    "id": "pick",
     "amount": 2,
     "weight": 10
    },
    {
     "kind": "skill",
-    "id": "hint",
-    "amount": 3,
-    "weight": 10
-   },
-   {
-    "kind": "skill",
-    "id": "rope",
+    "id": "bay",
     "amount": 1,
     "weight": 20
    }
   ]
  },
  "toolAdGrant": {
-  "undo": 1,
-  "hint": 1,
-  "rope": 1,
-  "fill": 1
+  "pick": 1,
+  "shuffle": 1,
+  "bay": 1
  },
  "toolStart": {
-  "undo": 0,
-  "hint": 0,
-  "rope": 0,
-  "fill": 0
+  "pick": 0,
+  "shuffle": 0,
+  "bay": 0
  },
  "toolPrice": {
-  "undo": 400,
-  "hint": 400,
-  "rope": 1200,
-  "fill": 1200
+  "pick": 800,
+  "shuffle": 400,
+  "bay": 1200
  },
  "toolMaxFree": 2,
- "toolMaxFreeById": {
-  "undo": 3
- },
+ "toolMaxFreeById": {},
  "stars": {
   "twoStarLine": {
    "normal": 1,
@@ -170,21 +165,21 @@
     "weight": 40,
     "coins": 300,
     "tools": {
-     "undo": 1,
-     "hint": 1
+     "shuffle": 1,
+     "pick": 1
     }
    },
    {
     "weight": 20,
     "tools": {
-     "rope": 1
+     "bay": 1
     }
    },
    {
     "weight": 40,
     "tools": {
-     "undo": 2,
-     "hint": 1
+     "shuffle": 2,
+     "pick": 1
     }
    }
   ]
@@ -281,10 +276,9 @@
  },
  "skills": {
   "order": [
-   "undo",
-   "hint",
-   "rope",
-   "fill"
+   "pick",
+   "shuffle",
+   "bay"
   ],
   "grantOnUnlock": 1,
   "freePerDay": 1,
@@ -449,7 +443,7 @@
     "id": "skill",
     "goal": 1,
     "points": 20,
-    "feature": "skill_rope"
+    "feature": "skill_pick"
    },
    {
     "id": "daily",
@@ -522,15 +516,14 @@
  },
  "features": {
   "signin": 3,
-  "skill_undo": 2,
-  "skill_hint": 3,
+  "skill_pick": 6,
+  "skill_shuffle": 9,
+  "skill_bay": 12,
   "levelSelect": 5,
   "album": 8,
   "wheel": 10,
   "tasks": 11,
   "daily": 20,
-  "skill_rope": 5,
-  "skill_fill": 7,
   "challenge": 99999,
   "endless": 99999,
   "decor": 6

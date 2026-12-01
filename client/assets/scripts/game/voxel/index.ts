@@ -1,0 +1,69 @@
+// 体素射击解谜玩法的入口（玩法块，docs/gameplay-block.md）：实现 ui/gameHost.ts 的 GameplayModule。
+// Boot 里一行 useGameplay(gameplay) 登记；外壳（局内页、结算、导入工具、体检、录屏）只认这个接口。
+import { Node } from 'cc';
+import type { GameplayModule } from '../../ui/gameHost';
+import { at, box } from '../../ui/kit';
+import { jiggle } from '../../ui/motion';
+import * as fx from '../../ui/fx';
+import { rules, saveCodec } from './rules/index';
+import type { VoxelLevel } from './rules/types';
+import { VoxelField, unitImg } from './view/field';
+
+/** 首页主视觉：几条小龙排成两排，慢慢飘、轮流颤一下（不抢「开始」按钮） */
+function homeHero(parent: Node, w: number, h: number): Node {
+  const root = box('hero', parent, w, h);
+  const s = Math.min(w / 3.6, h / 2.6);
+  const rows = [
+    [0, 2, 1],
+    [3, 5],
+  ];
+  const all: Node[] = [];
+  rows.forEach((row, r) => {
+    row.forEach((c, i) => {
+      const n = unitImg(root, c, 12 + ((c * 7 + r * 5) % 30), s);
+      at(n, (i - (row.length - 1) / 2) * s * 1.08, (r === 0 ? 0.42 : -0.5) * s);
+      all.push(n);
+      fx.popIn(n, 0.1 + r * 0.08 + i * 0.05, 0.4);
+      fx.delay(n, 0.7, () => fx.bob(n, 4 + (i % 2) * 2, 2.6 + r * 0.3, i * 0.7 + r));
+    });
+  });
+  let k = 0;
+  const poke = (): void => {
+    if (!root.isValid) return;
+    jiggle(all[(k * 3 + 1) % all.length], 7);
+    k++;
+    fx.delay(root, 1.5 + (k % 3) * 0.5, poke);
+  };
+  fx.delay(root, 1.6, poke);
+  return root;
+}
+
+/** 玩法说明的配图：先用几条小龙顶着（说明文字是主角）；键不认识返回 null */
+function tipArt(parent: Node, key: string): Node | null {
+  if (!key.startsWith('TIP_VOX_')) return null;
+  const s = 96;
+  const merge = key === 'TIP_VOX_MERGE';
+  const colors = merge ? [1, 1, 1] : [0, 2, 1];
+  const n = box('tip', parent, s * 3.6, s * 1.3);
+  colors.forEach((c, i) => at(unitImg(n, c, merge ? 12 : 20 + i * 8, s), (i - 1) * s * 1.1, 0));
+  return n;
+}
+
+export const gameplay: GameplayModule = {
+  rules: rules as unknown as GameplayModule['rules'],
+  saveCodec,
+  // 没有步数也没有倒计时：进度（打掉几成）画在场地里
+  counter: 'none',
+  // 道具（顺序 = 道具栏顺序，和 economy.json 的 skills.order 一致）：点名（后排的也能叫）、洗牌、加一个栖位
+  skills: [
+    { id: 'pick', icon: 'icon/skill_pick' },
+    { id: 'shuffle', icon: 'icon/skill_shuffle' },
+    { id: 'bay', icon: 'icon/skill_bay' },
+  ],
+  createView: (host, level) => new VoxelField(host, level as VoxelLevel),
+  goalsOf: () => [],
+  homeHero,
+  tipArt,
+  loseKey: () => 'UI_LOSE_JAM',
+  reviveKey: () => 'REVIVE_JAM',
+};

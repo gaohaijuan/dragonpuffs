@@ -1,0 +1,762 @@
+// 体素射击解谜的场地（玩法块，换玩法时整块替换）：上面是能转的 3D 方块雕像，中间一排栖位，下面是备选区（一列列小龙）。
+//   点备选区每列最前面的小龙 → 飞上栖位 → 每隔 fire 秒朝「当前看得见的同色方块」喷一口；拖动雕像换角度；
+//   数字喷到 0 飞走腾位；三条同色合成一条；方块打光过关，栖位停满又谁都打不到就卡住。
+// 规则全在 rules/（瞬间完成），这里只按事件播动画：规则那边方块当场就没了，画面上等光球飞到才没（model3d 自己留一份格子）。
+import { EventTouch, Label, Node, UITransform, Vec3, tween } from 'cc';
+import type { BotSkill, GameEvent, RoundResult, RoundStatus } from '../../../core/gameplay';
+import * as E from '../../../core/fx/easing';
+import { feedback, sound } from '../../../ui/feedback';
+import * as fx from '../../../ui/fx';
+import type { GameHost, GameView, GoalView } from '../../../ui/gameHost';
+import { at, box, img, onTap, opacity, progressBar, setSlice, slice, text, type Bar } from '../../../ui/kit';
+import { tr } from '../../../ui/i18n';
+import { jiggle, land } from '../../../ui/motion';
+import { getTheme } from '../../../ui/theme';
+import { chooseDeploy } from '../rules/bot';
+import { PIECE_COLORS } from '../rules/level';
+import { apply, bestView, freeBay, newState, queued, result, revive, rngStep, setView, sightOf } from '../rules/rules';
+import { pitchDeg, pitchStepOf, yawDeg, yawStepOf } from '../rules/sight';
+import {
+  COLOR_CHARS,
+  MAX_BAYS,
+  MOVE_BAY,
+  MOVE_SHUFFLE,
+  MOVE_TICK,
+  PITCH_MIN_DEG,
+  PITCH_STEPS,
+  STEP_DEG,
+  colorOfChar,
+  pickMove,
+  viewMove,
+  type Unit,
+  type VoxelLevel,
+  type VoxelState,
+} from '../rules/types';
+import { fingerAt, flyAway, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
+import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
+import { UnitSprite } from './unit';
+
+interface Shot {
+  bay: number;
+  id: number;
+  cell: number;
+  color: number;
+  ammo: number;
+}
+
+interface Snap {
+  cells: string;
+  lanes: number[][];
+  bays: (Unit | null)[];
+  yaw: number;
+  pitch: number;
+  ticks: number;
+  shots: number;
+  deploys: number;
+  nextId: number;
+  revived: number;
+  rng: number;
+}
+
+const PITCH_MAX_DEG = PITCH_MIN_DEG + (PITCH_STEPS - 1) * STEP_DEG;
+
+/** 第 i 种方块颜色（主题表 pieces；主题表不够 12 种时用规则层的默认色） */
+export function pieceRgb(i: number): number {
+  const list = getTheme().pieces;
+  const hex = list[i] ?? PIECE_COLORS[i % PIECE_COLORS.length];
+  return parseInt(hex.replace('#', ''), 16);
+}
+
+export class VoxelField implements GameView {
+  readonly node: Node;
+  private s: VoxelState;
+  private readonly T: Record<string, unknown>;
+  private model!: VoxelModel;
+  private padLayer!: Node;
+  private unitLayer!: Node;
+  private shotLayer!: Node;
+  private tipLayer!: Node;
+  private bar!: Bar;
+  private barText!: Label;
+  private readonly total: number;
+  /** 画面上已经碎掉几块（进度条跟它走） */
+  private gone = 0;
+  /** 备选区里的小龙（键 = 备选区下标） */
+  private readonly units = new Map<number, UnitSprite>();
+  private bayUnits: (UnitSprite | null)[] = [];
+  private pads: Node[] = [];
+  private moreTags: Label[] = [];
+  private clock = 0;
+  private animEnd = 0;
+  private fireT = 0;
+  /** 栖位上有龙、却连着多久一口都喷不出（该提示转一转了） */
+  private dry = 0;
+  /** 画面上的角度（度，连续）；规则层只认取整后的格 */
+  private yawF = 0;
+  private pitchF = 0;
+  /** 机器人 / 提示让它自己转过去的目标角度 */
+  private aim: { yaw: number; pitch: number } | null = null;
+  private dragging = false;
+  private pending: { id: string; pay: () => boolean } | null = null;
+  private hintNode: Node | null = null;
+  private botRng = 0x51ed27;
+  // ---- 版式（stage 坐标）
+  private U = 112;
+  private rows = 3;
+  private rowGap = 90;
+  private colW = 140;
+  private lanesTop = 0;
+  private baysY = 0;
+  private baySize = 128;
+  private modelY = 0;
+  private modelH = 0;
+
+  constructor(private readonly host: GameHost, private readonly level: VoxelLevel) {
+    this.T = host.tuning;
+    this.s = newState(level);
+    this.total = this.s.total;
+    this.node = box('voxel', host.stage);
+    this.yawF = yawDeg(this.s.yaw);
+    this.pitchF = pitchDeg(this.s.pitch);
+    this.build();
+  }
+
+  private num(k: string, d: number): number {
+    const v = this.T[k];
+    return typeof v === 'number' ? v : d;
+  }
+
+  // ---------------------------------------------------------------- 搭场地
+
+  private build(): void {
+    const a = this.host.area;
+    const top = a.y + a.h / 2;
+    const bottom = a.y - a.h / 2;
+    const cols = this.level.cols;
+    this.rows = a.h >= this.num('tallAt', 1040) ? 3 : 2;
+    this.colW = Math.min(this.num('colMax', 148), (a.w - 24) / cols);
+    this.U = Math.min(this.num('unit', 116), this.colW - 14);
+    this.rowGap = this.U * 0.8;
+    const lanesH = this.U + (this.rows - 1) * this.rowGap + 34;
+    this.lanesTop = bottom + lanesH;
+    this.baySize = Math.min(this.num('bay', 128), (a.w - 20) / MAX_BAYS - 8);
+    const baysH = this.baySize + 20;
+    this.baysY = this.lanesTop + 4 + baysH / 2;
+    const barH = 46;
+    const modelBottom = this.lanesTop + 4 + baysH + 6;
+    const modelTop = top - barH;
+    this.modelY = (modelTop + modelBottom) / 2;
+    this.modelH = modelTop - modelBottom;
+
+    // ---- 进度条（打掉了几成）
+    this.bar = progressBar(this.node, Math.min(360, a.w - 200), 26, 'green');
+    at(this.bar.node, a.x, top - barH / 2 + 2);
+    this.barText = text(this.node, '0%', 26, { sharp: 2 });
+    at(this.barText.node, a.x + Math.min(360, a.w - 200) / 2 + 44, top - barH / 2 + 2);
+
+    // ---- 雕像：背后垫一团柔光（和背景拉开），下面一小片影子
+    const g = this.s.grid;
+    const R = Math.hypot(g.sx, g.sy, g.sz) / 2;
+    const fit = this.num('modelFit', 0.86);
+    const cell = Math.min(this.num('cellMax', 62), this.modelH / (2 * R * fit), (a.w - 30) / (2 * R * fit));
+    const halo = img(this.node, 'kit/fx_glow', cell * R * 3.3, cell * R * 3.3, 'halo');
+    at(halo, a.x, this.modelY);
+    opacity(halo).opacity = this.num('haloAlpha', 70);
+    const colors: number[] = [];
+    for (let i = 0; i < COLOR_CHARS.length; i++) colors.push(pieceRgb(i));
+    const look = { ...DEFAULT_LOOK, ...((this.T.look as Partial<ModelLook> | undefined) ?? {}) };
+    this.model = new VoxelModel(this.node, g, colors, cell, look);
+    at(this.model.node, a.x, this.modelY);
+    this.model.setView(this.yawF, this.pitchF);
+
+    // ---- 拖动转雕像：备选区上面整块都能拖（栖位上的龙不接触摸）
+    const dragH = top - this.lanesTop;
+    const drag = box('drag', this.node, a.w, dragH);
+    at(drag, a.x, this.lanesTop + dragH / 2);
+    drag.on(Node.EventType.TOUCH_START, () => this.onDragStart());
+    drag.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => this.onDrag(e));
+    drag.on(Node.EventType.TOUCH_END, () => (this.dragging = false));
+    drag.on(Node.EventType.TOUCH_CANCEL, () => (this.dragging = false));
+
+    // ---- 备选区的底板 + 每个位置一个点击区
+    this.padLayer = box('pads', this.node);
+    const panelW = Math.min(a.w, cols * this.colW + 28);
+    const panel = slice(this.padLayer, 'skin/f_card_glass', panelW, lanesH - 6, 'lanes');
+    at(panel, a.x, bottom + lanesH / 2);
+    opacity(panel).opacity = this.num('laneAlpha', 120);
+    for (let c = 0; c < cols; c++) {
+      for (let k = 0; k < this.rows; k++) {
+        const p = this.lanePos(c, k);
+        const zone = box(`lane${c}_${k}`, this.node, this.colW - 6, k === 0 ? this.U : this.rowGap);
+        at(zone, p.x, p.y);
+        onTap(zone, () => this.tapUnit(c, k), { press: 0, sound: null });
+      }
+      const tag = text(this.padLayer, '', 24, { sharp: 2 });
+      const last = this.lanePos(c, this.rows - 1);
+      at(tag.node, last.x + this.U * 0.36, last.y - this.U * 0.3);
+      this.moreTags.push(tag);
+    }
+    this.unitLayer = box('units', this.node);
+    this.shotLayer = box('shots', this.node);
+    this.tipLayer = box('tips', this.node);
+    this.buildBays(false);
+    this.buildUnits();
+    this.syncBar();
+  }
+
+  /** 栖位的垫子（加位之后重排） */
+  private buildBays(pop: boolean): void {
+    const n = this.s.bays.length;
+    const had = this.pads.length;
+    for (const p of this.pads) p.destroy();
+    this.pads = [];
+    for (let b = 0; b < n; b++) {
+      const p = this.bayPos(b);
+      const pad = slice(this.padLayer, 'skin/f_slot', this.baySize, this.baySize, `bay${b}`);
+      at(pad, p.x, p.y - this.baySize * 0.04);
+      this.pads.push(pad);
+      if (pop && b >= had) fx.popIn(pad, 0.05, 0.4);
+    }
+    while (this.bayUnits.length < n) this.bayUnits.push(null);
+    // 位置变了，已经在位上的龙跟着挪
+    this.bayUnits.forEach((u, b) => {
+      if (!u) return;
+      const p = this.bayPos(b);
+      tween(u.node).to(0.2, { position: new Vec3(p.x, p.y, 0) }, { easing: E.outQuad }).start();
+    });
+  }
+
+  /** 按局面把备选区和栖位上的龙全部重建（开局、续局） */
+  private buildUnits(): void {
+    for (const u of this.units.values()) u.node.destroy();
+    for (const u of this.bayUnits) u?.node.destroy();
+    this.units.clear();
+    this.bayUnits = this.s.bays.map(() => null);
+    this.s.lanes.forEach((lane) => {
+      for (const qi of lane) {
+        const def = this.level.queue[qi];
+        this.units.set(qi, new UnitSprite(this.unitLayer, qi, def.color, def.ammo, this.U, pieceRgb(def.color)));
+      }
+    });
+    this.s.bays.forEach((unit, b) => {
+      if (!unit) return;
+      const u = new UnitSprite(this.unitLayer, unit.id, unit.color, unit.ammo, this.U, pieceRgb(unit.color));
+      u.size = unit.size;
+      const p = this.bayPos(b);
+      at(u.node, p.x, p.y);
+      if (unit.size > 1) u.node.setScale(this.bigScale(), this.bigScale(), 1);
+      this.bayUnits[b] = u;
+    });
+    this.layoutLanes(false);
+  }
+
+  private bigScale(): number {
+    return this.num('mergeScale', 1.22);
+  }
+
+  private bayPos(b: number): { x: number; y: number } {
+    const n = this.s.bays.length;
+    const gap = Math.min(this.baySize + 14, (this.host.area.w - 16) / n);
+    return { x: this.host.area.x + (b - (n - 1) / 2) * gap, y: this.baysY };
+  }
+
+  private lanePos(c: number, k: number): { x: number; y: number } {
+    const cols = this.level.cols;
+    return { x: this.host.area.x + (c - (cols - 1) / 2) * this.colW, y: this.lanesTop - 16 - this.U / 2 - k * this.rowGap };
+  }
+
+  /** 备选区按局面排好：每列前 rows 条看得见（最前面的大、亮，后面的小、暗），再往后的收成「+N」 */
+  private layoutLanes(anim: boolean): void {
+    this.s.lanes.forEach((lane, c) => {
+      for (let k = lane.length - 1; k >= 0; k--) {
+        const u = this.units.get(lane[k]);
+        if (!u) continue;
+        const shown = k < this.rows;
+        u.node.active = shown;
+        if (!shown) continue;
+        const p = this.lanePos(c, k);
+        const sc = k === 0 ? 1 : this.num('backScale', 0.8);
+        u.setDim(k > 0);
+        u.node.setSiblingIndex(this.unitLayer.children.length - 1);
+        if (anim) tween(u.node).to(0.18, { position: new Vec3(p.x, p.y, 0), scale: new Vec3(sc, sc, 1) }, { easing: E.outBack(1.4) }).start();
+        else {
+          at(u.node, p.x, p.y);
+          u.node.setScale(sc, sc, 1);
+        }
+      }
+      const more = lane.length - this.rows;
+      this.moreTags[c].string = more > 0 ? `+${more}` : '';
+    });
+  }
+
+  private syncBar(): void {
+    const f = this.total > 0 ? this.gone / this.total : 1;
+    this.bar.set(f);
+    this.barText.string = `${Math.floor(f * 100)}%`;
+  }
+
+  private mark(t: number): void {
+    this.animEnd = Math.max(this.animEnd, this.clock + t);
+  }
+
+  // ---------------------------------------------------------------- 输入
+
+  private onDragStart(): void {
+    if (this.host.isPaused()) return;
+    this.dragging = true;
+    this.aim = null;
+    this.clearHint();
+  }
+
+  private onDrag(e: EventTouch): void {
+    if (!this.dragging || this.host.isPaused()) return;
+    const d = e.getUIDelta();
+    const k = this.num('dragDeg', 0.42);
+    this.yawF += d.x * k;
+    this.pitchF = Math.max(PITCH_MIN_DEG, Math.min(PITCH_MAX_DEG, this.pitchF - d.y * k));
+    this.model.setView(this.yawF, this.pitchF);
+    // 规则层只认整格：跨了格才告诉它（看得见哪些方块跟着变）
+    setView(this.s, yawStepOf(this.yawF), pitchStepOf(this.pitchF));
+    this.dry = 0;
+  }
+
+  private tapUnit(c: number, k: number): void {
+    if (this.host.isPaused() || this.s.status !== 'playing') return;
+    const lane = this.s.lanes[c];
+    if (!lane || k >= lane.length) return;
+    const skill = this.pending;
+    if (skill && k > 0) {
+      // 点名道具：后排的也能叫出来；真能叫才扣次数
+      if (freeBay(this.s) < 0) return this.reject(c, k);
+      if (!skill.pay()) return this.cancelSkill();
+      this.pending = null;
+      this.host.targetHint(null);
+      this.send(pickMove(c, k), false);
+      return;
+    }
+    if (skill) this.cancelSkill();
+    if (k > 0) return this.reject(c, k);
+    if (!this.send(c, true)) this.reject(c, 0);
+  }
+
+  /** 派一条龙（m = 列号，或点名的那一步）；派不了返回 false */
+  private send(m: number, move: boolean): boolean {
+    const ev = apply(this.s, m);
+    if (ev.length === 0) return false;
+    this.clearHint();
+    this.play(ev);
+    this.host.onEvents(ev, move);
+    this.host.skillsChanged();
+    return true;
+  }
+
+  /** 点不了：这条龙晃一晃；是因为没空位就让栖位闪一下（不震整屏、不弹窗） */
+  private reject(c: number, k: number): void {
+    feedback('reject');
+    const u = this.units.get(this.s.lanes[c][k]);
+    if (u) fx.shake(u.node, 7);
+    if (k > 0) {
+      const front = this.units.get(this.s.lanes[c][0]);
+      if (front) jiggle(front.body, 6);
+      return;
+    }
+    if (freeBay(this.s) >= 0) return;
+    for (const pad of this.pads) {
+      setSlice(pad, 'skin/f_slot_warn');
+      fx.delay(pad, 0.4, () => setSlice(pad, 'skin/f_slot'));
+    }
+  }
+
+  // ---------------------------------------------------------------- 播事件
+
+  private play(ev: GameEvent[]): void {
+    for (const e of ev) {
+      switch (e.type) {
+        case 'deploy':
+          this.playDeploy(e.id as number, e.bay as number);
+          break;
+        case 'merge':
+          this.playMerge(e.from as number[], e.bay as number, e.color as number, e.ammo as number, e.size as number);
+          break;
+        case 'shots':
+          this.playShots(e.list as Shot[]);
+          break;
+        case 'leave':
+          this.playLeave(e.bay as number);
+          break;
+        case 'view':
+          this.aim = { yaw: yawDeg(e.yaw as number), pitch: pitchDeg(e.pitch as number) };
+          break;
+        case 'bay':
+        case 'revive':
+          this.buildBays(true);
+          feedback('success', 0.4);
+          break;
+        case 'shuffle':
+          this.layoutLanes(true);
+          feedback('success', 0.3);
+          this.mark(0.3);
+          break;
+        case 'lost':
+          for (const pad of this.pads) setSlice(pad, 'skin/f_slot_warn');
+          break;
+      }
+    }
+  }
+
+  private playDeploy(id: number, bay: number): void {
+    const u = this.units.get(id);
+    if (!u) return;
+    this.units.delete(id);
+    this.bayUnits[bay] = u;
+    u.node.active = true;
+    u.setDim(false);
+    u.node.setSiblingIndex(this.unitLayer.children.length - 1);
+    const p = this.bayPos(bay);
+    const dur = this.num('deployFly', 0.26);
+    feedback('tap');
+    tween(u.node).to(dur, { scale: new Vec3(1, 1, 1) }).start();
+    fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.5, 'quadOut', () => {
+      if (!u.node.isValid) return;
+      land(u.body, 0, 0.2);
+      sound('land');
+    });
+    u.readyAt = this.clock + dur + 0.04;
+    this.mark(dur + 0.2);
+    this.layoutLanes(true);
+  }
+
+  private playMerge(from: number[], bay: number, color: number, ammo: number, size: number): void {
+    const three = from.map((b) => this.bayUnits[b]);
+    const keep = three[0];
+    if (!keep) return;
+    for (const b of from) this.bayUnits[b] = null;
+    this.bayUnits[bay] = keep;
+    const p = this.bayPos(bay);
+    let wait = 0;
+    for (const u of three) if (u) wait = Math.max(wait, u.readyAt - this.clock);
+    wait = Math.max(0, wait) + 0.06;
+    const slide = 0.2;
+    three.forEach((u, i) => {
+      if (!u) return;
+      tween(u.node)
+        .delay(wait)
+        .to(slide, { position: new Vec3(p.x, p.y, 0) }, { easing: E.inQuad })
+        .call(() => {
+          if (i > 0) u.node.destroy();
+        })
+        .start();
+    });
+    const big = this.bigScale();
+    fx.delay(this.node, wait + slide, () => {
+      if (!keep.node.isValid) return;
+      keep.size = size;
+      keep.setAmmo(ammo);
+      keep.node.setScale(big * 0.6, big * 0.6, 1);
+      tween(keep.node).to(0.3, { scale: new Vec3(big, big, 1) }, { easing: E.outBack(2) }).start();
+      mergeBurst(this.shotLayer, p.x, p.y, pieceRgb(color), this.U);
+      feedback('big', 0.4, this.host.stage);
+    });
+    keep.readyAt = this.clock + wait + slide + 0.3;
+    this.mark(wait + slide + 0.4);
+  }
+
+  private playShots(list: Shot[]): void {
+    const stagger = this.num('shotStagger', 0.045);
+    list.forEach((sh, i) => {
+      const u = this.bayUnits[sh.bay];
+      if (!u) {
+        // 没有对应的节点（不该发生）：直接让方块没掉，画面和规则别对不上
+        this.impact(sh.cell, sh.color);
+        return;
+      }
+      const wait = Math.max(0, u.readyAt - this.clock) + i * stagger;
+      u.lastShotAt = this.clock + wait;
+      fx.delay(this.node, wait, () => this.fire(u, sh));
+      this.mark(wait + this.num('shotMax', 0.2) + 0.12);
+    });
+  }
+
+  /** 一条龙喷一口：数字减一、身体一顿、光球飞向那块方块 */
+  private fire(u: UnitSprite, sh: Shot): void {
+    if (!u.node.isValid) return this.impact(sh.cell, sh.color);
+    u.setAmmo(sh.ammo);
+    fx.punch(u.body, 1.09, 0.12);
+    const x0 = u.node.position.x;
+    const y0 = u.node.position.y + u.side * 0.34 * u.node.scale.y;
+    const end = this.model.placeCell(sh.cell);
+    const d = Math.hypot(end.x - x0, end.y - y0);
+    const dur = Math.max(this.num('shotMin', 0.08), Math.min(this.num('shotMax', 0.2), d / this.num('shotSpeed', 3200)));
+    const rgb = pieceRgb(sh.color);
+    puff(this.shotLayer, x0, y0, () => this.model.placeCell(sh.cell), rgb, Math.max(14, this.model.cellSize * 0.42), dur, () => this.impact(sh.cell, sh.color));
+  }
+
+  /** 光球到了：画面上这块方块碎掉 */
+  private impact(cell: number, color: number): void {
+    if (!this.node.isValid || !this.model.has(cell)) return;
+    const p = this.model.placeCell(cell);
+    this.model.remove(cell);
+    this.gone++;
+    this.syncBar();
+    popCube(this.shotLayer, p.x, p.y, pieceRgb(color), this.model.cellSize, this.num('popSparks', 2));
+    sound('pop1', 0, 0.7);
+  }
+
+  private playLeave(bay: number): void {
+    const u = this.bayUnits[bay];
+    if (!u) return;
+    this.bayUnits[bay] = null;
+    const wait = Math.max(0, u.lastShotAt - this.clock) + this.num('shotMax', 0.2) + 0.05;
+    this.mark(wait + 0.5);
+    fx.delay(this.node, wait, () => {
+      sound('fly', 0, 0.6);
+      flyAway(u, this.shotLayer, pieceRgb(u.color), () => undefined);
+    });
+    // 一条龙喷完算一次「命中」（连击）
+    const p = this.bayPos(bay);
+    fx.delay(this.node, wait, () => {
+      if (!this.node.isValid) return;
+      this.host.hit((this.node.getComponent(UITransform) as UITransform).convertToWorldSpaceAR(new Vec3(p.x, p.y, 0)), 0.4);
+    });
+  }
+
+  // ---------------------------------------------------------------- 每帧
+
+  tick(dt: number): void {
+    this.clock += dt;
+    if (this.aim) this.turnToAim(dt);
+    this.model.flush();
+    if (this.s.status !== 'playing' || this.aim) return;
+    this.fireT += dt;
+    const every = this.num('fire', 0.3);
+    if (this.fireT < every) return;
+    this.fireT = Math.min(this.fireT - every, every);
+    if (!this.s.bays.some((u) => u !== null)) return;
+    const ev = apply(this.s, MOVE_TICK);
+    const fired = ev.some((e) => e.type === 'shots');
+    if (ev.length > 0) this.play(ev);
+    if (fired) {
+      this.dry = 0;
+    } else if (this.s.status === 'playing') {
+      // 有龙却喷不出：等一小会儿还这样，就提示「转一转」（换个角度才打得到）
+      this.dry += every;
+      if (this.dry >= this.num('rotateHintAfter', 1.5) && !this.dragging && !this.hintNode && bestView(this.s)) {
+        this.showRotateHint();
+        this.dry = -this.num('rotateHintGap', 5);
+      }
+    }
+    // 腾位、结束才交给外壳（存续局现场）；每一轮齐射都交太勤
+    if (ev.some((e) => e.type === 'leave' || e.type === 'won' || e.type === 'lost')) {
+      this.host.onEvents(ev, false);
+      this.host.skillsChanged();
+    }
+  }
+
+  private turnToAim(dt: number): void {
+    const aim = this.aim;
+    if (!aim) return;
+    const dy = ((((aim.yaw - this.yawF) % 360) + 540) % 360) - 180;
+    const dp = aim.pitch - this.pitchF;
+    const k = 1 - Math.exp(-dt * this.num('aimRate', 9));
+    this.yawF += dy * k;
+    this.pitchF += dp * k;
+    if (Math.abs(dy) < 0.8 && Math.abs(dp) < 0.8) {
+      this.yawF = aim.yaw;
+      this.pitchF = aim.pitch;
+      this.aim = null;
+    }
+    this.model.setView(this.yawF, this.pitchF);
+  }
+
+  private clearHint(): void {
+    if (this.hintNode?.isValid) this.hintNode.destroy();
+    this.hintNode = null;
+  }
+
+  private showRotateHint(): void {
+    this.clearHint();
+    const w = Math.min(300, this.host.area.w * 0.45);
+    this.hintNode = swipeHint(this.tipLayer, this.host.area.x, this.modelY - this.modelH * 0.18, w, tr('VOX_HINT_ROTATE'));
+  }
+
+  // ---------------------------------------------------------------- GameView
+
+  start(intro: boolean): void {
+    if (!intro) return;
+    const m = this.model.node;
+    m.setScale(0.6, 0.6, 0.6);
+    tween(m).to(0.45, { scale: new Vec3(1, 1, 1) }, { easing: E.outBack(1.6) }).start();
+    this.pads.forEach((p, i) => fx.popIn(p, 0.12 + i * 0.04, 0.32));
+    let i = 0;
+    for (const u of this.units.values()) if (u.node.active) fx.popIn(u.body, 0.2 + (i++ % 6) * 0.03, 0.32);
+    this.mark(0.6);
+  }
+
+  status(): RoundStatus {
+    return this.s.status;
+  }
+
+  counter(): number {
+    return 0;
+  }
+
+  goals(): GoalView[] {
+    return [];
+  }
+
+  result(): RoundResult {
+    return result(this.s);
+  }
+
+  revive(): void {
+    const ev = revive(this.s);
+    for (const pad of this.pads) setSlice(pad, 'skin/f_slot');
+    this.play(ev);
+    this.host.onEvents(ev, false);
+    this.host.skillsChanged();
+  }
+
+  useSkill(id: string, pay: () => boolean): string | null {
+    if (this.s.status !== 'playing') return 'UI_SKILL_NO_EFFECT';
+    if (this.skillOff(id)) return 'UI_SKILL_NO_EFFECT';
+    if (id === 'pick') {
+      this.pending = { id, pay };
+      this.host.targetHint('SKILL_TARGET_PICK');
+      return 'target';
+    }
+    const m = id === 'shuffle' ? MOVE_SHUFFLE : id === 'bay' ? MOVE_BAY : -1;
+    if (m < 0) return 'UI_SKILL_NO_EFFECT';
+    if (!pay()) return null;
+    const ev = apply(this.s, m);
+    this.play(ev);
+    this.host.onEvents(ev, false);
+    this.host.skillsChanged();
+    return null;
+  }
+
+  skillOff(id: string): boolean {
+    if (id === 'pick') return freeBay(this.s) < 0 || !this.s.lanes.some((l) => l.length > 1);
+    if (id === 'shuffle') return queued(this.s) < 2;
+    if (id === 'bay') return this.s.bays.length >= MAX_BAYS;
+    return true;
+  }
+
+  cancelSkill(): void {
+    this.pending = null;
+    this.host.targetHint(null);
+  }
+
+  /** 闲着不点：有龙等着换角度就提示转一转，不然指一条该派的龙 */
+  hint(): void {
+    if (this.s.status !== 'playing' || this.hintNode) return;
+    const sight = sightOf(this.s);
+    if (this.s.bays.some((u) => u !== null && sight.byColor[u.color].length > 0)) return;
+    if (this.s.bays.some((u) => u !== null) && bestView(this.s)) return this.showRotateHint();
+    const c = chooseDeploy(this.s, 'expert', () => this.rnd());
+    if (c < 0) return;
+    const u = this.units.get(this.s.lanes[c][0]);
+    if (!u) return;
+    jiggle(u.body, 6);
+    this.hintNode = fingerAt(this.tipLayer, u.node.position.x, u.node.position.y);
+  }
+
+  private rnd(): number {
+    const [a, v] = rngStep(this.botRng);
+    this.botRng = a;
+    return v;
+  }
+
+  /** 机器人替玩家走一步：现在打得到就等；换个角度打得到就转过去；都打不到才派下一条 */
+  botStep(skill: BotSkill): boolean {
+    if (this.s.status !== 'playing') return false;
+    const sight = sightOf(this.s);
+    if (this.s.bays.some((u) => u !== null && sight.byColor[u.color].length > 0)) return true;
+    const v = this.s.bays.some((u) => u !== null) ? bestView(this.s) : null;
+    if (v) {
+      this.play(apply(this.s, viewMove(v.yaw, v.pitch)));
+      return true;
+    }
+    const c = chooseDeploy(this.s, skill, () => this.rnd());
+    if (c < 0) return false;
+    return this.send(c, true);
+  }
+
+  busy(): boolean {
+    return this.clock < this.animEnd || this.aim !== null;
+  }
+
+  snapshot(): unknown {
+    const s = this.s;
+    let cells = '';
+    for (let i = 0; i < s.grid.cells.length; i++) cells += s.grid.cells[i] < 0 ? '.' : COLOR_CHARS[s.grid.cells[i]];
+    const snap: Snap = {
+      cells,
+      lanes: s.lanes.map((l) => l.slice()),
+      bays: s.bays.map((u) => (u ? { ...u } : null)),
+      yaw: s.yaw,
+      pitch: s.pitch,
+      ticks: s.ticks,
+      shots: s.shots,
+      deploys: s.deploys,
+      nextId: s.nextId,
+      revived: s.revived,
+      rng: s.rng,
+    };
+    return snap;
+  }
+
+  restore(snap: unknown): void {
+    const o = snap as Partial<Snap> | null;
+    const s = this.s;
+    if (!o || typeof o.cells !== 'string' || o.cells.length !== s.grid.cells.length || !Array.isArray(o.lanes) || !Array.isArray(o.bays)) return;
+    s.left.fill(0);
+    s.total = 0;
+    for (let i = 0; i < o.cells.length; i++) {
+      const c = colorOfChar(o.cells[i]);
+      s.grid.cells[i] = c >= 0 ? c : -1;
+      if (c >= 0) {
+        s.left[c]++;
+        s.total++;
+      }
+    }
+    s.lanes = o.lanes.map((l) => l.slice());
+    s.bays = o.bays.map((u) => (u ? { ...u } : null));
+    s.yaw = o.yaw ?? s.yaw;
+    s.pitch = o.pitch ?? s.pitch;
+    s.ticks = o.ticks ?? 0;
+    s.shots = o.shots ?? 0;
+    s.deploys = o.deploys ?? 0;
+    s.nextId = o.nextId ?? s.nextId;
+    s.revived = o.revived ?? 0;
+    s.rng = o.rng ?? s.rng;
+    s.version++;
+    s.status = s.total === 0 ? 'won' : 'playing';
+    this.model.reset(s.grid);
+    this.yawF = yawDeg(s.yaw);
+    this.pitchF = pitchDeg(s.pitch);
+    this.aim = null;
+    this.model.setView(this.yawF, this.pitchF);
+    this.gone = this.total - s.total;
+    this.syncBar();
+    this.buildBays(false);
+    this.buildUnits();
+  }
+
+  steps(): number {
+    return this.s.deploys;
+  }
+
+  cleared(): number {
+    return this.s.shots;
+  }
+
+  destroy(): void {
+    this.model.destroy();
+    if (this.node.isValid) this.node.destroy();
+  }
+}
+
+/** 给首页、说明配图用：一条小龙（不带规则） */
+export function unitImg(parent: Node, color: number, ammo: number, s: number): Node {
+  return new UnitSprite(parent, -1, color, ammo, s, pieceRgb(color)).node;
+}

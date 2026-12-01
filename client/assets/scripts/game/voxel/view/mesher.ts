@@ -1,5 +1,5 @@
 // 体素模型 → 网格数据（纯数学，不依赖引擎；Node 里也能跑、能测）。
-// 只出「朝外的面」（邻格是空的），按面的朝向分成 5 组（+x、-x、+y、+z、-z；底面永远看不到，不出）：
+// 只出「朝外的面」（邻格是空的），按面的朝向分成 6 组（+x、-x、+y、+z、-z、-y）：
 // 每组一个网格、一个材质，转动时只改材质的亮度（光源跟着相机走，docs/polish.md 第 1 节「一个光源」），不用重传顶点。
 // 顶点色 = 方块颜色 × 角落遮蔽（AO）：凹进去的角暗一点，立体感主要靠它。
 import type { Grid } from '../rules/types';
@@ -11,6 +11,7 @@ export const DIRS: readonly (readonly [number, number, number])[] = [
   [0, 1, 0],
   [0, 0, 1],
   [0, 0, -1],
+  [0, -1, 0],
 ];
 
 /** 每个朝向的两根切线轴（u、v）：四个角 = 中心 ± u/2 ± v/2，绕法线逆时针 */
@@ -20,6 +21,7 @@ const TANGENTS: readonly (readonly [readonly [number, number, number], readonly 
   [[1, 0, 0], [0, 0, -1]],
   [[1, 0, 0], [0, 1, 0]],
   [[-1, 0, 0], [0, 1, 0]],
+  [[1, 0, 0], [0, 0, 1]],
 ];
 
 /** 四个角在 (u, v) 上的符号，逆时针：左下、右下、右上、左上 */
@@ -73,8 +75,9 @@ export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: rea
   const [nx, ny, nz] = DIRS[dir];
   const [tu, tv] = TANGENTS[dir];
   const { sx, sy, sz, cells } = g;
-  // 模型中心放在原点：x、z 居中，y 从 0 往上（底面贴着转盘）
+  // 模型中心放在原点（绕中心转）
   const ox = -sx / 2;
+  const oy = -sy / 2;
   const oz = -sz / 2;
   const P = out.positions;
   const C = out.colors;
@@ -104,7 +107,7 @@ export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: rea
           lum[k] = ao[level];
           const v = q * 4 + k;
           P[v * 3] = ox + x + 0.5 + nx * 0.5 + (tu[0] * su + tv[0] * sv) * 0.5;
-          P[v * 3 + 1] = y + 0.5 + ny * 0.5 + (tu[1] * su + tv[1] * sv) * 0.5;
+          P[v * 3 + 1] = oy + y + 0.5 + ny * 0.5 + (tu[1] * su + tv[1] * sv) * 0.5;
           P[v * 3 + 2] = oz + z + 0.5 + nz * 0.5 + (tu[2] * su + tv[2] * sv) * 0.5;
           C[v * 4] = rgb[c * 3] * lum[k];
           C[v * 4 + 1] = rgb[c * 3 + 1] * lum[k];
@@ -150,7 +153,7 @@ export function projectPoint(x: number, y: number, z: number, yaw: number, pitch
   return { x: x1, y: y * cp - z1 * sp, z: y * sp + z1 * cp };
 }
 
-/** 一个朝向的面在当前视角下的亮度（0–1，sRGB 感觉上的亮度）：环境光 + 漫反射，光从左上前方来；背对相机返回 -1（整组不画） */
+/** 一个朝向的面在当前视角下的亮度（0–1，sRGB 感觉上的亮度）：环境光 + 漫反射，光从左上前方来（跟着相机，不跟着模型转）；背对相机返回 -1（整组不画） */
 export function faceLight(dir: number, yaw: number, pitch: number, light: readonly [number, number, number], ambient: number, diffuse: number): number {
   const [nx, ny, nz] = DIRS[dir];
   const n = projectPoint(nx, ny, nz, yaw, pitch);

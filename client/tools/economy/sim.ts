@@ -7,9 +7,9 @@
 //   布置小空间（docs/01 4.21，config/decor.json）：功能开放后，每过一关和每天结束时，身上的钱扣掉留底（--decor-reserve，默认一件最贵道具的价）
 //   还够就买当前空间最便宜的下一件（先补空槽）。表里只有示例的 1 个空间：按 --decor-spaces（默认 6）个空间外推，
 //   后面的空间照最后一个的槽和样式、价格和奖励每个乘 --decor-growth（默认 1.3）；--no-decor 不买（对比用）
-// 关卡表按玩法块读 config/game/<玩法>/（环境变量 GAME，不给 = sort）
+// 关卡表按玩法块读 config/game/<玩法>/（环境变量 GAME，不给 = voxel，和 tools/level/common.ts 的 DEFAULT_GAME 一致）
 import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { CardDef, DecorConfig, DecorSpace, EconomyConfig } from '../../assets/scripts/core/config';
 import { levelFileName, type LevelKind } from '../../assets/scripts/core/gameplay';
@@ -32,7 +32,13 @@ const arg = (k: string, d: string): string => process.argv.find((a) => a.startsW
 const flag = (k: string): boolean => process.argv.includes(`--${k}`);
 const ecoPath = arg('eco', join(CONFIG, 'economy.json'));
 const eco = JSON.parse(readFileSync(resolve(ecoPath), 'utf8')) as EconomyConfig;
-const GAME_DIR = join(CONFIG, 'game', process.env.GAME || 'sort');
+const GAME_ID = process.env.GAME || 'voxel';
+const GAME_DIR = join(CONFIG, 'game', GAME_ID);
+// 关卡还没导入（新玩法刚接上）：说清楚再退出，不甩一屏报错
+if (!existsSync(join(GAME_DIR, 'levels.json'))) {
+  console.error(`玩法 ${GAME_ID} 还没有关卡索引（config/game/${GAME_ID}/levels.json）：先导入关卡再算账，或者 GAME=sort 借别的玩法块的关卡表先看个大概`);
+  process.exit(1);
+}
 const levels = JSON.parse(readFileSync(join(GAME_DIR, 'levels.json'), 'utf8')) as LevelIndex;
 const cards = (JSON.parse(readFileSync(join(CONFIG, 'cards.json'), 'utf8')) as { cards: CardDef[] }).cards;
 const kindOf = (file: number): LevelKind => levels.levels[file - 1]?.kind ?? 'normal';

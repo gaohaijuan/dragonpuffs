@@ -1,0 +1,14 @@
+{
+  "game": "voxel",
+  "total": 1,
+  "hardEvery": 4,
+  "bossEvery": 20,
+  "pace": {
+    "normal": 240,
+    "hard": 300,
+    "boss": 360
+  },
+  "levels": [
+    {"id":1,"kind":"normal","pass":0.99}
+  ]
+}

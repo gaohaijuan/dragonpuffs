@@ -128,6 +128,11 @@ const G = {
   hint: '<g><path d="M0 -92 A62 62 0 0 1 36 22 V46 H-36 V22 A62 62 0 0 1 0 -92 Z" fill="#fff"/><rect x="-32" y="56" width="64" height="16" rx="8" fill="#fff"/><rect x="-22" y="80" width="44" height="14" rx="7" fill="#fff"/><path d="M-18 -40 A26 26 0 0 1 10 -62" stroke="#ffd34d" stroke-width="12" fill="none" stroke-linecap="round"/></g>',
   rope: '<g><rect x="-90" y="-86" width="120" height="20" rx="10" fill="#fff"/><path d="M-30 -66 V70" stroke="#fff" stroke-width="18" stroke-linecap="round"/><circle cx="-30" cy="82" r="16" fill="#fff"/><path d="M58 -26 V54 M18 14 H98" stroke="#ffd34d" stroke-width="22" stroke-linecap="round"/></g>',
   fill: '<g><path d="M-80 0 H80 L62 86 H-62 Z" fill="#fff"/><rect x="-90" y="-14" width="180" height="26" rx="13" fill="#fff"/><path d="M0 -36 V-96 M-30 -66 L0 -98 L30 -66" fill="none" stroke="#ffd34d" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g>',
+  // 本作（voxel 玩法）的道具：点名（伸出食指的小手 + 闪光：巢里任意一条都能点）、加栖位（圆台 + 加号）；洗牌用上面的 shuffle
+  pick:
+    '<g><path transform="translate(-76 -96) scale(0.6)" d="M70 30 C70 10 104 10 104 30 V150 L120 110 C126 92 156 98 150 120 L150 132 C158 116 186 122 182 144 L182 156 C190 142 214 150 210 172 L196 250 C188 290 150 310 110 306 C70 302 46 280 36 250 L10 170 C4 150 30 138 44 156 L70 196 Z" fill="#fff"/>' +
+    '<path d="M0 -32 Q5 -5 32 0 Q5 5 0 32 Q-5 5 -32 0 Q-5 -5 0 -32 Z" transform="translate(54 -64)" fill="#ffd34d"/><path d="M0 -15 Q2 -2 15 0 Q2 2 0 15 Q-2 2 -15 0 Q-2 -2 0 -15 Z" transform="translate(-74 -44)" fill="#ffd34d"/></g>',
+  bay: '<g><path d="M-98 16 V44 C-98 68 -62 84 -26 84 C10 84 46 68 46 44 V16 Z" fill="#fff" fill-opacity="0.6"/><ellipse cx="-26" cy="16" rx="72" ry="34" fill="#fff"/><path d="M56 -92 V-24 M22 -58 H90" stroke="#ffd34d" stroke-width="22" stroke-linecap="round"/></g>',
 };
 
 /** 全部占位图标 */
@@ -185,6 +190,8 @@ export function iconPieces(t: Theme): Piece[] {
     ['skill_hint', 384, t.buttons.yellow, G.hint],
     ['skill_rope', 384, t.buttons.green, G.rope],
     ['skill_fill', 384, t.buttons.purple, G.fill],
+    ['skill_pick', 384, t.buttons.blue, G.pick],
+    ['skill_bay', 384, t.buttons.green, G.bay],
   ];
   for (const [name, size, color, glyph] of entries) {
     const [d, b] = badge(t, size, color, glyph);

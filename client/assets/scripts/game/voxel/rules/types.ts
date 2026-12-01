@@ -1,19 +1,28 @@
-// 体素收集玩法的数据结构（docs/01 第 1–3 节；玩法块，docs/gameplay-block.md）。纯类型 + 常量，不依赖引擎。
-// 规则一句话：把排在最前面的小车点进停靠位，它会自己收走模型上露在外面的同色方块；收满就走，全部收完过关；停靠位停满又没人收得动就卡住。
+// 体素射击解谜玩法的数据结构（docs/01 第 1–3 节；玩法块，docs/gameplay-block.md）。纯类型 + 常量，不依赖引擎。
+// 规则一句话：把每列最前面的炮台点进射击位，转动模型，炮台自动打掉看得见的同色方块；弹量打完就走，方块打光过关；射击位停满又谁都打不到就卡住。
 import type { LevelBase } from '../../../core/gameplay';
 
-/** 方块颜色最多几种（颜色编号 0–11，和主题表 pieces 的顺序一致；关卡里用 36 进制一位字符写） */
+/** 方块颜色最多几种（颜色编号 0–11，和主题表 pieces 的顺序一致；关卡里用一位字符写） */
 export const MAX_COLORS = 12;
 /** 模型每边最多几格（再大手机上方块太小，机器人量难度也慢） */
 export const MAX_SIDE = 24;
-/** 排队区最多几列 */
+/** 备选区最多几列 */
 export const MAX_COLS = 5;
-/** 停靠位：开局最多几个、加位道具和复活最多加到几个 */
+/** 射击位：开局默认几个、加位道具和复活最多加到几个 */
+export const DEFAULT_BAYS = 4;
 export const MAX_BAYS = 6;
-/** 一个小车最多收几块（再多一辆车收太久，糖画小蚂蚁的教训） */
-export const MAX_LOAD = 240;
+/** 一台炮台最多带多少发 */
+export const MAX_AMMO = 240;
 
-/** 体素格子：下标 (y * sz + z) * sx + x；-1 = 空，其余是颜色编号。y 朝上，y = 0 贴着转盘 */
+/** 视角按格数存（规则只认整数格，画面可以连续转）：绕竖轴一圈 48 格（一格 7.5°）；俯仰从 -45° 到 +75° 共 17 格 */
+export const YAW_STEPS = 48;
+export const PITCH_STEPS = 17;
+export const STEP_DEG = 7.5;
+export const PITCH_MIN_DEG = -45;
+/** 开局默认视角：斜着看两个侧面 + 顶面 */
+export const DEFAULT_VIEW: readonly [number, number] = [5, 10];
+
+/** 体素格子：下标 (y * sz + z) * sx + x；-1 = 空，其余是颜色编号。y 朝上 */
 export interface Grid {
   sx: number;
   sy: number;
@@ -21,10 +30,10 @@ export interface Grid {
   cells: Int8Array;
 }
 
-/** 排队区里的一辆小车：颜色、要收几块 */
+/** 备选区里的一台炮台：颜色、弹量 */
 export interface UnitDef {
   color: number;
-  load: number;
+  ammo: number;
 }
 
 export interface VoxelLevel extends LevelBase {
@@ -35,71 +44,79 @@ export interface VoxelLevel extends LevelBase {
    * 0–9 a–b = 颜色编号，. = 空
    */
   layers: string[][];
-  /** 排队区几列 */
+  /** 备选区几列 */
   cols: number;
-  /** 排队区的小车，一行一行排（第 i 个在第 i % cols 列）；每列最前面（下标最小）的那个能点 */
+  /** 备选区的炮台，一行一行排（第 i 个在第 i % cols 列）；每列最前面（下标最小）的那个能点 */
   queue: UnitDef[];
-  /** 开局几个停靠位 */
+  /** 开局几个射击位 */
   bays: number;
+  /** 这一关开不开「三台同色自动合并」 */
+  merge: boolean;
+  /** 开局视角 [转几格, 俯仰第几格] */
+  view: [number, number];
 }
 
-/** 场上的一辆小车（进了停靠位的） */
+/** 射击位上的一台炮台 */
 export interface Unit {
-  /** 编号：排队区里的下标；合并出来的大车从 1000 起 */
+  /** 编号：备选区里的下标；合并出来的从 1000 起 */
   id: number;
   color: number;
-  /** 还要收几块 */
-  left: number;
-  /** 几辆合成的（1 = 普通） */
+  /** 还剩几发 */
+  ammo: number;
+  /** 几台合成的（1 = 普通） */
   size: number;
 }
 
 export interface VoxelState {
   level: VoxelLevel;
   grid: Grid;
-  /** 每格：1 = 和外面连通的空格（方块挨着它就算露在外面） */
-  open: Uint8Array;
-  /** 每格：1 = 已经露在外面、进了待收堆（只进一次） */
-  seen: Uint8Array;
-  /** 每种颜色露在外面还没收的方块：按「先收哪块」排好的小顶堆（存的是先后名次） */
-  heaps: number[][];
-  /** 名次 → 格子下标（名次小的先收：上面的先收，同一层外圈的先收） */
-  order: Int32Array;
-  /** 格子下标 → 名次 */
-  rank: Int32Array;
   /** 每种颜色还剩几块 */
   left: number[];
   /** 一共还剩几块 */
   total: number;
-  /** 排队区每一列下一个能点的是第几个（这一列的第几辆） */
-  heads: number[];
-  /** 排队区每一列里还在的小车（借车道具会从中间拿走一辆）：存 queue 的下标 */
+  /** 备选区每一列里还在的炮台（存 queue 的下标，最前面的在 0） */
   lanes: number[][];
-  /** 停靠位（null = 空着） */
+  /** 射击位（null = 空着） */
   bays: (Unit | null)[];
-  /** 走过的每一步（撤销、续局都靠重放它） */
-  moves: number[];
-  /** 这一局一共收了几块 */
-  taken: number;
-  /** 下一辆合并车的编号 */
+  /** 当前视角（格） */
+  yaw: number;
+  pitch: number;
+  /** 打了几轮齐射、一共打掉几块、派了几台炮 */
+  ticks: number;
+  shots: number;
+  deploys: number;
+  /** 局面版本：方块、射击位、备选区一变就加一（看得见哪些方块的缓存按它失效） */
+  version: number;
+  /** 下一台合并炮台的编号 */
   nextId: number;
   revived: number;
+  /** 洗牌用的随机数状态（mulberry32），存在局面里 */
+  rng: number;
   status: 'playing' | 'won' | 'lost';
 }
 
-// ---- 一步怎么写成一个数（参考解、续局、撤销都存它）
-/** 点第 c 列最前面的小车：就是 c 本身（0–4） */
+// ---- 一步怎么写成一个数（参考解、机器人、续局都用它）
+/** 点第 c 列最前面的炮台：就是 c 本身（0–4） */
+/** 一轮齐射：每台炮台各打一发 */
+export const MOVE_TICK = 50;
+/** 自动瞄准打到停（机器人和参考解用）：反复转到最打得到的角度、齐射到谁都打不到为止 */
+export const MOVE_AUTO = 51;
+/** 加一个射击位（道具） */
 export const MOVE_BAY = 90;
-/** 复活给的停靠位 */
+/** 复活给的射击位 */
 export const MOVE_REVIVE = 91;
-/** 借车道具：把第 c 列第 k 辆（k ≥ 1，不是最前面的）直接叫出来 = MOVE_PICK + c * 64 + k */
-export const MOVE_PICK = 1000;
+/** 备选区洗牌（道具） */
+export const MOVE_SHUFFLE = 92;
+/** 转视角：MOVE_VIEW + 俯仰格 * 64 + 转格 */
+export const MOVE_VIEW = 100;
+/** 调炮道具：把第 c 列第 k 台（k ≥ 1，不是最前面的）直接叫出来 = MOVE_PICK + c * 64 + k */
+export const MOVE_PICK = 2000;
 
 export const isDeploy = (m: number): boolean => m >= 0 && m < MAX_COLS;
+export const isView = (m: number): boolean => m >= MOVE_VIEW && m < MOVE_VIEW + PITCH_STEPS * 64;
 export const isPick = (m: number): boolean => m >= MOVE_PICK;
+export const viewMove = (yaw: number, pitch: number): number => MOVE_VIEW + pitch * 64 + yaw;
 export const pickMove = (col: number, k: number): number => MOVE_PICK + col * 64 + k;
-export const pickCol = (m: number): number => Math.floor((m - MOVE_PICK) / 64);
-export const pickIndex = (m: number): number => (m - MOVE_PICK) % 64;
 
 /** 颜色编号 ↔ 关卡里的字符 */
 export const COLOR_CHARS = '0123456789ab';
@@ -107,4 +124,8 @@ export function colorOfChar(ch: string): number {
   if (ch === '.') return -1;
   const i = COLOR_CHARS.indexOf(ch.toLowerCase());
   return i >= 0 ? i : -2;
+}
+
+export function cellIndex(g: Grid, x: number, y: number, z: number): number {
+  return (y * g.sz + z) * g.sx + x;
 }

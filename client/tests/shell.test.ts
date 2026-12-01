@@ -1,6 +1,6 @@
 // 外壳的纯逻辑：主题表校验和配色计算、存档分块（外壳 / 玩法各带版本）、玩法接口的公共函数、数值表和像素图解析、关卡索引。
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { defaultKind, levelFileName, normalizeGameBlock, type GameSaveCodec } from '../assets/scripts/core/gameplay';
@@ -150,8 +150,13 @@ describe('数值表、像素图', () => {
 });
 
 describe('关卡索引', () => {
-  it('两个玩法块的 config/game/<玩法>/levels.json 都连续编号、每关文件都在', () => {
-    for (const g of ['sort', 'tapclear']) {
+  it('每个玩法块的 config/game/<玩法>/levels.json 都连续编号、每关文件都在', () => {
+    // 有哪些玩法块看目录（不写死）；刚接上、还没导入关卡的玩法块（没有 levels.json）先跳过
+    const games = readdirSync(join(CONFIG, 'game'), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && existsSync(join(CONFIG, 'game', d.name, 'levels.json')))
+      .map((d) => d.name);
+    assert.ok(games.length > 0, 'config/game/ 下一个带关卡索引的玩法块都没有');
+    for (const g of games) {
       const ix = levels(g);
       assert.deepEqual(validateIndex(ix), [], g);
       assert.equal(ix.game, g, '索引写的玩法 id 和目录一致');

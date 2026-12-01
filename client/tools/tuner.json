@@ -1,5 +1,5 @@
 {
-  "game": "腾达底座 · 排序玩法（GAME=tapclear 时是点消模板）",
+  "game": "voxel 玩法：转雕像、小龙喷方块（GAME=sort / tapclear 时是底座带的玩法块）",
   "_note": "game-tuner 配置（/home/dev/game-tuner/docs/PROTOCOL.md）。在 client/ 下跑：./run.sh tuner audit / check / report（等于 python3 /home/dev/game-tuner/game_tuner/tuner.py <子命令> -c tools/tuner.json）。252 重活限量：并行最多 4，开跑前可用内存 ≥ 8GB",
   "root": "..",
   "out": "build/tuner",

@@ -6,9 +6,12 @@ import { describe, it } from 'node:test';
 import type { PixelGrid } from '../assets/scripts/core/gameplay';
 import { PARK } from '../assets/scripts/core/sort/types';
 import { fromParams, fromPixels, parseLevel, PIXEL_MAX_COLS, rules, serialize, setGen, type SortGameLevel } from '../assets/scripts/game/sort/rules';
+import { selectGame } from '../tools/level/common';
 import { levelsFromCsv, levelsFromPng } from '../tools/level/import';
 import { CONFIG, ROOT, sortGen } from './helpers';
 
+// 导入工具按当前玩法块取规则；默认玩法块已经不是排序，这里点名
+selectGame('sort');
 setGen(sortGen());
 
 /** 按列给像素：每列从上往下，-1 = 空格 */

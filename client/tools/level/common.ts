@@ -1,8 +1,9 @@
 // 关卡工具的公共部分（导入、校验、挑候选、体检接入共用）：读写关卡文件和索引、找参考解、量通过率。
-// 和玩法无关：玩法的规则从玩法块的规则入口取（docs/gameplay-block.md）。仓库里有两个玩法块：
-//   sort      排序玩法（默认，果园 Flower Sort 的规则和关卡，config/game/sort/）
+// 和玩法无关：玩法的规则从玩法块的规则入口取（docs/gameplay-block.md）。仓库里有三个玩法块：
+//   voxel     本作的玩法（默认，转雕像、小龙喷同色方块，config/game/voxel/）
+//   sort      排序玩法（底座带来的，果园 Flower Sort 的规则和关卡，config/game/sort/）
 //   tapclear  点消示例（接新玩法的最小模板，config/game/tapclear/）
-// 用哪个：环境变量 GAME（./run.sh 的 --game 参数会设它），不给 = sort。
+// 用哪个：环境变量 GAME，不给 = DEFAULT_GAME（voxel）。
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,12 +12,17 @@ import { validateIndex, type LevelIndex } from '../../assets/scripts/core/levels
 import type { LevelsConfig } from '../../assets/scripts/core/sort/config';
 import { rules as sortRules, setGen } from '../../assets/scripts/game/sort/rules';
 import { rules as tapRules } from '../../assets/scripts/game/tapclear/rules/index';
+import { rules as voxelRules } from '../../assets/scripts/game/voxel/rules/index';
 
 export const CLIENT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 export const REPO = join(CLIENT, '..');
 
+/** 不给环境变量 GAME 时用哪个玩法块（run.sh、金币模拟的默认值和它一致） */
+export const DEFAULT_GAME = 'voxel';
+
 /** 玩法块登记表：新玩法在这里加一行（规则入口 + 题面文件写成一行还是缩进） */
 const GAMES: Record<string, { rules: () => GameRules<LevelBase, unknown, unknown>; compact: boolean }> = {
+  voxel: { rules: () => voxelRules as unknown as GameRules<LevelBase, unknown, unknown>, compact: false },
   sort: {
     rules: () => {
       setGen(JSON.parse(readFileSync(join(CLIENT, 'assets/resources/config/game/sort/gen.json'), 'utf8')) as LevelsConfig);
@@ -42,7 +48,7 @@ export function selectGame(id: string): void {
   LEVEL_DIR = join(GAME_CONFIG, 'levels');
   rules = GAMES[id].rules();
 }
-selectGame(process.env.GAME || 'sort');
+selectGame(process.env.GAME || DEFAULT_GAME);
 
 export function readIndex(): LevelIndex {
   if (!existsSync(INDEX)) return { game: rules.id, total: 0, hardEvery: 4, bossEvery: 20, pace: { normal: 120, hard: 150, boss: 180 }, levels: [] };

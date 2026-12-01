@@ -19,10 +19,10 @@
   "fastPause": [0.22, 0.38]
  },
  "tips": {
-  "_comment": "第几关开局弹玩法说明（文案键，逗号隔开；配图由玩法块 tipArt 画）。默认是排序玩法的",
-  "6": "TIP_HIDDEN",
-  "11": "TIP_LOCK",
-  "21": "TIP_LOCK_COUNT"
+  "_comment": "第几关开局弹玩法说明（关号 → 文案键，逗号隔开、按顺序一条条弹；配图问玩法块的 tipArt，没有就用星星）。设置里的「玩法说明」也按这张表列已经打到的关的说明；写在 \"0\" 下的只在那里列、开局不弹。本作（voxel 玩法）：第 1 关 点小龙上栖位、拖动转雕像；第 2 关 数字是还能喷几口；第 5 关 三条同色合成大龙",
+  "1": "TIP_VOX_DEPLOY,TIP_VOX_ROTATE",
+  "2": "TIP_VOX_AMMO",
+  "5": "TIP_VOX_MERGE"
  },
  "tutorial": {
   "delay": 0.4

@@ -1,14 +1,13 @@
 // 体素模型的 3D 显示：真 3D 网格放在界面树里（MeshRenderer + UIMeshRenderer，由界面相机按界面顺序画，弹窗、特效层照样盖在上面）。
-// 5 个朝向各一个动态网格、各一个材质：方块没了只重建网格（每帧最多一次）；转动只改节点角度和各朝向材质的亮度，不重传顶点。
-// 正交投影：模型坐标 → 界面坐标是一个固定公式（mesher.projectPoint），飞出去的方块、特效都按它算位置。
+// 6 个朝向各一个动态网格、各一个材质：方块没了只重建网格（每帧最多一次）；转动只改节点角度和各朝向材质的亮度，不重传顶点。
+// 正交投影：模型坐标 → 界面坐标是一个固定公式（mesher.projectPoint），子弹、特效都按它算位置。
+// 自己留一份格子（显示用）：规则层那边方块是当场没的，画面上要等子弹飞到才没，两边各记各的。
 import { Material, MeshRenderer, Node, Texture2D, UIMeshRenderer, UITransform, Vec3, Vec4, Layers, gfx, utils } from 'cc';
 import type { Mesh, primitives } from 'cc';
 import type { Grid } from '../rules/types';
 import { DIRS, buildFaces, emptyFaceMesh, faceLight, maxQuadsOf, projectPoint, type FaceMesh } from './mesher';
 
 export interface ModelLook {
-  /** 朝相机低头多少度（看得到顶面） */
-  pitch: number;
   /** 光从哪来（屏幕坐标：x 右、y 上、z 朝相机），环境光、漫反射 */
   light: [number, number, number];
   ambient: number;
@@ -24,16 +23,15 @@ export interface ModelLook {
 }
 
 export const DEFAULT_LOOK: ModelLook = {
-  pitch: 30,
-  light: [-0.5, 0.8, 0.62],
-  ambient: 0.5,
-  diffuse: 0.56,
-  ao: [0.6, 0.76, 0.9, 1],
+  light: [-0.45, 0.8, 0.6],
+  ambient: 0.74,
+  diffuse: 0.3,
+  ao: [0.7, 0.82, 0.93, 1],
   texSize: 32,
   bevel: 0.14,
   bevelLight: 1,
-  bevelDark: 0.74,
-  faceBase: 0.86,
+  bevelDark: 0.8,
+  faceBase: 0.9,
 };
 
 const RAD = Math.PI / 180;
@@ -83,34 +81,35 @@ function faceTexture(look: ModelLook): Texture2D {
 }
 
 export class VoxelModel {
-  /** 放模型的界面节点（位置 = 转盘中心，也就是模型底面的中心） */
+  /** 放模型的界面节点（位置 = 模型中心） */
   readonly node: Node;
   private readonly tilt: Node;
   private readonly spin: Node;
   private readonly faces: FaceNode[] = [];
   private readonly tex: Texture2D;
   private readonly rgb: number[];
+  /** 显示用的格子（自己的一份） */
+  private readonly grid: Grid;
   private yawDeg = 0;
+  private pitchDeg = 0;
   private dirty = true;
-  /** 正在飞走、由场地单独画的格子（网格里不画） */
-  readonly hidden: Uint8Array;
 
   /**
-   * @param cell 一格在界面上多大（设计单位）
+   * @param src 开局的格子（拷一份）
    * @param colors 调色板 0xRRGGBB
+   * @param cell 一格在界面上多大（设计单位）
    */
-  constructor(parent: Node, private readonly grid: Grid, colors: readonly number[], private cell: number, private readonly look: ModelLook = DEFAULT_LOOK) {
+  constructor(parent: Node, src: Grid, colors: readonly number[], private cell: number, private readonly look: ModelLook = DEFAULT_LOOK) {
     this.rgb = [];
     for (const c of colors) this.rgb.push(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
-    this.hidden = new Uint8Array(grid.cells.length);
+    this.grid = { sx: src.sx, sy: src.sy, sz: src.sz, cells: src.cells.slice() };
     this.node = this.uiNode('model', parent);
     this.tilt = this.uiNode('tilt', this.node);
     this.spin = this.uiNode('spin', this.tilt);
-    this.tilt.setRotationFromEuler(look.pitch, 0, 0);
     this.tilt.setScale(cell, cell, cell);
     this.tex = faceTexture(look);
     const scale = 1 / toLinear(look.faceBase);
-    const maxQuads = maxQuadsOf(grid);
+    const maxQuads = maxQuadsOf(src);
     for (let d = 0; d < DIRS.length; d++) {
       const node = this.uiNode(`face${d}`, this.spin);
       const mat = new Material();
@@ -128,7 +127,7 @@ export class VoxelModel {
       this.faces.push({ node, mr, mesh: null, shared: mat, mat: mr.getMaterialInstance(0) ?? mat, data: emptyFaceMesh(maxQuads), light: -2 });
     }
     this.flush();
-    this.setYaw(0);
+    this.setView(0, 0);
   }
 
   private uiNode(name: string, parent: Node): Node {
@@ -143,23 +142,30 @@ export class VoxelModel {
     return this.yawDeg;
   }
 
+  get pitch(): number {
+    return this.pitchDeg;
+  }
+
   get cellSize(): number {
     return this.cell;
   }
 
-  setCell(cell: number): void {
-    this.cell = cell;
-    this.tilt.setScale(cell, cell, cell);
+  /** 模型转起来最远伸到多远（格）：外接球半径 */
+  get radius(): number {
+    const g = this.grid;
+    return Math.hypot(g.sx, g.sy, g.sz) / 2;
   }
 
-  /** 转到多少度（绕竖轴）：只改节点角度和各朝向的亮度 */
-  setYaw(deg: number): void {
-    this.yawDeg = deg;
-    this.spin.setRotationFromEuler(0, deg, 0);
+  /** 转到这个角度（度；yaw 绕竖轴，pitch 朝相机低头）：只改节点角度和各朝向的亮度 */
+  setView(yawDeg: number, pitchDeg: number): void {
+    this.yawDeg = yawDeg;
+    this.pitchDeg = pitchDeg;
+    this.tilt.setRotationFromEuler(pitchDeg, 0, 0);
+    this.spin.setRotationFromEuler(0, yawDeg, 0);
     const L = this.look;
     for (let d = 0; d < this.faces.length; d++) {
       const f = this.faces[d];
-      const v = faceLight(d, deg * RAD, L.pitch * RAD, L.light, L.ambient, L.diffuse);
+      const v = faceLight(d, yawDeg * RAD, pitchDeg * RAD, L.light, L.ambient, L.diffuse);
       f.node.active = v >= 0 && f.data.indexCount > 0;
       if (v < 0 || Math.abs(v - f.light) < 0.002) continue;
       f.light = v;
@@ -168,19 +174,36 @@ export class VoxelModel {
     }
   }
 
-  /** 方块变了（少了、藏了）：下一次 flush 时重建网格 */
-  touch(): void {
+  /** 这一格还画着吗 */
+  has(i: number): boolean {
+    return this.grid.cells[i] >= 0;
+  }
+
+  /** 这一格的颜色（-1 = 空） */
+  colorAt(i: number): number {
+    return this.grid.cells[i];
+  }
+
+  /** 拿掉一格（下一次 flush 重建网格） */
+  remove(i: number): void {
+    if (this.grid.cells[i] < 0) return;
+    this.grid.cells[i] = -1;
     this.dirty = true;
   }
 
-  /** 每帧调一次：变过才重建（一帧里收走几块也只建一次） */
+  /** 整个换成这份格子（续局、复位） */
+  reset(src: Grid): void {
+    this.grid.cells.set(src.cells);
+    this.dirty = true;
+  }
+
+  /** 每帧调一次：变过才重建（一帧里打掉几块也只建一次） */
   flush(): void {
     if (!this.dirty) return;
     this.dirty = false;
-    const any = this.hidden.some((v) => v !== 0);
     for (let d = 0; d < this.faces.length; d++) {
       const f = this.faces[d];
-      buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, any ? this.hidden : null);
+      buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, null);
       const used = f.data.vertexCount;
       if (used === 0) {
         f.node.active = false;
@@ -209,7 +232,7 @@ export class VoxelModel {
   /** 模型里一个点（格子坐标，可以带小数）在父节点里的位置（界面坐标）和深度（越大越靠前） */
   place(x: number, y: number, z: number): { x: number; y: number; z: number } {
     const g = this.grid;
-    const p = projectPoint(x - g.sx / 2, y, z - g.sz / 2, this.yawDeg * RAD, this.look.pitch * RAD);
+    const p = projectPoint(x - g.sx / 2, y - g.sy / 2, z - g.sz / 2, this.yawDeg * RAD, this.pitchDeg * RAD);
     return { x: this.node.position.x + p.x * this.cell, y: this.node.position.y + p.y * this.cell, z: p.z };
   }
 

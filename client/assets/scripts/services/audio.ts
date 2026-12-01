@@ -45,6 +45,9 @@ const MAP: Record<string, string> = {
   hammer: 'blow',
   moves: 'unlock',
   revive: 'unlock',
+  // 本作的道具（道具生效时按道具 id 响，pages/flow.ts 的 payFor）：点名、加栖位；洗牌用上面的 shuffle
+  pick: 'hint',
+  bay: 'unlock',
 };
 
 /**

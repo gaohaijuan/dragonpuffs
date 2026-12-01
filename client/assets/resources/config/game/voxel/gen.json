@@ -1,0 +1,9 @@
+{
+  "_comment": "本作出题参数（tools/level/voxel/gen.ts 读，./run.sh level-gen）。每关一行：雕像在 tools/level/voxel/models.ts；cols 备选区几列、bays 栖位几个、merge 开不开三合一、cap 一条龙最多喷几口、bury 把后用的龙往前埋多少（0–1，越大越难）、pass 目标过关率（随手玩）。pace = 单局时长上限（秒）",
+  "pace": { "normal": 240, "hard": 300, "boss": 360 },
+  "hardEvery": 4,
+  "bossEvery": 20,
+  "levels": [
+    { "id": 1, "kind": "normal", "cols": 2, "bays": 4, "merge": false, "cap": 36, "minAmmo": 8, "bury": 0, "pass": 0.99, "coins": 20 }
+  ]
+}
