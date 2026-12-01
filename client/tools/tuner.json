@@ -1,6 +1,6 @@
 {
   "game": "voxel 玩法：转雕像、小龙喷方块（GAME=sort / tapclear 时是底座带的玩法块）",
-  "_note": "game-tuner 配置（/home/dev/game-tuner/docs/PROTOCOL.md）。在 client/ 下跑：./run.sh tuner audit / check / report（等于 python3 /home/dev/game-tuner/game_tuner/tuner.py <子命令> -c tools/tuner.json）。252 重活限量：并行最多 4，开跑前可用内存 ≥ 8GB",
+  "_note": "2026-12-02：去掉了「想清楚能过」（voxel 的高手机器人还不比随手玩强，量的是机器人不是关卡，docs/01 第 2 节）；单局时长按 gen.json 的 pace（普通 240、难关 300、超难 360 秒）；合并开着的放松关「乱点能过」超 50% 是有意的。game-tuner 配置（/home/dev/game-tuner/docs/PROTOCOL.md）。在 client/ 下跑：./run.sh tuner audit / check / report（等于 python3 /home/dev/game-tuner/game_tuner/tuner.py <子命令> -c tools/tuner.json）。252 重活限量：并行最多 4，开跑前可用内存 ≥ 8GB",
   "root": "..",
   "out": "build/tuner",
   "run": ["npx", "tsx", "tools/tuner/audit.ts", "part={part}/{parts}", "trials={trials}", "batch={batch}", ["only={only}"]],
@@ -17,9 +17,8 @@
       "above": 0.1,
       "by_role": { "learn": { "above": 1.0, "below": 0.15 } }
     },
-    { "name": "想清楚能过", "metric": "expert", "min": 0.6, "unless": { "role": "boss" } },
     { "name": "防无脑过关", "metric": "random", "max": 0.5, "roles": ["normal", "hard", "boss"], "if": { "n": { "min": 10 } } },
-    { "name": "单局时长", "metric": "seconds", "max": 150, "harder": "higher" }
+    { "name": "单局时长", "metric": "seconds", "max": 240, "by_role": { "hard": { "max": 300 }, "boss": { "max": 360 } }, "harder": "higher" }
   ],
   "rhythm": [
     { "type": "before", "metric": "casual", "role": "boss" },
