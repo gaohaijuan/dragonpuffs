@@ -262,7 +262,7 @@ PLIST
 }
 
 # Google Play 的上传密钥（docs/10 第 4 节）：签名配置写在 ~/.gradle/gradle.properties（不进仓库）。
-# 按项目分开：变量名带代号前缀（FLOWERSORT_RELEASE_STORE_FILE 等），一台 Mac 上几款游戏各用各的密钥；
+# 按项目分开：变量名带代号前缀（<代号大写>_RELEASE_STORE_FILE 等，代号 = game.json 的 codeName），一台 Mac 上几款游戏各用各的密钥；
 # 打包时把这款游戏的四项交给 Gradle（环境变量 ORG_GRADLE_PROJECT_RELEASE_*，比 gradle.properties 里不带前缀的全局项优先）。
 # 只有不带前缀的旧配置时照用，但会提醒（可能是别的项目的密钥），打完再核对证书指纹。
 # 第一次打 AAB 时没有就在这里生成：密码由用户自己输入，密钥文件放在仓库外面，提醒备份（丢了要找 Google 重置）

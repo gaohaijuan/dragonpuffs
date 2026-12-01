@@ -1,61 +1,67 @@
-# 果园集市 / Orchard Bazaar
+# 腾达底座 v3 / Tengda Base
 
-> 基于开发底座 [game-scaffold](https://github.com/crazyniu/game-scaffold) 做的游戏。开工步骤见 `docs/00-新游戏开工清单.md`，当前进度见 `docs/07-里程碑.md`。
+> 腾达游戏（郑州腾达游戏科技有限公司 / Tengda Games）的 Cocos 手游底座第 3 版。新游戏从这里开：步骤见 `docs/new-game.md`。
 >
-> - 来历：2026-11-29 起，代码换成用户之前做的同类游戏 Flower Sort（`flowersort2-main.zip`）的整套代码（玩法、160 关、特殊挑战、计时无尽、主题轮换、外围系统都照它），**只换画面**：画风是用户选定的「A 果园集市」（`art/briefs/orchard-reskin.md`，效果图 `art/raw/round4/A_orchard/`），花换成 10 种水果、花盆换成藤篮。规则、关卡和数值照 Flower Sort，不改
-> - 游戏名：**果园集市 / 果園集市 / Orchard Bazaar**（日文「果樹園マルシェ」、韩文「과수원 장터」，其余语言用英文名；商店标题拟用「Orchard Bazaar: Fruit Sort」）。2026-11-29 用户交给 AI 定，查过 Google Play 和 App Store（美、中、台、日、韩、英、德）没有同名应用，包名 `com.tengdagames.orchardbazaar` 未被占用；正式商标查询在上架前按 `docs/06` 做
-> - 代号：`starringcharge`（`game.json` 的 `codeName`，本项目原来的代号，和 Flower Sort 的 `flowersort` 分开，存档不串）
-> - **发布身份是本项目自己的**：用公司「郑州腾达游戏科技有限公司 / Tengda Games」的 Google Play 组织账号和 AdMob 账号（用户 2026-11-29 定用新账号、不和 Flower Sort 共用；公司账号现状见用户层技能 game-studio-pipeline 的 `references/00-company-accounts.md`）。包名按公司约定 `com.tengdagames.<英文名小写>`，到测试阶段建 Play 应用时再定（现在是占位）；AdMob 应用和广告位、Firebase、Play 游戏服务、上传密钥、商店文案都不沿用 Flower Sort 的（`dabudian.top.flowersort` 等）
-> - **开发流程照用户层技能 game-studio-pipeline**：简单活派 Windows Codex（gpt-6.2-astra，xhigh），复杂活自己做；每修一个问题升一个版本号，修完就提交、打包；测试与上架按它的 10 号分册走；本文件的规矩优先
-> - 一句话玩法：把挂在绳上的水果按颜色挪到对应的篮子下面，一根绳挂满自己颜色的水果就收成一篮，收够目标篮数过关（规则层仍叫花和盆，见 `docs/01` 第 1–3 节）
-> - 玩法资料：项目规则见 `docs/01-玩法与外围系统.md`，发行关卡花序见 `docs/campaign-flower-order.md`。
+> - 来历：2026-12-01 从果园集市（Orchard Bazaar，`/home/dev/orca/projects/claude-work/star-ring-mobile`）抽出来。**代码、系统、特效**照果园（规则层、出题器、连击、庆祝、结算原样搬，参数不动）；**界面部件和手感**照糖果屋（Sweet Candy House / Sweet Triple）实测的参数，做成主题表默认值（`docs/theme.md` 第 5 节）
+> - 代号 `tengdabase`、名字「腾达底座 / Tengda Base」、包名 `com.tengdagames.placeholder`、AdMob 测试值、法律网址 PLACEHOLDER：全是占位，新游戏第 1 步换（`docs/new-game.md`）
+> - 默认玩法块 **sort**（排序：把元素挪到同色的盆下面，一根绳挂满自己颜色就收一盆，收够过关；果园 Flower Sort 的规则和关卡）；另有 **tapclear**（点消，最小模板，写新玩法照它）。规则层仍叫花和盆（`docs/01` 第 1–3 节），界面文案叫糖果、罐子、串
+> - 开发流程照用户层技能 game-studio-pipeline；本文件的规矩优先
 
-竖屏休闲手游。一个仓库、一个主干出两端：Android 上 **Google Play**，iOS 上 **App Store**，都只上海外。界面、外围系统、平台层、打包、文档都已定版，新游戏照用，只换玩法、美术、数值和文案。
+竖屏休闲手游。一个仓库、一个主干出两端：Android 上 **Google Play**，iOS 上 **App Store**，都只上海外。外壳（界面、外围系统、平台层、打包、工具、文档）定版，新游戏只换**玩法块、主题表和图、数值、文案、身份**。
 
 ## 文档索引（动手前先读对应文档）
 
 | 文档 | 内容 |
 |---|---|
-| `docs/00-新游戏开工清单.md` | **做新游戏的步骤**：开仓库、改身份、换玩法、调数值、美术、文案、试玩、上架；底座里要换的占位图清单 |
-| `docs/01-玩法与外围系统.md` | 新游戏的玩法写在前三节（模板）；后面是底座自带的外围系统：金币、生命、技能、星级、宝箱、签到、任务、转盘、收藏、每日挑战、连击、关卡类型、广告位 |
-| `docs/02-玩法接入与关卡.md` | 示例玩法由哪几个文件组成、换成新玩法要遵守的接口和步骤、关卡可解；**关卡节奏与难度曲线**（前 20 关出完玩法、第 41 关起持平、新鲜感靠收集、关卡分批生成）、难度怎么量 |
+| `docs/new-game.md` | **从 v3 做新游戏的步骤**：身份、玩法、关卡、数值、主题和美术、文案、试玩、上架 |
+| `docs/gameplay-block.md` | **玩法块**：外壳和玩法的接口（`GameRules`、`GameplayModule`、`GameView`、`GameHost`），换玩法的 10 步，sort / tapclear 对照 |
+| `docs/theme.md` | **主题表**：`config/theme.json` 每个字段管什么、`./run.sh theme` 画哪些图、换主题的步骤、糖果屋实测参数 |
+| `docs/levels-format.md` | **数据格式**：玩法数值表 CSV、关卡 JSON、像素图 PNG、关卡索引、经济和界面数值表；`./run.sh level-import` |
+| `docs/polish.md` | **质感与动效**：材质（一个光源）、动效库（`ui/fx.ts` 一条主线）、反馈链、庆祝和结算、失败复活、自查清单、性能预算 |
+| `docs/00-新游戏开工清单.md` | 旧版清单，指向 `docs/new-game.md` |
+| `docs/01-玩法与外围系统.md` | 第 1–3 节是默认玩法（排序）的规则；后面是外围系统：金币、生命、技能、星级、宝箱、签到、任务、转盘、收藏、每日挑战、连击、关卡类型、广告位、可选系统 |
+| `docs/02-玩法接入与关卡.md` | 关卡节奏与难度曲线（前 20 关出完玩法、第 41 关起持平、新鲜感靠收集）、难度怎么量（机器人、level-pick、game-tuner） |
 | `docs/03-美术规范.md` | 画风要求、资源规格、Codex 出图流程、清晰度 |
 | `docs/04-技术架构.md` | 目录、分层、启动流程、平台层、存档、包体与加载 |
-| `docs/05-开发规范.md` | 代码、测试、CI、Git、性能、完成标准、Linux 开发机和 Mac 测试机的分工 |
+| `docs/05-开发规范.md` | 代码、测试、CI、Git、性能、完成标准、开发机分工 |
 | `docs/06-平台发布.md` | 两端资质、包体、合规、提审前检查 |
 | `docs/07-里程碑.md` | 新游戏的开发顺序和验收（模板） |
 | `docs/08-界面规格流程.md` | 新界面先写规格、后写代码；审查清单 |
-| `docs/09-界面设计系统.md` | **界面定版**：配色、字体、部件（`ui/kit.ts`）、外壳、主页 / 商城 / 地图 / 选关 / 任务 / 每日挑战 / 转盘 / 收藏 / 局内 / 结算 / 设置 / 弹窗的版式 |
-| `docs/10-开发底座.md` | 底座和游戏内容的分界、两端打包、`game.json`、广告开关、多语言、难度调试页 |
+| `docs/09-界面设计系统.md` | 界面定版：部件（`ui/kit.ts`）、外壳、各页和弹窗的版式 |
+| `docs/10-开发底座.md` | 底座和游戏内容的分界、两端打包、`game.json`、广告开关、多语言、Windows 网页构建 |
+| `docs/campaign-sort-order.md` | 排序玩法 160 关的元素顺序（发行线） |
 
 文档是唯一事实来源：改规则或数值时，先改文档再改代码，同一次提交里完成。
 
 ## 分工
 
 - **AI（Claude）**：全部代码、配置表、关卡工具、文档；写出图需求。
-- **Codex**：全部位图美术（角色、卡面、图标、场景、上架图）。AI 在 `art/briefs/` 写需求，Codex 产出到 `art/raw/`（流程 `docs/03` 第 5 节）。
+- **Codex**：全部位图美术（玩法元素、角色、图标、场景、上架图）。AI 在 `art/briefs/` 写需求，Codex 产出到 `art/raw/`（`docs/03` 第 5 节）。界面部件不找 Codex：主题表 + `./run.sh theme` 程序画。
 - **用户**：玩法和美术方向、界面验收、平台账号与资质、上架提交。
 
 ## 硬性约束
 
-1. **内容接入**：玩法以项目规格为准。关卡题面由项目出题器生成或项目自行设计。客户端按关卡文件开局。
+1. **外壳 / 玩法块分界**：外壳（`pages/`、`ui/`、`services/`、`core/meta/`、工具）不 import `game/`，只认 `ui/gameHost.ts` 的 `gameplay()`；换玩法 = 换 `game/<玩法>/` + `config/game/<玩法>/` + `Boot.ts` 的一行 import（`docs/gameplay-block.md`）。
 2. **引擎**：Cocos Creator 3.8.8 + TypeScript 严格模式，工程在 `client/`。界面全部由代码生成（`ui/kit.ts`），不拖 prefab。
-3. **分层**：`client/assets/scripts/core/` 是纯逻辑：不 import `cc`，不碰节点、存储、时间、`Math.random`（时间由调用方传入，随机用传入种子的 `Rng`）。依赖只能向下：`pages / game → ui → services → core`，`services → platform`。
+3. **分层**：`client/assets/scripts/core/` 是纯逻辑：不 import `cc`，不碰节点、存储、时间、`Math.random`（时间由调用方传入，随机用传入种子的 `Rng`）。依赖只能向下：`pages / game → ui → services → core`，`services → platform`。玩法块的规则层（`GameRules`）同样是纯逻辑，工具在 Node 里跑它。
 4. **平台隔离**：原生桥等平台调用只允许出现在 `client/assets/scripts/platform/`；其它代码走 `App.platform`，按能力（`hasCapability`）而不是按平台 id 分支。
-5. **数值不进代码**：关卡、经济、广告频控、界面手感全部放 `client/assets/resources/config/` 的 JSON。
-6. **文案不进代码**：玩家可见的文字都走 `tr('KEY')`；翻译在 `i18n/strings.csv`（每种语言一列），`node client/tools/i18n.mjs` 生成 `strings.json`；改了文案跑 `./run.sh font-subset`。
-7. **关卡必须可解**：进包的关卡都要过 `./run.sh level-verify`。
-8. **无自建服务器**：存档本地 + 平台云存档，排行榜用平台能力。
-9. **广告**：上架的版本有广告；不做内购。总开关 `game.json` 的 `ads.enabled`。iOS、Android 接 AdMob（真实广告位只有上架包 IPA、AAB 用，其它包用 Google 测试广告位）。界面按 `hasCapability('ads')` 决定入口在不在、按 `adsAvailable()` 决定能不能点。金币按「不看广告不够用，看广告加倍」设计。
-10. **语言**：App 带 12 种（英、简中、繁中、日、韩、德、法、西、葡（巴西）、意、俄、土耳其），见 `game.json` 的 `languages.app`。按系统语言选默认，设置里可换。**每种语言按当地休闲游戏的说法写，不直译**；字号不缩，放不下就改短（`docs/10` 第 8 节）。
-11. **界面不重新设计**：主页、商城、地图、局内、设置等的版式和组件照 `docs/09` 做，只换主题色、插画和文案；要改版式先问用户。
-12. **测试与 CI 从简**：只给 `core/` 的规则、关卡生成、外围系统和配置对齐写测试（`client/tests/`）；界面、服务、平台层不写单测。CI 只有一条 PR 流水线，三分钟内（`docs/05` 第 3、4 节），不加构建矩阵、覆盖率、界面自动化。
-13. **包体**：界面能用代码画的就不用图片；进包的 PNG 一律压成 256 色调色板（`./run.sh art-compress`，`check` 会查）。
-14. **两端一个仓库、一个主干**：不为平台开分支、不复制工程；平台差异只放 `platform/`、`client/native/engine/`、`game.json`（`docs/10` 第 1 节）。
+5. **数值不进代码**：关卡、经济、广告频控、界面手感全部放 `client/assets/resources/config/` 的 JSON；玩法的放 `config/game/<玩法>/`。
+6. **颜色和手感走主题表**：颜色、部件形状、按钮手感、弹窗动效只在 `config/theme.json`；改完 `./run.sh theme` 重画，`check` 查戳。
+7. **特效只有一条主线**：`ui/fx.ts`（果园原样）+ `ui/motion.ts`（弹簧、页面切换）；不另写粒子 / 震屏库（`docs/polish.md`）。
+8. **文案不进代码**：玩家可见的文字都走 `tr('KEY')`；翻译在 `i18n/strings.csv`（每种语言一列），`node client/tools/i18n.mjs` 生成 `strings.json`；改了文案跑 `./run.sh font-subset`。
+9. **关卡必须可解**：进包的关卡都要过 `./run.sh level-verify`。
+10. **无自建服务器**：存档本地 + 平台云存档，排行榜用平台能力。
+11. **广告**：上架的版本有广告；不做内购。总开关 `game.json` 的 `ads.enabled`。iOS、Android 接 AdMob（真实广告位只有上架包 IPA、AAB 用，其它包用 Google 测试广告位）。界面按 `hasCapability('ads')` 决定入口在不在、按 `adsAvailable()` 决定能不能点。金币按「不看广告不够用，看广告加倍」设计。
+12. **语言**：App 带 12 种（英、简中、繁中、日、韩、德、法、西、葡（巴西）、意、俄、土耳其），见 `game.json` 的 `languages.app`。**每种语言按当地休闲游戏的说法写，不直译**；字号不缩，放不下就改短（`docs/10` 第 8 节）。
+13. **界面不重新设计**：主页、商城、地图、局内、设置等的版式和组件照 `docs/09` 做，只换主题表、插画和文案；要改版式先问用户。
+14. **测试与 CI 从简**：只给 `core/` 的规则、关卡生成、外围系统、玩法块的规则层、导入工具和配置对齐写测试（`client/tests/`）；界面、服务、平台层不写单测。CI 只有一条 PR 流水线，三分钟内。
+15. **包体**：界面能用代码画的就不用图片；进包的 PNG 压成 256 色调色板（`./run.sh art-compress`，`check` 会查；程序画的部件和元素保持真彩）。
+16. **两端一个仓库、一个主干**：不为平台开分支、不复制工程；平台差异只放 `platform/`、`client/native/engine/`、`game.json`。
+17. **密钥和 Firebase 配置不进仓库**：签名密钥在 `C:\Vault\<代号>-PlaySigning\`，`google-services.json` 在 `C:\work\secrets\<代号>\`。
 
 ## 开发流程
 
-玩法先写进 `docs/01`、经用户确认 → 写纯逻辑和测试 → 接局内外壳 → 数值（先讲方案）→ 美术 → 文案 → 在 Mac 上试玩、截图审查 → 用户验收 → 打包上架。新界面先写 `docs/ux/` 规格（`docs/08`）。
+玩法先写进 `docs/01`、经用户确认 → 写规则层和测试 → 场地（玩法块界面）→ 关卡 → 数值（先讲方案）→ 主题表和美术 → 文案 → 试玩、截图审查 → 用户验收 → 打包上架。新界面先写 `docs/ux/` 规格（`docs/08`）。
 
 大改（难度、经济、核心规则）自己想清楚并核对合理，讲给用户，用户确认后才动手；关卡生成、校验、工具这类实现细节自己定、直接做。
 
@@ -63,39 +69,35 @@
 
 ```bash
 # Mac 上（需要 Cocos Creator 3.8.8）
-./run.sh                       # 拉最新代码 → 构建网页版 → 起本地服务 → 用独立 Chrome 窗口打开（试玩模式：金币、生命、技能加满，所有关都能点开，按关号开放的功能、技能、收藏册全部开着）
-./run.sh level 12              # 同上，直接进第 12 关
-./run.sh auto [起] [止]        # 机器人代打：过关自动下一关、输了重打
-./run.sh page shop             # 启动后直接打开某一页（shop、map、levels、tasks、daily、wheel、collect、lab…）
-./run.sh real                  # 按真实存档进度（可与上面连用：./run.sh real level 3）
-./run.sh serve                 # 不重新构建，打开上次的构建（后面同样可跟参数）
-./run.sh lan                   # 构建后服务开在内网，打印 http://<内网 IP>:8080/ 给手机和别的电脑测（8080 被别的游戏占着就自动换下一个空端口，以打印的为准）
-./run.sh editor                # 打开 Cocos Creator
-./run.sh cdp logs | eval '<表达式>' | shot <文件> | burst <目录> <张数> <间隔毫秒> | watch   # 读控制台、求值、截图、连拍、盯卡死
-./package.sh                   # 打包：1 iOS（Xcode 工程 / 模拟器 / 真机 / IPA / 装到手机 / 上传）· 2 Android（APK / AAB / 工程）· 3 网页版（docs/10 第 4 节）
+./run.sh                       # 拉最新代码 → 构建网页版 → 起本地服务 → 独立 Chrome 窗口打开（试玩模式：资源加满、所有关能点开）
+./run.sh level 12              # 直接进第 12 关
+./run.sh auto [起] [止]        # 机器人代打
+./run.sh page shop             # 启动后直接打开某一页
+./run.sh real                  # 按真实存档进度
+./run.sh serve | lan | editor  # 不重新构建 / 开到内网给别的设备测 / 打开 Cocos Creator
+./run.sh record 12 60 en       # 录广告视频素材：机器人快打，1080×1920 mp4 到 recordings/
+./run.sh cdp logs | eval '<表达式>' | shot <文件> | burst <目录> <张数> <间隔毫秒> | watch
+./package.sh                   # 打包：1 iOS · 2 Android · 3 网页版（docs/10 第 4 节）
 
-# Linux 上也能跑（Node 22+）
-./run.sh check                 # 类型检查 + .meta / 图片压缩 / 存档前缀检查 + 单测（和 CI 相同）
+# Linux 上（Node 22+）；GAME=tapclear 切到点消模板，默认 sort
+./run.sh check                 # 类型检查 + .meta / 图片压缩 / 主题戳 / 存档前缀检查 + 单测（和 CI 相同）
 ./run.sh test                  # 只跑单测
-./run.sh level-gen [起] [止]    # 按 config/levels.json 出题，写 config/levels/level_XXXX.json（结果要提交）
+./run.sh theme [--preview p]   # 按主题表重画全部部件和占位图（结果要提交）
+./run.sh level-gen [起] [止]    # 排序玩法出题（config/game/sort/gen.json → levels/、levels.json；结果要提交）
+./run.sh level-import <文件> [--pick] [--dry]   # 导入数值表 CSV / 关卡 JSON / 像素图 PNG（docs/levels-format.md）
+./run.sh level-pick [起] [止] [--probe]          # 按目标过关率挑摆法
 ./run.sh level-verify          # 全部关卡按参考解能过
-./run.sh eco-sim               # 金币的账：一天挣多少、花多少、看几次广告（--no-ads、--win=0.5 …）
-./run.sh native-apply          # 按 game.json 改写各平台构建配置和原生工程（打包时自动跑）
-./run.sh native-icons          # 从 art/approved/logo/logo_1024.png 生成各平台应用图标、iOS 启动屏、Windows 试玩包图标
-./run.sh meta                  # 给新资源补 .meta（结果要提交）
-./run.sh art-compress          # PNG 量化、背景音乐转 mp3
-./run.sh font-subset           # 按文案重新裁字体（要原字体，见 client/tools/font_subset.py）
+./run.sh tuner audit|check|report               # game-tuner 难度体检（client/tools/tuner.json）
+./run.sh eco-sim               # 金币的账（--no-ads、--win=0.5 …）
+./run.sh native-apply | native-icons | meta | art-compress | font-subset
 node client/tools/i18n.mjs     # strings.csv → strings.json
 ```
 
 ## 测试环境分工
 
-- **Linux 开发机只写代码**：构建、试玩、截图、界面验收、打包一律去 Mac 上做（Node 的检查、单测、关卡校验、金币模拟在 Linux 上跑）。用户的 Mac 是 Orca 环境 `Mac-Image-Worker`，AI 用 `orca` CLI 驱动，不需要用户手动操作（`docs/05` 第 9 节）。
-- **代码同步只走 git**：Linux 上提交并推送，Mac 上 `git checkout -- client && git pull --ff-only`（`./run.sh` 会自动做）。Mac 上除 git 同步、`./run.sh`、`./package.sh` 外不改文件、不装软件、不碰别的项目。
-- **交给用户测试**：Mac 上 `./run.sh lan`，把打印的内网地址发给用户；服务留着，用户说测完再关。测完关掉自己开的终端和试玩进程。
-- **win-orca（Windows）上的规矩**（主人 2026-11-30 定，同晚解除排队）：
-  - 打包不用排队拿锁；`tools/windows/heavy-lock.ps1` 现在只把打包进程降到 BelowNormal，不再拿 `buildlock`。
-  - 不抢主人桌面：能命令行构建就不开编辑器；模拟器、浏览器优先无窗口，要开窗口就最小化或放后台（主人 2026-12-01 放宽）；用完的浏览器、模拟器、后台进程都关掉，不留计划任务。
-- **252 上的重活限量**（主人 2026-12-01 定，基准 01；当天 26 个并行调关进程把 252 的 32GB 内存吃满、主人电脑瘫痪）：整个 252 同一时间只跑 1 个重活（game-tuner 体检 / 调关 `--parallel` 最多 4、无窗口浏览器批量截图或试玩、Cocos 网页导出、大批量出图后处理）；开跑前看可用内存 `awk '/MemAvailable/{print $2/1048576}' /proc/meminfo`，低于 8GB 就等别人跑完；跑完马上关浏览器、node 服务等子进程，不留常驻；内存每分钟记在 `/home/dev/memlog/`，卡了先看这里。不在 252 用无头 Chrome（软件渲染）长时间跑游戏。
-- **汇报**（主人 2026-12-01 定，去掉项目对话这一层）：直接对接主聊天「狗腿子」`orca_session_id:0339e04b-aba7-48fa-beae-55a44825c0fa`。不交日报——每天 9 点简报读工作记录（`orca worktree ps`），所以每段工作结束时最后一条回复写清：做了什么、结论、下一步。只有这些直接发主聊天（`orchestration send --type status`，一次写全、不等回复）：要花钱或主人本人 / 公司身份办的事；过审、被拒、政策警告、线上崩溃；上架后台操作、部署、跨项目协调；图标、商店图、关键美术要选图（附 Windows 文件夹或 252 路径，每轮最多 3 张）；派活写明“做完立刻报”的。修 bug、数值、排期、测试结论、送审前自查自己定；不回“收到”。win-orca 上测试可以开窗口，但要最小化或放后台、不抢主人焦点。
-- **测试**（主人 2026-11-30 定）：虚拟测试交给工具——关卡难度用 game-tuner 测全部关卡，功能靠自动测试（`./run.sh check`），不让 AI 一关关点着玩、不在电脑上长时间跑浏览器或模拟器。真玩只在红米上抽样：新手引导、第 1–3 关、每种新机制第一次出现的关、1 个困难关、中期和后期各 1 关；页面只点这次改过的和广告 / 同意 / 设置相关的。红米几个项目共用：用前确认没人在用，测完卸载 QA 包、恢复原状。报告一段话：抽了哪些、手感和问题、怎么修。
+- **Linux 开发机（252）写代码**：检查、单测、关卡工具、金币模拟、game-tuner 在这里跑。
+- **Windows（win-orca）网页构建 + Orca 浏览器点测**：代码走 git（Windows 那边把 252 当远程 fetch），`CocosCreator.exe --project <仓库>\client --build "configPath=<仓库>\client\build-config\web-mobile.json"`（退出码 36 = 成功，用真实盘符路径，不走联接），构建完 `git checkout -- client`；`node tools\windows\static-server.cjs <web 目录> <端口>` 隐藏窗口起服务，`orca tab create --environment win-orca …` 打开、`orca mouse` / `orca screenshot` / `orca eval` 点测，测完关标签、停服务（`docs/10` 第 4 节）。不抢主人桌面：能命令行就不开编辑器，窗口最小化或放后台，用完关掉。
+- **Mac（Mac-Image-Worker）**：iOS 打包、`./run.sh` 试玩；除 git 同步、`./run.sh`、`./package.sh` 外不改文件、不装软件。
+- **252 上的重活限量**（2026-12-01 定）：win-orca 和 252 是同一台机器（WSL），整台同一时间只跑 1 个重活（game-tuner 体检 / 调关 `--parallel` 最多 4、无窗口浏览器批量截图或试玩、Cocos 网页导出、大批量出图后处理）；开跑前看可用内存（`awk '/MemAvailable/{print $2/1048576}' /proc/meminfo`），低于 8GB 就等；跑完马上关浏览器、node 服务等子进程。内存每分钟记在 `/home/dev/memlog/`。
+- **测试**：关卡难度交给 game-tuner，功能靠 `./run.sh check`；不让 AI 一关关点着玩、不长时间跑浏览器或模拟器。真玩只在红米上抽样（新手引导、第 1–3 关、每种新机制第一关、一个难关、中后期各一关），用前确认没人在用，测完卸载 QA 包。
+- **汇报**：直接对接主聊天「狗腿子」；每段工作结束时最后一条回复写清做了什么、结论、下一步。要花钱、公司身份、过审 / 被拒、上架后台、跨项目协调、关键美术选图才直接发主聊天。

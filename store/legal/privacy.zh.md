@@ -1,8 +1,9 @@
-# 果园集市（Orchard Bazaar: Fruit Sort）隐私政策
+<!-- 底座占位（docs/new-game.md 第 8 步）：把【游戏名】【GAME NAME】【package】换成本作的，发布到工作室法律站后把网址填进 game.json 的 privacyPolicy / terms。 -->
+# 【游戏名】（【GAME NAME】）隐私政策
 
 Android 0.3.0（21）及以后版本 · 生效日期 2026 年 11 月 30 日
 
-本政策适用于 Google Play 上的《Orchard Bazaar: Fruit Sort》（果园集市），包名 `com.tengdagames.orchardbazaar`。运营方为郑州腾达游戏科技有限公司，在 Google Play 上显示为 Tengda Games。隐私联系邮箱：tengdagames@gmail.com。
+本政策适用于 Google Play 上的《【GAME NAME】》（【游戏名】），包名 `com.tengdagames.【package】`。运营方为郑州腾达游戏科技有限公司，在 Google Play 上显示为 Tengda Games。隐私联系邮箱：tengdagames@gmail.com。
 
 ## 本机存档
 
@@ -40,7 +41,7 @@ Android 0.3.0（21）及以后版本 · 生效日期 2026 年 11 月 30 日
 
 ## 儿童
 
-《果园集市》是面向所有人（包括儿童）的休闲益智游戏。因此，游戏在出现任何广告之前都会问每位玩家的年龄段，并把未满 18 岁的玩家一律按儿童处理：只展示 Google AdMob（经 Google Play 家庭计划自我认证的广告 SDK）的非个性化、G 级广告，不使用广告 ID，只有玩家自己点开的激励视频。对未满 18 岁的玩家，游戏不收集使用统计和崩溃报告；游戏没有应用内购买、聊天和账号，也不索取个人信息。如果你是家长或监护人，认为我们收到了你孩子的数据，请联系 tengdagames@gmail.com，我们会协助删除。
+《【游戏名】》是面向所有人（包括儿童）的休闲益智游戏。因此，游戏在出现任何广告之前都会问每位玩家的年龄段，并把未满 18 岁的玩家一律按儿童处理：只展示 Google AdMob（经 Google Play 家庭计划自我认证的广告 SDK）的非个性化、G 级广告，不使用广告 ID，只有玩家自己点开的激励视频。对未满 18 岁的玩家，游戏不收集使用统计和崩溃报告；游戏没有应用内购买、聊天和账号，也不索取个人信息。如果你是家长或监护人，认为我们收到了你孩子的数据，请联系 tengdagames@gmail.com，我们会协助删除。
 
 ## 你的权利与删除数据
 

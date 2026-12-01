@@ -3,8 +3,11 @@
 param(
     [Parameter(Mandatory)][string]$Aab,
     [Parameter(Mandatory)][string]$Out,
-    [string]$Vault = 'C:\Vault\OrchardBazaar-PlaySigning'
+    [string]$Vault = ''
 )
+# 密钥目录按代号分开（game.json 的 codeName），几款游戏各用各的
+$code = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot '..\..\game.json') | ConvertFrom-Json).codeName
+if (!$Vault) { $Vault = "C:\Vault\$code-PlaySigning" }
 $ErrorActionPreference = 'Stop'
 # 签名进程降到 BelowNormal（heavy-lock.ps1）
 . (Join-Path $PSScriptRoot 'heavy-lock.ps1')
@@ -13,7 +16,7 @@ Add-Type -AssemblyName System.Security
 function Invoke-Native([scriptblock]$b) { $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'; try { & $b } finally { $ErrorActionPreference = $old } }
 $jdk = @($env:JAVA_HOME, 'C:\Android\jdk\jdk-17.0.21+9', 'C:\work\android\jdk\jdk-17.0.21+9') | Where-Object { $_ -and (Test-Path (Join-Path $_ 'bin\jarsigner.exe')) } | Select-Object -First 1
 if (!$jdk) { throw '找不到 JDK（jarsigner）' }
-$p12 = Join-Path $Vault 'orchardbazaar-upload.p12'
+$p12 = Join-Path $Vault "$code-upload.p12"
 $dp = Join-Path $Vault 'passphrase.dpapi'
 if (!(Test-Path $p12) -or !(Test-Path $dp)) { throw "没有上传密钥：$Vault" }
 if (!(Test-Path $Aab)) { throw "没有 AAB：$Aab" }

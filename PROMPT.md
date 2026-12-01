@@ -1,13 +1,13 @@
 # 新游戏提示词
 
-做新游戏时，把下面「提示词」整段复制给 AI（Claude Code、Codex 等），把 `【】` 里的内容换成这款游戏的。AI 会从这个仓库克隆出新仓库，读完文档，按 `docs/00-新游戏开工清单.md` 一步步做。
+做新游戏时，把下面「提示词」整段复制给 AI（Claude Code、Codex 等），把 `【】` 里的内容换成这款游戏的。AI 会从这个仓库克隆出新仓库，读完文档，按 `docs/new-game.md` 一步步做。
 
 ---
 
 ## 提示词（复制这一段）
 
 ```text
-我们要做一款新的竖屏休闲手游，基于开发底座 https://github.com/crazyniu/game-scaffold 来做（不要在底座仓库里改）。
+我们要做一款新的竖屏休闲手游，基于腾达底座 v3（【底座仓库地址】）来做（不要在底座仓库里改）。
 
 新游戏：
 - 名字：【中文名 / 英文名】
@@ -21,10 +21,10 @@
 
 请这样做：
 1. 克隆底座到新目录，换成新仓库的远程地址，先跑 `cd client && npm ci && cd .. && ./run.sh check` 确认底座是好的。
-2. 依次读 CLAUDE.md、docs/00-新游戏开工清单.md、docs/02-玩法接入与关卡.md、docs/09-界面设计系统.md、docs/01-玩法与外围系统.md，其余文档用到时再读。
-3. 按 docs/00 的步骤做：先改身份（game.json、代号、CLAUDE.md、README），然后把玩法规则写进 docs/01 第 1–3 节给我确认；我确认以后再换玩法代码。
+2. 依次读 CLAUDE.md、docs/new-game.md、docs/gameplay-block.md、docs/theme.md、docs/levels-format.md、docs/polish.md，其余文档用到时再读。
+3. 按 docs/new-game.md 的步骤做：先改身份（game.json、代号、CLAUDE.md、README），然后把玩法规则写进 docs/01 第 1–3 节给我确认；我确认以后再换玩法代码。
 4. 界面、外围系统（金币、生命、技能、签到、任务、转盘、收藏、每日挑战、连击、商城、地图、设置、结算）、平台层、打包脚本都照底座用，不重写、不重新设计版式；要改先问我。
-5. 数值（经济、难度）先讲方案、跑 ./run.sh eco-sim 给我看，我确认再改。美术写出图需求给 Codex，占位图按 docs/00 第 5 步的清单全部换掉。
+5. 数值（经济、难度）先讲方案、跑 ./run.sh eco-sim 给我看，我确认再改。主题表（config/theme.json）换成新画风的颜色、./run.sh theme 重画部件；玩法元素、图标、背景写出图需求给 Codex，按 docs/new-game.md 第 5 步的清单换掉占位。
 6. 每一步做完跑 ./run.sh check；能在 Mac 上试玩时用 ./run.sh lan 把内网地址发给我测。
 7. 回复用中文；每次汇报末尾写「还有哪些没处理」。
 ```
@@ -34,16 +34,16 @@
 ## 只换皮（玩法不变）时用这一段
 
 ```text
-基于 https://github.com/crazyniu/game-scaffold 做一款换皮游戏：玩法就用底座的示例玩法（三消取块），只换主题、美术、名字和文案。
+基于腾达底座 v3 做一款换皮游戏：玩法就用底座的默认玩法块 sort（排序），只换主题表、玩法元素的图、名字和文案。
 名字【】，代号【】，主题【】，新仓库【】，包名前缀【】。
-按 docs/00-新游戏开工清单.md 做，跳过第 2、3 步（玩法不变），其余照做；先读 CLAUDE.md。回复用中文。
+按 docs/new-game.md 做，第 2 步只换元素的叫法、第 3 步沿用排序的关卡，其余照做；先读 CLAUDE.md。回复用中文。
 ```
 
 ## 给底座本身加功能时用这一段
 
 ```text
-在开发底座 https://github.com/crazyniu/game-scaffold 本身上改：【要加的通用功能或要修的 bug】。
-先读 CLAUDE.md 和 docs/10-开发底座.md 第 2 节（哪些是底座），改完同步更新相关文档，./run.sh check 通过后开 PR。
+在腾达底座 v3 本身上改：【要加的通用功能或要修的 bug】。
+先读 CLAUDE.md、docs/gameplay-block.md（外壳和玩法块的分界），改完同步更新相关文档，./run.sh check 通过后提交。
 ```
 
 ---

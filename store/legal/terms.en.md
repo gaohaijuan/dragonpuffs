@@ -1,8 +1,9 @@
-# Orchard Bazaar: Fruit Sort Terms of Service
+<!-- 底座占位（docs/new-game.md 第 8 步）：把【游戏名】【GAME NAME】【package】换成本作的，发布到工作室法律站后把网址填进 game.json 的 privacyPolicy / terms。 -->
+# 【GAME NAME】 Terms of Service
 
 Effective 29 November 2026
 
-These terms apply to Orchard Bazaar: Fruit Sort ("the game") on Google Play, operated by 郑州腾达游戏科技有限公司 (Tengda Games). By playing, you agree to these terms and to our [Privacy Policy](../../privacy/en/).
+These terms apply to 【GAME NAME】 ("the game") on Google Play, operated by 郑州腾达游戏科技有限公司 (Tengda Games). By playing, you agree to these terms and to our [Privacy Policy](../../privacy/en/).
 
 ## Playing the game
 

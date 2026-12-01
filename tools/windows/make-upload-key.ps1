@@ -1,7 +1,9 @@
 ﻿# 生成 Google Play 上传密钥（只跑一次）：随机密码用 DPAPI（当前 Windows 用户）加密保存，密码不打印、不落明文。
-# 放在 C:\Vault\OrchardBazaar-PlaySigning\：orchardbazaar-upload.p12、passphrase.dpapi、upload-cert.der。
+# 放在 C:\Vault\<代号>-PlaySigning\（代号 = game.json 的 codeName）：<代号>-upload.p12、passphrase.dpapi、upload-cert.der。
 # 已经有密钥（.p12）就停下，不覆盖（覆盖会让 Play 上已登记的上传证书对不上）；只有密码文件没有 .p12 = 上次没生成成功，重新生成。
-param([string]$Vault = 'C:\Vault\OrchardBazaar-PlaySigning')
+param([string]$Vault = '')
+$code = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot '..\..\game.json') | ConvertFrom-Json).codeName
+if (!$Vault) { $Vault = "C:\Vault\$code-PlaySigning" }
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Security
 # keytool / jarsigner 把提示写到 stderr：Windows PowerShell 5 在 Stop 下会把它当错误中断，调原生命令时改成 Continue、只看退出码
@@ -9,7 +11,7 @@ function Invoke-Native([scriptblock]$b) { $old = $ErrorActionPreference; $ErrorA
 $jdk = @($env:JAVA_HOME, 'C:\Android\jdk\jdk-17.0.21+9', 'C:\work\android\jdk\jdk-17.0.21+9') | Where-Object { $_ -and (Test-Path (Join-Path $_ 'bin\keytool.exe')) } | Select-Object -First 1
 if (!$jdk) { throw '找不到 JDK（keytool）' }
 $keytool = Join-Path $jdk 'bin\keytool.exe'
-$p12 = Join-Path $Vault 'orchardbazaar-upload.p12'
+$p12 = Join-Path $Vault "$code-upload.p12"
 $dp = Join-Path $Vault 'passphrase.dpapi'
 $der = Join-Path $Vault 'upload-cert.der'
 if (Test-Path $p12) { throw "已经有上传密钥：$Vault（不覆盖）" }

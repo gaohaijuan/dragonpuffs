@@ -1,8 +1,9 @@
-# 果园集市（Orchard Bazaar: Fruit Sort）用户协议
+<!-- 底座占位（docs/new-game.md 第 8 步）：把【游戏名】【GAME NAME】【package】换成本作的，发布到工作室法律站后把网址填进 game.json 的 privacyPolicy / terms。 -->
+# 【游戏名】（【GAME NAME】）用户协议
 
 生效日期 2026 年 11 月 29 日
 
-本协议适用于 Google Play 上的《Orchard Bazaar: Fruit Sort》（果园集市，下称「游戏」），运营方为郑州腾达游戏科技有限公司（Tengda Games）。开始游玩即表示你同意本协议和我们的[隐私政策](../../privacy/zh/)。
+本协议适用于 Google Play 上的《【GAME NAME】》（【游戏名】，下称「游戏」），运营方为郑州腾达游戏科技有限公司（Tengda Games）。开始游玩即表示你同意本协议和我们的[隐私政策](../../privacy/zh/)。
 
 ## 游玩
 

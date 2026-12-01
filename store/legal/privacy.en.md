@@ -1,8 +1,9 @@
-# Orchard Bazaar: Fruit Sort Privacy Policy
+<!-- 底座占位（docs/new-game.md 第 8 步）：把【游戏名】【GAME NAME】【package】换成本作的，发布到工作室法律站后把网址填进 game.json 的 privacyPolicy / terms。 -->
+# 【GAME NAME】 Privacy Policy
 
 Android 0.3.0 (21) and later · Effective 30 November 2026
 
-This policy covers Orchard Bazaar: Fruit Sort on Google Play, package `com.tengdagames.orchardbazaar`. The operator is 郑州腾达游戏科技有限公司, listed on Google Play as Tengda Games. Our privacy contact is tengdagames@gmail.com.
+This policy covers 【GAME NAME】 on Google Play, package `com.tengdagames.【package】`. The operator is 郑州腾达游戏科技有限公司, listed on Google Play as Tengda Games. Our privacy contact is tengdagames@gmail.com.
 
 ## Game saves on your device
 
@@ -40,7 +41,7 @@ The game does not ask for or collect your name, email address, phone number, con
 
 ## Children
 
-Orchard Bazaar is a casual puzzle game for a general audience, including children. Because of that, the game asks every player their age group before any ad and treats every player under 18 as a child for ads: only non-personalised, G-rated ads from Google AdMob (a Google Play Families self-certified ads SDK), no advertising ID, and only rewarded videos the player taps to watch. For players under 18 the game collects no usage statistics and no crash reports, has no in-app purchases, no chat and no account, and asks for no personal information. If you are a parent or guardian and believe we have received data about your child, contact tengdagames@gmail.com and we will help delete it.
+【GAME NAME】 is a casual puzzle game for a general audience, including children. Because of that, the game asks every player their age group before any ad and treats every player under 18 as a child for ads: only non-personalised, G-rated ads from Google AdMob (a Google Play Families self-certified ads SDK), no advertising ID, and only rewarded videos the player taps to watch. For players under 18 the game collects no usage statistics and no crash reports, has no in-app purchases, no chat and no account, and asks for no personal information. If you are a parent or guardian and believe we have received data about your child, contact tengdagames@gmail.com and we will help delete it.
 
 ## Your rights and deleting data
 

@@ -164,8 +164,8 @@ try {
     & node "$buildRoot\tools\native\apply.mjs"
     if ($LASTEXITCODE -ne 0) { throw 'apply.mjs 拒绝构建，请检查以上配置错误' }
     # Firebase 客户端配置不进仓库（工作室基线第 22 条），从本机密钥目录拷进这次构建，结束时删掉
-    $gsSource = 'C:\work\secrets\orchard-bazaar\google-services.json'
-    if (!(Test-Path -LiteralPath $gsSource)) { throw "缺 $gsSource（Firebase 项目 orchard-bazaar 的 google-services.json，含正式包和 .qa 包）" }
+    $gsSource = "C:\work\secrets\$($game.codeName)\google-services.json"
+    if (!(Test-Path -LiteralPath $gsSource)) { throw "缺 $gsSource（本作 Firebase 项目的 google-services.json，含正式包和 .qa 包；不进仓库，docs/new-game.md 第 1 步）" }
     $gsCopy = Join-Path $client 'native\engine\android\app\google-services.json'
     Copy-Item -LiteralPath $gsSource -Destination $gsCopy -Force
 
@@ -216,7 +216,7 @@ try {
     } finally { Pop-Location }
 
     Step '6 检查产物和合并清单'
-    $name = "orchardbazaar-v$($game.version)"
+    $name = "$($game.codeName)-v$($game.version)"
     $evidence = "$out\evidence\manifest_$Mode.xml"
     if ($Mode -eq 'qa') {
         $artifact = One-File "$proj\build\*\outputs\apk\debug\*.apk"
