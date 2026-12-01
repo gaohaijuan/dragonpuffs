@@ -7,7 +7,8 @@ import { hasFrame } from '../../../ui/res';
 import { intCol } from '../../../ui/theme';
 
 /** 数字：白字、深藏青描边，12 种颜色的身体上都读得清（docs/11 第 1 节第 4 条） */
-const NUM_INK = new Color(255, 255, 255, 255);
+// 255,255,254 而不是纯白：弹窗的浅底上纯白字会被换成深色字（kit 的墨色替换），单位数字不能跟着变
+const NUM_INK = new Color(255, 255, 254, 255);
 const NUM_EDGE = new Color(36, 30, 72, 255);
 
 export function unitFrame(color: number): string {

@@ -26,7 +26,13 @@ import * as Wheel from '../assets/scripts/core/meta/wheel';
 import { Rng } from '../assets/scripts/core/rng/rng';
 import { ads, adsWithInterstitial, cards, eco as loadEco, fresh, ui } from './helpers';
 
-const ECO = loadEco();
+// 外围系统的逻辑照底座的开放关测：本作首发关掉的（economy.json 写 99999，docs/11 第 5 节）在这里还原成底座的值，系统以后打开时仍然对
+const BASE_UNLOCK: Record<string, number> = { album: 8, wheel: 10, tasks: 11, daily: 20, decor: 6 };
+const ECO = (() => {
+  const e = loadEco();
+  for (const [k, v] of Object.entries(BASE_UNLOCK)) if ((e.features[k] ?? 0) >= 9999) e.features[k] = v;
+  return e;
+})();
 const CARDS = cards();
 const NOW = 3_000_000;
 const DAY = 100;

@@ -64,7 +64,11 @@ levels/<玩法>/                      给主人填的样例：数值表 params.c
 | `createView(host, level)` | 建场地 |
 | `goalsOf(level)` | 开局目标（顶栏目标面板）；空数组 = 玩法自己在场地里画目标 |
 | `resultItems?(view)` | 结算页飞上花环的东西（图键）；不给 = 用金币 |
-| `homeHero(parent, w, h)` | 首页中间的主视觉（用玩法元素拼一小幅会动的画） |
+| `homeHero(parent, w, h, level?)` | 首页中间的主视觉（用玩法元素拼一小幅会动的画；level = 下一关，全部通关时不给） |
+| `resultHero?(parent, w, h, level)` | 可选：结算页中间的主视觉（代替吉祥物和花环图，收成照样飞上弧线） |
+| `backdrop?(parent, w, h, kind)` | 可选：局内和首页的背景（docs/11 第 2 节：深、静、暗角）；不给 = 主题表背景 |
+| `GameView.doneRatio?()` | 可选：完成了几成（失败弹窗的「已经完成 N%」） |
+| `GameHost.requestSkill(id)` | 场地里点了锁着的栖位这类东西时，按道具栏的规矩用一次道具 |
 | `tipArt(parent, key)` | 玩法说明弹窗（`TIP_<键>`）的配图 |
 | `loseKey` / `reviveKey` | 失败原因、复活说明的文案键 |
 

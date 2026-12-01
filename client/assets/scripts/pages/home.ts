@@ -30,6 +30,8 @@ import { confettiInts, intCol } from '../ui/theme';
  * 入口：左右各一列贴着屏幕边，每个入口是同样大的半透明白格子，图标放在格子里，格子下沿压一块蓝色标签牌。
  * 入口和展示区的大小定过：入口再多、展示的东西再多就挤
  */
+/** economy.json 的 features 里写到这个数以上 = 首发不做，首页不显示入口 */
+const FEATURE_OFF = 9999;
 const ENTRY_TILE = 112;
 const ENTRY_ICON = 90;
 const LABEL_W = 132; // 0.4.0 换粗体字后英、德文「Challenge」差 3 像素放不下，放宽 8
@@ -100,7 +102,10 @@ export class HomePage extends Page {
     // 背景：主题表的首页背景（images.homeBg），比屏幕大一圈，慢慢漂（show 里起动画）
     const bgH = Math.max(Screen.H, Screen.W * 1.5) * 1.08;
     this.bg = box('bgHolder', root, Screen.W, Screen.H);
-    lazyImg(this.bg, App.config.theme.images.homeBg ?? 'bg/home', (bgH * 1024) / 1536, bgH);
+    // 玩法块画了局内背景就用同一个（docs/11 第 5 节：首页和局内同一个舞台），没有就用主题表的首页背景
+    const mod = gameplay();
+    if (mod.backdrop) mod.backdrop(this.bg, Screen.W * 1.08, bgH, 'normal');
+    else lazyImg(this.bg, App.config.theme.images.homeBg ?? 'bg/home', (bgH * 1024) / 1536, bgH);
     this.light = box('light', root, Screen.W, Screen.H);
     this.particles = box('particles', root, Screen.W, Screen.H);
     // 「开始」在最下面；顶栏和它之间是入口和光球
@@ -120,6 +125,9 @@ export class HomePage extends Page {
       { id: 'album', feature: 'album', icon: 'icon/tab_collect', name: 'H_FEAT_COLLECTION', open: () => ui.go('collect') },
       { id: 'tasks', feature: 'tasks', icon: 'icon/tab_tasks', name: 'UI_TAB_TASKS', open: () => ui.go('tasks') },
     ];
+    // 首发不做的功能（economy.json 的 features 写 ≥ 9999）整个不显示，不画灰锁（docs/11 第 5 节）
+    const shown = (d: EntryDef): boolean => d.feature === null || Features.unlockLevel(App.config.eco, d.feature) < FEATURE_OFF;
+    for (const list of [left, right]) for (let i = list.length - 1; i >= 0; i--) if (!shown(list[i])) list.splice(i, 1);
     const x0 = Screen.W / 2 - ENTRY_MARGIN - LABEL_W / 2;
     // 中间（docs/ux/home.md）：顶上游戏 logo（宽 420）；两列入口挪到 logo 下面；中间放玩法块的主视觉
     const logoW = Math.min(420, Screen.W - 2 * (ENTRY_MARGIN + LABEL_W) - 10);
@@ -148,11 +156,12 @@ export class HomePage extends Page {
     this.levelsKey(root, startX + startW / 2 + START_GAP + LEVELS_W / 2, btnY);
     this.settingsKey(root, startX - startW / 2 - START_GAP - LEVELS_W / 2, btnY);
     const row = this.start.node.getChildByName('row') as Node;
-    const play = text(row, tr('UI_PLAY'), 66);
-    at(play.node, 0, 22);
-    fit(play, startW - 80, 66, 40);
-    this.levelLabel = text(row, '', 30, { color: hex('#E9FFE0') });
-    at(this.levelLabel.node, 0, -38);
+    // 大字是「第 N 关」（docs/11 第 5 节），小字「开始」；待机轻轻呼吸
+    this.levelLabel = text(row, '', 64);
+    at(this.levelLabel.node, 0, 18);
+    const play = text(row, tr('UI_PLAY'), 30, { color: hex('#E9FFE0') });
+    at(play.node, 0, -40);
+    fit(play, startW - 80, 30, 20);
     // 难关、超难关的小牌子在 refresh 里按当前关挂上（宽度跟着字走，右边缘不动，不缩字）
     this.startW = startW;
   }
@@ -214,7 +223,9 @@ export class HomePage extends Page {
     // 主视觉每次进主页重新拼一次（入场动画重播）
     this.hero?.destroy();
     const hb = this.heroBox;
-    this.hero = gameplay().homeHero(this.node, hb.w, Math.min(hb.h, hb.w * 1.1));
+    const lvl = App.save.data.level;
+    const done = Meta.allCleared(lvl, App.config.levelCount);
+    this.hero = gameplay().homeHero(this.node, hb.w, Math.min(hb.h, hb.w * 1.1), done ? undefined : lvl);
     at(this.hero, hb.x, hb.y);
     this.hero.setSiblingIndex(this.particles.getSiblingIndex() + 1);
     // 背景慢慢漂（很慢、幅度很小：只是让画面不死）
@@ -381,9 +392,11 @@ export class HomePage extends Page {
     const lvl = App.save.data.level;
     const cleared = Meta.allCleared(lvl, App.config.levelCount);
     this.levelLabel.string = cleared ? tr('UI_ALL_CLEAR') : tr('UI_LEVEL', lvl);
+    fit(this.levelLabel, this.startW - 60, 64, 36);
     // 难关、超难关：开始键右上角压一块同色小牌子（火苗「困难」/ 闪电「超难」，docs/09）；全部通关不挂
     const kind = cleared ? 'normal' : levelKind(lvl);
-    this.start.setColor('green');
+    // 按钮颜色跟下一关难度：普通绿、难关红、超难紫（docs/11 第 5 节）
+    this.start.setColor(kind === 'boss' ? 'purple' : kind === 'hard' ? 'red' : 'green');
     this.tag?.destroy();
     this.tag = null;
     if (kind !== 'normal') {

@@ -119,8 +119,10 @@ export interface GameplayModule {
    * kind 是这一关的类型（难关偏红、超难偏紫）。不给 = 用主题表的首页背景 + 压暗
    */
   backdrop?(parent: Node, w: number, h: number, kind: LevelKind): Node;
-  /** 首页中间的主视觉（代替原来首页画的花）：玩法块用自己的元素拼一小幅会动的画 */
-  homeHero(parent: Node, w: number, h: number): Node;
+  /** 首页中间的主视觉（代替原来首页画的花）：玩法块用自己的元素拼一小幅会动的画；level = 下一关（全部通关时不给） */
+  homeHero(parent: Node, w: number, h: number, level?: number): Node;
+  /** 结算页中间的主视觉（docs/11 第 3 节：完成的作品慢慢转）；不给 = 结算页照旧画花环 */
+  resultHero?(parent: Node, w: number, h: number, level: number): Node;
   /** 玩法说明弹窗里的配图（TIP_<键>）；没有返回 null */
   tipArt(parent: Node, key: string): Node | null;
   /** 失败原因的文案键（UI_LOSE_<REASON>）和复活说明（REVIVE_<REASON>） */

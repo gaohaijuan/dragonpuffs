@@ -12,6 +12,7 @@ import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
 import * as fx from '../ui/fx';
+import { gameplay } from '../ui/gameHost';
 import { tr } from '../ui/i18n';
 import { at, box, Btn, button, COLOR, fit, hex, img, lazyImg, onTap, opacity, plate, size, slice, text, textWidth, tint } from '../ui/kit';
 import { cardItem, offerAd, prizeCell, rewardGranted, skillName, watchAd } from '../ui/popups';
@@ -158,9 +159,12 @@ export class ResultPage extends Page {
     // 花环 + 吉祥物 + 花
     const garland = box('garland', c, ws, ws);
     at(garland, 0, wreathY);
-    const mascot = propMascot(garland, ws * 0.6);
-    at(mascot, 0, ringY - ws * 0.02);
+    // 玩法块给了结算主视觉（docs/11 第 3 节：完成的作品在中间慢慢转）就用它代替吉祥物，花环图不画，收成照样飞到一圈弧线上
+    const hero = gameplay().resultHero;
+    const mascot = hero ? hero(garland, ringR * 1.9, ringR * 1.9, d.level) : propMascot(garland, ws * 0.6);
+    at(mascot, 0, hero ? ringY : ringY - ws * 0.02);
     const wreath = img(garland, 'icon/wreath', ws, ws, 'wreath');
+    if (hero) wreath.active = false;
     const n = harvest.length;
     const fs = Math.min(ws * 0.17, n > 1 ? ((2 * Math.PI * ringR * (ARC_SPAN / 360)) / (n - 1)) * 1.05 : ws * 0.17);
     const slots = harvest.map((_, i) => {

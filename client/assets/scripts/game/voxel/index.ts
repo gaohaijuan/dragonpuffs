@@ -9,9 +9,11 @@ import { rules, saveCodec } from './rules/index';
 import type { VoxelLevel } from './rules/types';
 import { VoxelField, unitImg } from './view/field';
 import { backdrop } from './view/stage';
+import { statueHero } from './view/hero';
 
-/** 首页主视觉：几条小龙排成两排，慢慢飘、轮流颤一下（不抢「开始」按钮） */
-function homeHero(parent: Node, w: number, h: number): Node {
+/** 首页主视觉（docs/11 第 5 节）：下一关的雕像在中间慢慢转；没给关卡号时退回几个单位排两排 */
+function homeHero(parent: Node, w: number, h: number, level?: number): Node {
+  if (level !== undefined) return statueHero(parent, w, h, level);
   const root = box('hero', parent, w, h);
   const s = Math.min(w / 3.6, h / 2.6);
   const rows = [
@@ -65,6 +67,7 @@ export const gameplay: GameplayModule = {
   goalsOf: () => [],
   backdrop: (parent, w, h, kind) => backdrop(parent, w, h, kind),
   homeHero,
+  resultHero: (parent, w, h, level) => statueHero(parent, w, h, level, 0.86),
   tipArt,
   loseKey: () => 'UI_LOSE_JAM',
   reviveKey: () => 'REVIVE_JAM',
