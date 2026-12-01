@@ -4,7 +4,7 @@
 >
 > - 来历：2026-12-01 从果园集市（Orchard Bazaar，`/home/dev/orca/projects/claude-work/star-ring-mobile`）抽出来。**代码、系统、特效**照果园（规则层、出题器、连击、庆祝、结算原样搬，参数不动）；**界面部件和手感**照糖果屋（Sweet Candy House / Sweet Triple）实测的参数，做成主题表默认值（`docs/theme.md` 第 5 节）
 > - 代号 `tengdabase`、名字「腾达底座 / Tengda Base」、包名 `com.tengdagames.placeholder`、AdMob 测试值、法律网址 PLACEHOLDER：全是占位，新游戏第 1 步换（`docs/new-game.md`）
-> - 默认玩法块 **sort**（排序：把元素挪到同色的盆下面，一根绳挂满自己颜色就收一盆，收够过关；果园 Flower Sort 的规则和关卡）；另有 **tapclear**（点消，最小模板，写新玩法照它）。规则层仍叫花和盆（`docs/01` 第 1–3 节），界面文案叫糖果、罐子、串
+> - **本作的玩法块是 voxel**（喷喷消雕像：把单位点上栖位，自动收走雕像上看得见的同色方块，转雕像露出被挡的；照参考项目 `voxel-puzzle-reference`），规则在 `docs/01` 第 1–3 节，`Boot.ts` import `game/voxel`。底座的 **sort**（排序，规则搬到 `docs/gameplay-sort.md`）和 **tapclear**（点消，最小模板）留在仓库里当模板
 > - 开发流程照用户层技能 game-studio-pipeline；本文件的规矩优先
 
 竖屏休闲手游。一个仓库、一个主干出两端：Android 上 **Google Play**，iOS 上 **App Store**，都只上海外。外壳（界面、外围系统、平台层、打包、工具、文档）定版，新游戏只换**玩法块、主题表和图、数值、文案、身份**。
@@ -19,7 +19,7 @@
 | `docs/levels-format.md` | **数据格式**：玩法数值表 CSV、关卡 JSON、像素图 PNG、关卡索引、经济和界面数值表；`./run.sh level-import` |
 | `docs/polish.md` | **质感与动效**：材质（一个光源）、动效库（`ui/fx.ts` 一条主线）、反馈链、庆祝和结算、失败复活、自查清单、性能预算 |
 | `docs/00-新游戏开工清单.md` | 旧版清单，指向 `docs/new-game.md` |
-| `docs/01-玩法与外围系统.md` | 第 1–3 节是默认玩法（排序）的规则；后面是外围系统：金币、生命、技能、星级、宝箱、签到、任务、转盘、收藏、每日挑战、连击、关卡类型、广告位、可选系统 |
+| `docs/01-玩法与外围系统.md` | 第 1–3 节是本作玩法（voxel）的规则、关卡排布、局内表现；后面是外围系统（4.22 内购）：金币、生命、技能、星级、宝箱、签到、任务、转盘、收藏、每日挑战、连击、关卡类型、广告位、可选系统 |
 | `docs/02-玩法接入与关卡.md` | 关卡节奏与难度曲线（前 20 关出完玩法、第 41 关起持平、新鲜感靠收集）、难度怎么量（机器人、level-pick、game-tuner） |
 | `docs/03-美术规范.md` | 画风要求、资源规格、Codex 出图流程、清晰度 |
 | `docs/04-技术架构.md` | 目录、分层、启动流程、平台层、存档、包体与加载 |
@@ -30,7 +30,7 @@
 | `docs/09-界面设计系统.md` | 界面定版：部件（`ui/kit.ts`）、外壳、各页和弹窗的版式 |
 | `docs/10-开发底座.md` | 底座和游戏内容的分界、两端打包、`game.json`、广告开关、多语言、Windows 网页构建 |
 | `docs/11-界面与美术标准.md` | **本作的界面和美术标准**（参照竞品重定：局内版式、流程、失败与付费点、首页商城、部件质感、出图变化、开发顺序）；和 03 / 09 / polish / theme 冲突时以它为准 |
-| `docs/campaign-sort-order.md` | 排序玩法 160 关的元素顺序（发行线） |
+| `docs/campaign-sort-order.md`、`docs/gameplay-sort.md` | 底座排序玩法（sort）的规则和 160 关元素顺序（模板，本作不用） |
 
 文档是唯一事实来源：改规则或数值时，先改文档再改代码，同一次提交里完成。
 
