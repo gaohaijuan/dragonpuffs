@@ -353,7 +353,9 @@
   "RESULT_DEPLOYS": "出动小龙",
   "TIP_SKILL_PICK": "点名：巢里任意一条小龙都能直接叫出来。",
   "TIP_SKILL_SHUFFLE": "洗牌：把龙巢里的小龙重新排一遍。",
-  "TIP_SKILL_BAY": "加栖位：这一关多一个栖位。"
+  "TIP_SKILL_BAY": "加栖位：这一关多一个栖位。",
+  "UI_DONE_PCT": "已经完成 %d%",
+  "REVIVE_SO_CLOSE": "就差一点了！"
  },
  "en": {
   "AGE_TITLE": "Your Age",
@@ -709,7 +711,9 @@
   "RESULT_DEPLOYS": "Dragons sent",
   "TIP_SKILL_PICK": "Call: send any dragon from the nest, not just the front ones.",
   "TIP_SKILL_SHUFFLE": "Shuffle: mix up the dragons in the nest.",
-  "TIP_SKILL_BAY": "Perch +1: one more perch for this level."
+  "TIP_SKILL_BAY": "Perch +1: one more perch for this level.",
+  "UI_DONE_PCT": "%d% done!",
+  "REVIVE_SO_CLOSE": "So close!"
  },
  "zh_TW": {
   "AGE_TITLE": "你的年齡",
@@ -1065,7 +1069,9 @@
   "RESULT_DEPLOYS": "出動小龍",
   "TIP_SKILL_PICK": "點名：巢裡任意一條小龍都能直接叫出來。",
   "TIP_SKILL_SHUFFLE": "洗牌：把龍巢裡的小龍重新排一遍。",
-  "TIP_SKILL_BAY": "加棲位：這一關多一個棲位。"
+  "TIP_SKILL_BAY": "加棲位：這一關多一個棲位。",
+  "UI_DONE_PCT": "已經完成 %d%",
+  "REVIVE_SO_CLOSE": "就差一點了！"
  },
  "ja": {
   "AGE_TITLE": "あなたの年齢",
@@ -1421,7 +1427,9 @@
   "RESULT_DEPLOYS": "出動したドラゴン",
   "TIP_SKILL_PICK": "よぶ：巣のどのドラゴンでもすぐ呼び出せるよ。",
   "TIP_SKILL_SHUFFLE": "シャッフル：巣のドラゴンをならべかえるよ。",
-  "TIP_SKILL_BAY": "とまり木+1：このステージだけ、とまり木が1つ増えるよ。"
+  "TIP_SKILL_BAY": "とまり木+1：このステージだけ、とまり木が1つ増えるよ。",
+  "UI_DONE_PCT": "%d% クリア！",
+  "REVIVE_SO_CLOSE": "あと少し！"
  },
  "ko": {
   "AGE_TITLE": "나이 선택",
@@ -1777,7 +1785,9 @@
   "RESULT_DEPLOYS": "출동한 드래곤",
   "TIP_SKILL_PICK": "부르기: 둥지의 어떤 드래곤이든 바로 불러낼 수 있어요.",
   "TIP_SKILL_SHUFFLE": "섞기: 둥지의 드래곤 순서를 다시 섞어요.",
-  "TIP_SKILL_BAY": "횃대 +1: 이번 레벨에서 횃대가 하나 늘어나요."
+  "TIP_SKILL_BAY": "횃대 +1: 이번 레벨에서 횃대가 하나 늘어나요.",
+  "UI_DONE_PCT": "%d% 완료!",
+  "REVIVE_SO_CLOSE": "거의 다 왔어요!"
  },
  "de": {
   "AGE_TITLE": "Dein Alter",
@@ -2133,7 +2143,9 @@
   "RESULT_DEPLOYS": "Drachen losgeschickt",
   "TIP_SKILL_PICK": "Rufen: Hol einen beliebigen Drachen aus dem Nest, nicht nur die vorderen.",
   "TIP_SKILL_SHUFFLE": "Mischen: Bringt die Drachen im Nest in eine neue Reihenfolge.",
-  "TIP_SKILL_BAY": "Stange +1: eine zusätzliche Stange für dieses Level."
+  "TIP_SKILL_BAY": "Stange +1: eine zusätzliche Stange für dieses Level.",
+  "UI_DONE_PCT": "%d% geschafft!",
+  "REVIVE_SO_CLOSE": "Fast geschafft!"
  },
  "fr": {
   "AGE_TITLE": "Ton âge",
@@ -2489,7 +2501,9 @@
   "RESULT_DEPLOYS": "Dragons envoyés",
   "TIP_SKILL_PICK": "Appeler : fais venir n’importe quel dragon du nid, pas seulement ceux de devant.",
   "TIP_SKILL_SHUFFLE": "Mélanger : change l’ordre des dragons dans le nid.",
-  "TIP_SKILL_BAY": "Perchoir +1 : un perchoir de plus pour ce niveau."
+  "TIP_SKILL_BAY": "Perchoir +1 : un perchoir de plus pour ce niveau.",
+  "UI_DONE_PCT": "%d% terminé !",
+  "REVIVE_SO_CLOSE": "Si près du but !"
  },
  "es": {
   "AGE_TITLE": "Tu edad",
@@ -2845,7 +2859,9 @@
   "RESULT_DEPLOYS": "Dragones enviados",
   "TIP_SKILL_PICK": "Llamar: saca cualquier dragón del nido, no solo los de delante.",
   "TIP_SKILL_SHUFFLE": "Mezclar: cambia el orden de los dragones del nido.",
-  "TIP_SKILL_BAY": "Percha +1: una percha más para este nivel."
+  "TIP_SKILL_BAY": "Percha +1: una percha más para este nivel.",
+  "UI_DONE_PCT": "¡%d% hecho!",
+  "REVIVE_SO_CLOSE": "¡Casi lo logras!"
  },
  "pt": {
   "AGE_TITLE": "Sua idade",
@@ -3201,7 +3217,9 @@
   "RESULT_DEPLOYS": "Dragões enviados",
   "TIP_SKILL_PICK": "Chamar: traga qualquer dragão do ninho, não só os da frente.",
   "TIP_SKILL_SHUFFLE": "Embaralhar: muda a ordem dos dragões no ninho.",
-  "TIP_SKILL_BAY": "Poleiro +1: um poleiro a mais nesta fase."
+  "TIP_SKILL_BAY": "Poleiro +1: um poleiro a mais nesta fase.",
+  "UI_DONE_PCT": "%d% concluído!",
+  "REVIVE_SO_CLOSE": "Quase lá!"
  },
  "it": {
   "AGE_TITLE": "La tua età",
@@ -3557,7 +3575,9 @@
   "RESULT_DEPLOYS": "Draghi inviati",
   "TIP_SKILL_PICK": "Chiama: fai uscire un drago qualsiasi dal nido, non solo quelli davanti.",
   "TIP_SKILL_SHUFFLE": "Mescola: cambia l’ordine dei draghi nel nido.",
-  "TIP_SKILL_BAY": "Trespolo +1: un trespolo in più per questo livello."
+  "TIP_SKILL_BAY": "Trespolo +1: un trespolo in più per questo livello.",
+  "UI_DONE_PCT": "%d% completato!",
+  "REVIVE_SO_CLOSE": "Ci sei quasi!"
  },
  "ru": {
   "AGE_TITLE": "Ваш возраст",
@@ -3913,7 +3933,9 @@
   "RESULT_DEPLOYS": "Отправлено драконов",
   "TIP_SKILL_PICK": "Позвать: вызови любого дракона из гнезда, а не только из первого ряда.",
   "TIP_SKILL_SHUFFLE": "Перемешать: меняет порядок драконов в гнезде.",
-  "TIP_SKILL_BAY": "Жёрдочка +1: ещё одна жёрдочка на этот уровень."
+  "TIP_SKILL_BAY": "Жёрдочка +1: ещё одна жёрдочка на этот уровень.",
+  "UI_DONE_PCT": "Готово на %d%!",
+  "REVIVE_SO_CLOSE": "Почти получилось!"
  },
  "tr": {
   "AGE_TITLE": "Yaşın",
@@ -4269,6 +4291,8 @@
   "RESULT_DEPLOYS": "Gönderilen ejderha",
   "TIP_SKILL_PICK": "Çağır: yuvadaki herhangi bir ejderhayı çağır, sadece öndekileri değil.",
   "TIP_SKILL_SHUFFLE": "Karıştır: yuvadaki ejderhaların sırasını değiştirir.",
-  "TIP_SKILL_BAY": "Tünek +1: bu bölüm için bir tünek daha."
+  "TIP_SKILL_BAY": "Tünek +1: bu bölüm için bir tünek daha.",
+  "UI_DONE_PCT": "%d% tamam!",
+  "REVIVE_SO_CLOSE": "Az kaldı!"
  }
 }

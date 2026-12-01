@@ -2,7 +2,7 @@
 // 全部程序画：竖向渐变用运行时生成的一张小贴图拉伸（不占包体）。
 import { Color, Node, Sprite, SpriteFrame, Texture2D } from 'cc';
 import type { LevelKind } from '../../../core/gameplay';
-import { at, box, img, opacity, slice } from '../../../ui/kit';
+import { at, box, img, opacity, rounded } from '../../../ui/kit';
 
 /** 三种关卡的背景色（上、下）：普通深紫灰，难关偏红，超难偏紫（docs/11 第 2 节） */
 const BACK: Record<LevelKind, [number, number]> = {
@@ -93,16 +93,10 @@ export function bayPad(parent: Node, s: number, state: PadState): Node {
 /** 换垫子的状态（加位亮起、快满变红） */
 export function paintPad(n: Node, s: number, state: PadState): void {
   n.destroyAllChildren();
-  const rim = slice(n, 'kit/round_white', s, s, 'rim');
-  (rim.getComponent(Sprite) as Sprite).color = state === 'warn' ? new Color(255, 90, 110, 255) : new Color(255, 255, 255, 255);
-  opacity(rim).opacity = state === 'warn' ? 150 : state === 'locked' ? 22 : 36;
-  const well = slice(n, 'kit/round_white', s - 8, s - 8, 'well');
-  (well.getComponent(Sprite) as Sprite).color = new Color(14, 11, 28, 255);
-  opacity(well).opacity = state === 'locked' ? 120 : 190;
-  const inner = slice(n, 'kit/round_white', s - 14, (s - 8) * 0.28, 'inner');
-  (inner.getComponent(Sprite) as Sprite).color = new Color(0, 0, 0, 255);
-  opacity(inner).opacity = 70;
-  at(inner, 0, (s - 8) / 2 - (s - 8) * 0.14 - 2);
+  const r = s * 0.22;
+  rounded(n, s, s, r, state === 'warn' ? new Color(255, 90, 110, 255) : new Color(255, 255, 255, 255), state === 'warn' ? 150 : state === 'locked' ? 22 : 36, 'rim');
+  rounded(n, s - 8, s - 8, r - 3, new Color(14, 11, 28, 255), state === 'locked' ? 120 : 190, 'well');
+  rounded(n, s - 14, (s - 8) * 0.28, (s - 8) * 0.14, new Color(0, 0, 0, 255), 70, 'inner').setPosition(0, (s - 8) / 2 - (s - 8) * 0.14 - 2, 0);
   if (state === 'locked') {
     const plus = img(n, 'kit/ic_plus', s * 0.34, s * 0.34, 'plus');
     opacity(plus).opacity = 150;

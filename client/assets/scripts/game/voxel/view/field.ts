@@ -2,13 +2,13 @@
 //   点备选区每列最前面的小龙 → 飞上栖位 → 每隔 fire 秒朝「当前看得见的同色方块」喷一口；拖动雕像换角度；
 //   数字喷到 0 飞走腾位；三条同色合成一条；方块打光过关，栖位停满又谁都打不到就卡住。
 // 规则全在 rules/（瞬间完成），这里只按事件播动画：规则那边方块当场就没了，画面上等光球飞到才没（model3d 自己留一份格子）。
-import { EventTouch, Label, Node, UITransform, Vec3, tween } from 'cc';
+import { Color, EventTouch, Label, Node, UITransform, Vec3, tween } from 'cc';
 import type { BotSkill, GameEvent, RoundResult, RoundStatus } from '../../../core/gameplay';
 import * as E from '../../../core/fx/easing';
 import { feedback, sound } from '../../../ui/feedback';
 import * as fx from '../../../ui/fx';
 import type { GameHost, GameView, GoalView } from '../../../ui/gameHost';
-import { at, box, img, onTap, opacity, slice, text } from '../../../ui/kit';
+import { at, box, img, onTap, opacity, rounded, text } from '../../../ui/kit';
 import { tr } from '../../../ui/i18n';
 import { jiggle, land } from '../../../ui/motion';
 import { getTheme } from '../../../ui/theme';
@@ -178,9 +178,8 @@ export class VoxelField implements GameView {
     this.padLayer = box('pads', this.node);
     for (let c = 0; c < cols; c++) {
       const x = this.lanePos(c, 0).x;
-      const rail = slice(this.padLayer, 'kit/round_white', this.U * 0.9, lanesH - 4, 'rail');
+      const rail = rounded(this.padLayer, this.U * 0.9, lanesH - 4, this.U * 0.3, new Color(255, 255, 255, 255), this.num('railAlpha', 14), 'rail');
       at(rail, x, bottom + lanesH / 2);
-      opacity(rail).opacity = this.num('railAlpha', 14);
     }
     for (let c = 0; c < cols; c++) {
       for (let k = 0; k < this.rows; k++) {

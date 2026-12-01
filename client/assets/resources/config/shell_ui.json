@@ -53,11 +53,12 @@
   "petalFall": 5.0
  },
  "lose": {
-  "_comment": "失败：最后一步播完停 pause 秒（看清怎么输的）→ 震屏 trauma → 复活页；每局最多复活 reviveMax 次，第二次起要 reviveCoins 金币（第一次看广告）",
+  "_comment": "失败：最后一步播完停 pause 秒（看清怎么输的）→ 震屏 trauma → 复活页（docs/11 第 4 节）；每局最多复活 reviveMax 次；主按钮金币继续，第 n 次的价格是 reviveCoinsBy[n]（逐次上涨，数值方案定了再改；不给就都是 reviveCoins），看广告继续每关一次",
   "pause": 0.45,
   "trauma": 0.6,
-  "reviveMax": 2,
-  "reviveCoins": 300
+  "reviveMax": 3,
+  "reviveCoins": 300,
+  "reviveCoinsBy": [300, 700, 1200]
  },
  "review": {
   "_comment": "应用内评价（docs/01 4.20）：主线第 minLevel 关起、没复活的过关，结算页翻完卡后请求一次；距上次请求不满 cooldownDays 天不再请求",

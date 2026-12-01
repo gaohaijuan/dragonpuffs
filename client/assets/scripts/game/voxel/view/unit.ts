@@ -2,7 +2,7 @@
 // 占位：程序画的光泽圆角块（投影 + 深色下沿 + 主体色 + 顶部高光）+ 大号白色数字（深色描边 = 字号 1/9）。
 // 定了主题后：game/vx_unit_<颜色> 有图就用图（整张替换身体），数字照样由程序叠在上面。
 import { Color, Label, Node, Sprite } from 'cc';
-import { at, box, img, opacity, slice, text } from '../../../ui/kit';
+import { at, box, img, opacity, rounded, text } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 import { intCol } from '../../../ui/theme';
 
@@ -45,18 +45,11 @@ export class UnitSprite {
     } else {
       const w = s * 0.86;
       const h = s * 0.9;
-      const shadow = slice(this.body, 'kit/round_white', w * 0.96, h * 0.4, 'shadow');
-      (shadow.getComponent(Sprite) as Sprite).color = new Color(0, 0, 0, 255);
-      opacity(shadow).opacity = 60;
-      at(shadow, s * 0.03, -h / 2 + h * 0.08);
-      const lip = slice(this.body, 'kit/round_white', w, h, 'lip');
-      (lip.getComponent(Sprite) as Sprite).color = shade(rgb, 0.68);
-      const face = slice(this.body, 'kit/round_white', w, h * 0.88, 'face');
-      (face.getComponent(Sprite) as Sprite).color = intCol(rgb);
-      at(face, 0, h * 0.06);
-      const shine = slice(this.body, 'kit/round_white', w * 0.78, h * 0.3, 'shine');
-      at(shine, 0, h * 0.3);
-      opacity(shine).opacity = 80;
+      const r = s * 0.24;
+      rounded(this.body, w * 0.96, h * 0.4, h * 0.2, new Color(0, 0, 0, 255), 60, 'shadow').setPosition(s * 0.03, -h / 2 + h * 0.08, 0);
+      rounded(this.body, w, h, r, shade(rgb, 0.68), 255, 'lip');
+      rounded(this.body, w, h * 0.88, r, intCol(rgb), 255, 'face').setPosition(0, h * 0.06, 0);
+      rounded(this.body, w * 0.74, h * 0.28, h * 0.14, new Color(255, 255, 255, 255), 80, 'shine').setPosition(0, h * 0.3, 0);
       // 两只眼睛（占位也要像个角色，不像按钮）
       for (const ex of [-1, 1]) {
         const eye = img(this.body, 'kit/circle_white', s * 0.13, s * 0.15, 'eye');

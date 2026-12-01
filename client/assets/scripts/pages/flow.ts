@@ -1,7 +1,7 @@
 // 局内流程（外壳，换玩法照用）：开局说明、第一步、道具、暂停 / 离开、复活 / 失败、过关结算。
 // 界面只调这里，这里调 core；存档在关键节点立即写。玩法相关的只有三处，都从玩法块取：道具效果（GameView.useSkill）、
 // 失败原因的文案（GameplayModule.loseKey / reviveKey）、开局说明的配图（tipArt）。
-import { Sprite } from 'cc';
+import { Sprite, tween } from 'cc';
 import * as Album from '../core/meta/album';
 import * as Cards from '../core/meta/cards';
 import * as Daily from '../core/meta/daily';
@@ -23,7 +23,7 @@ import { adNow, now, today } from '../services/clock';
 import { clearRun, clearRunLater, pendingRun } from '../services/run';
 import { gameplay } from '../ui/gameHost';
 import { tr } from '../ui/i18n';
-import { COLOR, at, button, img, text } from '../ui/kit';
+import { COLOR, at, button, img, progressBar, text } from '../ui/kit';
 import { levelKind, potsOf } from '../ui/levelKind';
 import { fadeTo } from '../ui/motion';
 import * as fx from '../ui/fx';
@@ -531,66 +531,101 @@ function stuckPopup(g: PlayPage, why: string): void {
   at(home.node, 0, y);
 }
 
-/** 复活：大图 + 按失败原因写效果 + 琥珀色「看广告复活」（第一次、拉得到广告时）或金币键 + 蓝色「放弃」 */
+/**
+ * 复活（docs/11 第 4 节）：标题是失败原因 →「就差一点了」+ 已完成几成（进度条）→ 一句效果 →
+ * 主按钮金币继续（价格逐次上涨，shell_ui.lose.reviveCoinsBy）→ 次按钮看广告继续（每关一次、拉得到才有）→「放弃」。
+ * 礼包位（失败礼包）等接了内购再加：有 'iap' 能力时出现在主按钮上面
+ */
 function revivePopup(g: PlayPage): void {
   g.paused = true;
   const reason = g.view?.result().reason;
   const mod = gameplay();
   const cfg = App.config.ui.lose;
-  const byAd = g.revives === 0 && offerAd('rv_revive');
-  const p = openPopup({ w: 640, h: 760, title: tr('REVIVE_TITLE'), noClose: true });
-  const orb = img(p.body, 'kit/orb', 280, 280, 'orb');
-  at(orb, 0, 140);
-  fx.popIn(orb, 0.1, 0.4);
-  const hero = img(orb, 'icon/heart', 170, 170, 'hero');
-  fx.breathe(hero, 0.06, 1);
-  const line = text(p.body, tr(mod.reviveKey(reason)), 34, { width: 540 });
-  at(line.node, 0, -60);
-  const done = (): void => {
+  const list = cfg.reviveCoinsBy && cfg.reviveCoinsBy.length > 0 ? cfg.reviveCoinsBy : [cfg.reviveCoins];
+  const price = list[Math.min(g.revives, list.length - 1)];
+  const byAd = !g.adRevived && offerAd('rv_revive');
+  const p = openPopup({ w: 640, h: 780, title: tr(mod.loseKey(reason)), noClose: true });
+  const close = text(p.body, tr('REVIVE_SO_CLOSE'), 46, { color: COLOR.yellow });
+  at(close.node, 0, 250);
+  const ratio = g.view?.doneRatio?.();
+  if (ratio !== undefined) {
+    const bar = progressBar(p.body, 460, 40, 'green');
+    at(bar.node, 0, 160);
+    bar.set(0);
+    const pct = Math.floor(Math.max(0, Math.min(0.99, ratio)) * 100);
+    const label = text(p.body, tr('UI_DONE_PCT', 0), 34);
+    at(label.node, 0, 100);
+    // 进度条从 0 涨上去：「差一点」要让人看见
+    const t = { v: 0 };
+    tween(t)
+      .delay(0.2)
+      .to(0.6, { v: pct }, { easing: 'quadOut', onUpdate: () => {
+        bar.set(t.v / 100);
+        if (label.isValid) label.string = tr('UI_DONE_PCT', Math.round(t.v));
+      } })
+      .start();
+  }
+  const line = text(p.body, tr(mod.reviveKey(reason)), 32, { width: 540 });
+  at(line.node, 0, 20);
+  const done = (by: string): void => {
     p.close();
     g.paused = false;
     g.ending = false;
     g.revives++;
-    trackRun(g, 'level_revive', { by: byAd ? 'ad' : 'coins' });
+    if (by === 'ad') g.adRevived = true;
+    trackRun(g, 'level_revive', { by });
     g.view?.revive();
     sfx('revive');
     g.refreshSkills();
   };
-  const ad = button(p.body, {
-    color: byAd ? 'yellow' : 'green',
+  const coins = button(p.body, {
+    color: 'green',
     w: 500,
-    h: 110,
-    icon: byAd ? 'kit/ic_video' : 'icon/coin',
-    label: byAd ? tr('H_REVIVE_AD') : String(cfg.reviveCoins),
-    onTap: async () => {
-      if (byAd) {
-        if (!(await watchAd('rv_revive'))) return;
-        rewardGranted('rv_revive');
-        done();
+    h: 116,
+    icon: 'icon/coin',
+    label: String(price),
+    onTap: () => {
+      if (App.save.data.coins < price) {
+        needCoins(price);
         return;
       }
-      if (App.save.data.coins < cfg.reviveCoins) {
-        needCoins(cfg.reviveCoins);
-        return;
-      }
-      if (!spend(cfg.reviveCoins)) return;
+      if (!spend(price)) return;
       App.save.write();
-      done();
+      done('coins');
     },
   });
-  at(ad.node, 0, -180);
-  fx.breathe(ad.node, 0.035, 1.2);
+  at(coins.node, 0, -110);
+  fx.breathe(coins.node, 0.035, 1.2);
+  let y = -110 - 116 / 2 - 20;
+  if (byAd) {
+    const ad = button(p.body, {
+      color: 'yellow',
+      w: 440,
+      h: 92,
+      fontSize: 34,
+      icon: 'kit/ic_video',
+      label: tr('H_REVIVE_AD'),
+      onTap: async () => {
+        if (!(await watchAd('rv_revive'))) return;
+        rewardGranted('rv_revive');
+        done('ad');
+      },
+    });
+    at(ad.node, 0, y - 46);
+    y -= 92 + 16;
+  }
   const give = button(p.body, {
-    color: 'blue',
-    w: 460,
-    h: 92,
+    color: 'gray',
+    w: 300,
+    h: 72,
+    fontSize: 30,
     label: tr('H_GIVE_UP'),
     onTap: () => {
       p.close();
       failPopup(g);
     },
   });
-  at(give.node, 0, -296);
+  at(give.node, 0, y - 46);
 }
 
 /** 失败：难过的图 + 原因 +「生命 −1」（扣了才写）+ 绿色「重试」+ 蓝色「回主页」；每日挑战回挑战页走再试流程 */

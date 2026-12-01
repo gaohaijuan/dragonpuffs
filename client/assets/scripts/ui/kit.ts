@@ -426,6 +426,24 @@ export function slice(parent: Node | null, path: string, w: number, h: number, n
   return n;
 }
 
+/** kit/round_white 的圆角在设计单位里多大（64 像素图、圆角 22、按 RES 缩） */
+const ROUND_R = 22 / RES;
+
+/**
+ * 纯色圆角块（程序画的部件用：单位占位、栖位、胶囊）：圆角 radius（设计单位，最大 = 短边的一半），颜色、透明度。
+ * 做法：把 kit/round_white 九宫格先按比例缩小再整体放大，圆角跟着放大；节点的缩放是放大倍数，别再对它 setScale（要动就动父节点）
+ */
+export function rounded(parent: Node | null, w: number, h: number, radius: number, color: Color, alpha = 255, name = 'rounded'): Node {
+  const r = Math.max(ROUND_R, Math.min(radius, Math.min(w, h) / 2));
+  const k = r / ROUND_R;
+  const n = slice(parent, 'kit/round_white', w / k, h / k, name);
+  n.setScale(k, k, 1);
+  const sp = n.getChildByName('skin')?.getComponent(Sprite);
+  if (sp) sp.color = color;
+  if (alpha < 255) opacity(n).opacity = alpha;
+  return n;
+}
+
 /** 九宫格皮的大小和位置：布局框 w×h，外面加影子边 */
 const nineSkins = new WeakMap<Node, string>();
 function layoutNine(n: Node, w: number, h: number): void {

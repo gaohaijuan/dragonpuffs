@@ -16,7 +16,7 @@ import { now } from '../services/clock';
 import * as fx from '../ui/fx';
 import { gameplay, type GameHost, type GameView } from '../ui/gameHost';
 import { language, tr } from '../ui/i18n';
-import { artNumber, at, blockInput, box, capsule, COLOR, fit, fmtCoins, fxImg, img, lazyImg, onTap, opacity, plate, recycleFx, resizePlate, slice, text, textWidth, tint, keyButton, COINS_SHOWN_MAX, type Capsule } from '../ui/kit';
+import { artNumber, at, blockInput, box, capsule, COLOR, fit, fmtCoins, fxImg, img, lazyImg, onTap, opacity, plate, recycleFx, resizePlate, rounded, text, textWidth, tint, keyButton, COINS_SHOWN_MAX, type Capsule } from '../ui/kit';
 import { KIND_STYLE, kindBanner, kindTag, levelKind, potsOf } from '../ui/levelKind';
 import { onTick, slideIn, toLocal, worldOf } from '../ui/motion';
 import { popupCount } from '../ui/popup';
@@ -99,6 +99,8 @@ export class PlayPage extends Page implements GameHost {
   freebies = 0;
   /** 复活了几次（算「用了道具」） */
   revives = 0;
+  /** 这一关已经看广告复活过（广告复活每关一次，docs/11 第 4 节） */
+  adRevived = false;
   /** 这一关要强制教的新技能；"" = 没有 */
   tutor = '';
   /** 正在等玩家点目标的道具（锤子） */
@@ -267,6 +269,7 @@ export class PlayPage extends Page implements GameHost {
     this.used = {};
     this.freebies = 0;
     this.revives = 0;
+    this.adRevived = false;
     this.targeting = '';
     this.idle = 0;
     this.endWait = 0;
@@ -434,15 +437,9 @@ export class PlayPage extends Page implements GameHost {
     const h = 72;
     const pill = box('levelPill', this.hud, w, h);
     at(pill, 0, hudY);
-    const lip = slice(pill, 'kit/round_white', w, h, 'lip');
-    (lip.getComponent(Sprite) as Sprite).color = btnDepth(color);
-    at(lip, 0, -5);
-    const face = slice(pill, 'kit/round_white', w, h - 8, 'face');
-    (face.getComponent(Sprite) as Sprite).color = btnColor(color);
-    at(face, 0, 1);
-    const shine = slice(pill, 'kit/round_white', w - 24, (h - 8) * 0.42, 'shine');
-    at(shine, 0, h * 0.18);
-    opacity(shine).opacity = 70;
+    rounded(pill, w, h, h * 0.42, btnDepth(color), 255, 'lip').setPosition(0, -5, 0);
+    rounded(pill, w, h - 8, (h - 8) * 0.42, btnColor(color), 255, 'face').setPosition(0, 1, 0);
+    rounded(pill, w - 28, (h - 8) * 0.4, (h - 8) * 0.2, COLOR.white, 70, 'shine').setPosition(0, h * 0.17, 0);
     const lv = text(pill, name, 34, { color: COLOR.white, outline: btnDepth(color), outlineWidth: 4 });
     at(lv.node, 0, 2);
     fit(lv, w - 30, 34, 22);
