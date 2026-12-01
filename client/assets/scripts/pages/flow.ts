@@ -685,11 +685,13 @@ function failOfferCard(parent: Node, o: OfferDef, onBuy: () => void): Node {
     at(ic, -w / 2 + 44 + (i % 2) * 58, 30 - Math.floor(i / 2) * 60);
   });
   const ink = new Color(120, 52, 16, 255);
-  const title = text(n, tr(o.name), 34, { color: ink, align: 'left', shadow: false });
-  at(title.node, -w / 2 + 160, 30);
-  fit(title, 200, 34, 22);
-  const desc = text(n, tr('OFFER_FAIL_DESC'), 20, { color: new Color(150, 90, 50, 255), align: 'left', shadow: false, width: 200 });
-  at(desc.node, -w / 2 + 160, -24);
+  // 文字区在图标和价格键之间（约 170 宽），居中排
+  const tx = -w / 2 + 158 + 86;
+  const title = text(n, tr(o.name), 32, { color: ink, shadow: false });
+  at(title.node, tx, 32);
+  fit(title, 168, 32, 20);
+  const desc = text(n, tr('OFFER_FAIL_DESC'), 19, { color: new Color(150, 90, 50, 255), shadow: false, width: 168 });
+  at(desc.node, tx, -22);
   const b = button(n, { color: 'purple', w: 170, h: 84, label: Store.priceOf(o), fontSize: 34, onTap: onBuy });
   at(b.node, w / 2 - 22 - 85, 0);
   return n;

@@ -89,7 +89,7 @@ export class ShopPage extends Page {
 
     const offers = Store.visible();
     const bundle = offers.find((o) => o.kind === 'bundle');
-    if (bundle) put(this.bundleCard(c, bundle, W, 330), 330);
+    if (bundle) put(this.bundleCard(c, bundle, W, 360), 360);
     const noAds = offers.find((o) => o.kind === 'noads');
     if (noAds) put(this.noAdsCard(c, noAds, W, 170), 170);
 
@@ -187,7 +187,7 @@ export class ShopPage extends Page {
     // 内容一排：金币堆 + 道具，各带数量
     const items = Offers.contents(o);
     const cell = Math.min(118, (w - 60) / Math.max(1, items.length) - 12);
-    const rowY = 6;
+    const rowY = 22;
     items.forEach((p, i) => {
       const x = (i - (items.length - 1) / 2) * (cell + 18);
       const glow = img(n, 'kit/fx_glow', cell * 1.5, cell * 1.5, 'glow');
@@ -198,8 +198,8 @@ export class ShopPage extends Page {
       const q = text(n, p.kind === 'coin' ? fmt(p.amount ?? 0) : `×${p.amount}`, 34, { outline: INK, outlineWidth: 4 });
       at(q.node, x, rowY - cell * 0.5 - 6);
     });
-    const b = this.priceBtn(n, o, 300, 96);
-    at(b.node, 0, -h / 2 + 64);
+    const b = this.priceBtn(n, o, 300, 90);
+    at(b.node, 0, -h / 2 + 56);
     return n;
   }
 
