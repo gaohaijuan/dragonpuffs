@@ -2,7 +2,7 @@
 // 颜色编号：0 红 1 蓝 2 黄 3 绿 4 紫 5 橙 6 粉 7 青 8 白 9 炭黑 a 棕 b 青柠（和主题表 pieces 同序）。
 // 约定：雕像里常藏一个「芯」（外面看不见的颜色），打开才露出来。新雕像在 MODELS 里加一项，./run.sh level-gen 出题。
 
-import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, extrude, hiddenShare, inner, recolor, skin, stamp, stats } from './shapes';
+import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, extrude, hiddenShare, inner, onionize, recolor, skin, stamp, stats } from './shapes';
 export { Canvas3 };
 
 export interface ModelSpec {
@@ -315,7 +315,8 @@ function castle(): ModelSpec {
   box(m, 9, 16, 6, 10, 16, 6, '0');
   stamp(m, '+z', ['.XXX.', 'XXXXX', 'XXXXX', 'XXXXX'], 6, 3, { X: 'a' });
   stamp(m, '+z', ['Y...Y...Y'], 4, 9, { Y: '2' });
-  inner(m, [[2, '9'], [4, '4']], (_x, _y, _z, cur) => cur === '8');
+  // 白墙后面整块紫色的芯（中间不夹别的颜色：夹一层表面也有的颜色就等于没藏，实测超难关要这样）
+  inner(m, [[2, '4']], (_x, _y, _z, cur) => cur === '8');
   return spec('城堡 Castle', m);
 }
 
@@ -859,6 +860,8 @@ export const MODELS: Record<number, () => ModelSpec> = Object.fromEntries(
       const c = new Canvas3(spec.size[0], spec.size[1], spec.size[2]);
       spec.layers.forEach((rows, y) => rows.forEach((r, z) => [...r].forEach((ch, x) => c.set(x, y, z, ch))));
       deepen(c, min);
+      // 难关、超难关：藏色分成两种颜色一层层交替（一整块同色的芯一露就被同色单位一路打穿，等于不难）
+      if (HARD.has(Number(k)) || BOSS.has(Number(k))) onionize(c, 2);
       return { ...spec, layers: c.layers() };
     },
   ]),

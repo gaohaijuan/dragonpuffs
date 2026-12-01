@@ -264,9 +264,9 @@ const INSIDE_PREF = ['4', '7', '1', '6', '2', 'b', '5', '0', '3', 'a', '9', '8']
 
 /**
  * 把藏色加到至少 min（0–1）：里面（第 2 层起）凡是和表面撞色的格子，换成表面没有的颜色（第 2–3 层一种、第 4 层起另一种，先剥一层再剥一层）。
- * 已经够了就不动（保留设计好的芯）。返回之后的藏色占比
+ * 已经够了就不动（保留设计好的芯）。onion > 0 时改成 A、B 一层层交替（每层 onion 格厚）。返回之后的藏色占比
  */
-export function deepen(m: Canvas3, min: number): number {
+export function deepen(m: Canvas3, min: number, onion = 0): number {
   const before = hiddenShare(m);
   if (before.share >= min) return before.share;
   const free = INSIDE_PREF.filter((c) => !before.surface.has(c));
@@ -277,7 +277,23 @@ export function deepen(m: Canvas3, min: number): number {
   m.fill((x, y, z, cur) => {
     if (cur === '.' || !before.surface.has(cur)) return null;
     const v = d[(y * m.sz + z) * m.sx + x];
-    return v >= 4 ? b : v >= 2 ? a : null;
+    if (v < 2) return null;
+    // onion > 0：一层 A、一层 B 交替（每层 onion 格厚），同色的单位打穿一层就要等另一种颜色，不会一路连着打进芯
+    if (onion > 0) return Math.floor((v - 2) / onion) % 2 === 0 ? a : b;
+    return v >= 4 ? b : a;
   });
   return hiddenShare(m).share;
+}
+
+/** 把现在所有藏色格子（表面没有的颜色）重新分成 A、B 一层层交替（每层 thick 格厚）：难关用，同色单位打穿一层就要等另一种 */
+export function onionize(m: Canvas3, thick = 2): void {
+  const hs = hiddenShare(m);
+  const free = INSIDE_PREF.filter((c) => !hs.surface.has(c));
+  if (free.length < 2) return;
+  const d = depthMap(m);
+  m.fill((x, y, z, cur) => {
+    if (cur === '.' || hs.surface.has(cur)) return null;
+    const v = d[(y * m.sz + z) * m.sx + x];
+    return Math.floor((v - 2) / thick) % 2 === 0 ? free[0] : free[1];
+  });
 }
