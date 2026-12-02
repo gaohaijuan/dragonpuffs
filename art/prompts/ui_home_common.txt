@@ -1,0 +1,13 @@
+HOME SCREEN UI MOCKUP for our original casual mobile puzzle game "Dragon Loot" (baby dragons collect cubes from voxel treasure statues). Attached references, in order: (1) our approved in-game screen (revision 4: style anchor for characters, eggs, cubes, sky), (2) the approved home background, (3) the approved Dragon Loot logo, (4) the approved app icon. Keep the game art exactly as in the references; this image decides only the LOOK OF THE USER INTERFACE (buttons, bars, panels, badges, icons), which we will then reuse on every page.
+
+Screen content, portrait 9:16, 1080 by 1920, edge to edge, one complete screen:
+- Background: the attached home background (cloud sea, warm light).
+- Top bar (top 8%): left a heart counter showing "5" with a small "FULL" tag; middle-right a coin counter "12,480" with a small green plus button; far right a round settings gear button.
+- Under the top bar: the Dragon Loot logo, centered, about 60% of the screen width.
+- Center: a voxel treasure-chest statue made of purple and gold cubes (same cube style as the in-game screen), slowly floating on a soft glow, with two small baby dragons (front view, same as the in-game dragons) sitting at its base looking happy.
+- Left side, stacked vertically at about 30-50% height: two round feature buttons with labels underneath: "Daily Gift" (gift box icon, small red notification dot) and "Events" (calendar/star icon).
+- Right side, mirrored: two round feature buttons with labels: "Shop" (shopping bag icon) and "No Ads" (crossed-out video icon with a small "SALE" ribbon).
+- Bottom (centered at about 14% from the bottom): one big wide primary button reading "Level 12" in large bold digits, with a tiny "PLAY" label above the number, clearly the most important thing on screen; it has a gentle sheen.
+- Nothing else: no bottom navigation bar, no extra text.
+
+UI rules (all three directions follow them): one light source from the top-left; every button has a soft drop shadow, a thicker darker bottom edge for depth, a glossy top highlight, rounded corners and a slightly darker outline of its own color (never pure black outlines); bold rounded white lettering with a dark outline; only ONE hot color on the screen (the primary button); red only for badges and notification dots; panels and bars are calmer and less saturated than the characters. Every word on screen must be English and spelled exactly as given. Original artwork; do not imitate any existing game, brand or franchise.

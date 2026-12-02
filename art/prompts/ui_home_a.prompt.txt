@@ -1,0 +1,2 @@
+(Use art/prompts/ui_home_common.txt first, then this direction.)
+DIRECTION A — "JELLY CANDY": the interface looks like the same glossy vinyl-toy jelly material as the dragons and eggs. Buttons are plump, very rounded, translucent-looking jelly with strong specular highlights; the primary "Level 12" button is bright lime-to-green jelly; feature buttons are round jelly bubbles in soft turquoise and pink with white icons; the top bar counters are rounded jelly capsules in deep navy-violet with a soft inner glow. Playful, juicy, soft.

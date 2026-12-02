@@ -1,0 +1,2 @@
+(Use art/prompts/ui_home_common.txt first, then this direction.)
+DIRECTION B — "TREASURE GOLD": the interface belongs to a treasure hoard. Buttons and panels have polished gold rims with small round rivets or gem studs; panel faces are rich royal purple; the primary "Level 12" button is emerald green inside a gold rim with a sparkle; feature buttons are round gold-rimmed medallions with colorful gem-like icons; the top bar counters are purple plates with gold edges. Rewarding, premium, still cute and rounded (not realistic, not heavy).

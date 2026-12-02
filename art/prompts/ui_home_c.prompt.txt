@@ -1,0 +1,2 @@
+(Use art/prompts/ui_home_common.txt first, then this direction.)
+DIRECTION C — "SKY PASTEL": the interface belongs to the cloud world. Panels and counters are fluffy cloud-white, lightly frosted, with lavender shadows; feature buttons are soft pastel rounded squares (mint, peach, lilac) with white icons and cloud-shaped label tags; the primary "Level 12" button is a saturated sunny yellow-orange (the only hot color) with a thick warm bottom edge. Airy, gentle, friendly, very readable.
