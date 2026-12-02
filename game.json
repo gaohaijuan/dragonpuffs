@@ -69,7 +69,7 @@
     "minSdk": 24,
     "targetSdk": 36,
     "admobAppId": "ca-app-pub-9619339310682073~4871560324",
-    "uploadCertSha256": "",
+    "uploadCertSha256": "8F:1D:41:B0:5C:2A:83:FE:B6:7A:D9:1B:72:7D:6D:A4:92:8F:A6:10:76:42:76:1B:0C:31:41:E6:EF:10:D3:9B",
     "_uploadCertComment": "Google Play 上传密钥证书的 SHA-256 指纹，打 AAB 时核对",
     "playGamesAppId": "",
     "_playGamesAppIdComment": "云存档用 Play 游戏服务的存档（docs/01 4.13、docs/06 第 4 节）。Play 管理中心建好 Play 游戏服务、打开「已保存的游戏」后，把项目 ID（一串数字）填这里；空着 = Android 版没有云存档",
