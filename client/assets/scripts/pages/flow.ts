@@ -620,14 +620,16 @@ function revivePopup(g: PlayPage): void {
   const ratio = g.view?.doneRatio?.();
   // 打过一半才说「就差一点了」：刚开局就卡住时说「就差一点」不实
   const close = text(p.body, tr(ratio === undefined || ratio >= 0.5 ? 'REVIVE_SO_CLOSE' : 'REVIVE_KEEP_GOING'), 46, { color: COLOR.yellow });
-  at(close.node, 0, 250 + top);
+  at(close.node, 0, 262 + top);
+  // 为什么能继续（定稿 ui_page_revive.png）：一排挤满的栖位，最后一格是新腾出来的空位、绿光呼吸
+  reviveStrip(p.body, 172 + top);
   if (ratio !== undefined) {
-    const bar = progressBar(p.body, 460, 40, 'green');
-    at(bar.node, 0, 160 + top);
+    const bar = progressBar(p.body, 420, 34, 'green');
+    at(bar.node, 0, 92 + top);
     bar.set(0);
     const pct = Math.floor(Math.max(0, Math.min(0.99, ratio)) * 100);
-    const label = text(p.body, tr('UI_DONE_PCT', 0), 34);
-    at(label.node, 0, 100 + top);
+    const label = text(bar.node, tr('UI_DONE_PCT', 0), 26);
+    at(label.node, 0, 1);
     // 进度条从 0 涨上去：「差一点」要让人看见
     const t = { v: 0 };
     tween(t)
@@ -638,8 +640,8 @@ function revivePopup(g: PlayPage): void {
       } })
       .start();
   }
-  const line = text(p.body, tr(mod.reviveKey(reason)), 32, { width: 540 });
-  at(line.node, 0, 20 + top);
+  const line = text(p.body, tr(mod.reviveKey(reason)), 28, { width: 540 });
+  at(line.node, 0, 30 + top);
   const done = (by: string): void => {
     p.close();
     g.paused = false;
@@ -653,8 +655,8 @@ function revivePopup(g: PlayPage): void {
   };
   const coins = button(p.body, {
     color: 'green',
-    w: 500,
-    h: 116,
+    w: byAd ? 360 : 500,
+    h: byAd ? 92 : 116,
     icon: 'icon/coin',
     label: String(price),
     onTap: () => {
@@ -671,8 +673,9 @@ function revivePopup(g: PlayPage): void {
   });
   let y = -52 + top;
   const placeCoins = (): void => {
-    at(coins.node, 0, y - 58);
-    y -= 116 + 20;
+    const ch = byAd ? 92 : 116;
+    at(coins.node, 0, y - ch / 2);
+    y -= ch + 20;
   };
   const placeOffer = (): void => {
     if (!offer) return;
@@ -697,20 +700,13 @@ function revivePopup(g: PlayPage): void {
     at(card, 0, y - 78);
     y -= 156 + 20;
   };
-  if (offer && short) {
-    placeOffer();
-    placeCoins();
-  } else {
-    placeCoins();
-    placeOffer();
-  }
-  fx.breathe(coins.node, 0.035, 1.2);
+  // 定稿：看广告继续是主按钮（首版只靠广告收入），金币在它下面
   if (byAd) {
     const ad = button(p.body, {
       color: 'yellow',
-      w: 440,
-      h: 92,
-      fontSize: 34,
+      w: 500,
+      h: 116,
+      fontSize: 40,
       icon: 'kit/ic_video',
       label: tr('H_REVIVE_AD'),
       onTap: async () => {
@@ -719,9 +715,18 @@ function revivePopup(g: PlayPage): void {
         done('ad');
       },
     });
-    at(ad.node, 0, y - 46);
-    y -= 92 + 16;
+    at(ad.node, 0, y - 58);
+    y -= 116 + 20;
+    fx.breathe(ad.node, 0.035, 1.2);
   }
+  if (offer && short) {
+    placeOffer();
+    placeCoins();
+  } else {
+    placeCoins();
+    placeOffer();
+  }
+  if (!byAd) fx.breathe(coins.node, 0.035, 1.2);
   const give = button(p.body, {
     color: 'gray',
     w: 300,
@@ -739,6 +744,30 @@ function revivePopup(g: PlayPage): void {
     },
   });
   at(give.node, 0, y - 46);
+}
+
+/** 复活页的示意：四格栖位坐满小龙（正面图），第五格是新腾出来的空位、绿光呼吸 */
+function reviveStrip(parent: Node, y: number): void {
+  const n = box('strip', parent, 520, 100);
+  at(n, 0, y);
+  const colors = [7, 0, 7, 0];
+  const S = 92;
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * (S + 8);
+    const pad = img(n, i < 4 ? 'a/perch_open' : 'a/perch_open', S * 1.06, S * 0.95, `pad${i}`);
+    at(pad, x, 0);
+    if (i < 4) {
+      const d = img(n, `game/vx_unit_${colors[i]}`, S * 0.9, S * 0.9, `d${i}`);
+      at(d, x, 6);
+    } else {
+      const glow = img(n, 'kit/fx_glow', S * 1.8, S * 1.8, 'glow');
+      (glow.getComponent(Sprite) as Sprite).color = new Color(120, 255, 170, 255);
+      at(glow, x, 0);
+      glow.setSiblingIndex(0);
+      fx.breathe(glow, 0.12, 1);
+      fx.breathe(pad, 0.06, 1);
+    }
+  }
 }
 
 /** 失败礼包卡：暖色底，左边内容图标（金币 + 道具），中间名字和一句说明，右边价格键 */
@@ -782,11 +811,10 @@ function failPopup(g: PlayPage): void {
   App.save.write();
   const reason = g.view?.result().reason;
   const p = openPopup({ w: 640, h: 700, title: tr('UI_LOSE'), noClose: true });
-  const sad = img(p.body, 'icon/heart', 190, 190, 'sad');
-  (sad.getComponent(Sprite) as Sprite).grayscale = true;
+  // 失落的小龙和缺了一块的宝箱（定稿 ui_page_fail.png；art/raw/game_ready_extra 的 fail_hero，保持原比例原色）
+  const sad = img(p.body, 'a/x_fail_hero', 470, 470 * (640 / 1080), 'sad');
   at(sad, 0, 200);
-  sad.angle = -8;
-  fx.bob(sad, 6, 2);
+  fx.bob(sad, 4, 2.4);
   const why = text(p.body, tr(gameplay().loseKey(reason)), 40, { width: 560 });
   at(why.node, 0, 50);
   if (lost) {

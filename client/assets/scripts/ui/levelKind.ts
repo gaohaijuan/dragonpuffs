@@ -23,8 +23,8 @@ export interface KindStyle {
 }
 
 export const KIND_STYLE: Record<'hard' | 'boss', KindStyle> = {
-  hard: { tag: 'skin/f_tag_hard', node: 'skin/f_node_orange', icon: 'icon/kind_hard', outline: hex('#8F2A13'), label: 'UI_CHALLENGE_TAG', banner: 'UI_BANNER_HARD' },
-  boss: { tag: 'skin/f_tag_boss', node: 'skin/f_node_purple', icon: 'icon/kind_boss', outline: hex('#4A2C7A'), label: 'UI_TAG_SUPER', banner: 'UI_BANNER_SUPER' },
+  hard: { tag: 'a/level_red', node: 'skin/f_node_orange', icon: 'icon/kind_hard', outline: hex('#8F2A13'), label: 'UI_CHALLENGE_TAG', banner: 'UI_BANNER_HARD' },
+  boss: { tag: 'a/level_violet', node: 'skin/f_node_purple', icon: 'icon/kind_boss', outline: hex('#4A2C7A'), label: 'UI_TAG_SUPER', banner: 'UI_BANNER_SUPER' },
 };
 
 /** 第 level 关是哪一种（关卡索引里写着） */

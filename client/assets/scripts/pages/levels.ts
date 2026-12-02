@@ -1,33 +1,63 @@
-// 选关（docs/09）。一页 20 关（4 列 × 5 行的格子），一章 20 关时一页就是一章；标题是这一页第一关所在章节的名字，背景是这一章的局内背景。
-// 最后一章超过 20 关时多出来的放到下一页（第 121–125 关）。左右翻页（一条从下往上的长路线关卡多了不好翻）。
-// 已过关蓝色 + 绿勾；当前关绿色、会呼吸 +「当前」；挑战关紫色 + 小旗；没到的灰色带锁。打开时停在当前关那一页。
-import { EventTouch, Label, Node, Sprite, Tween, Vec3, tween } from 'cc';
+// 选关（docs/09；界面 A 定稿 art/raw/ui_page_levels_v2.png，art/briefs/ui_restore_standard.md 第 4 条）。
+// 一页一章：从下往上一条横向折返的空中路线，竖着滚。普通关是一块小浮岛 + 石板桥，困难关先跨金色直桥到双灯红矮台，
+// 超难关前一段浅色直阶、上独立的紫晶门。远看也分得出三种轮廓。关号、难度（关卡索引的 kind）、星数（存档）都按运行数据叠在岛的 overlay_center 上。
+// 已过关金牌 + 星；当前关绿牌、会呼吸；没到的灰牌带锁（困难红、超难紫照样露出来，提前看得到哪关难）。左右划换章，打开时停在当前关。
+import { Color, EventTouch, Label, Node, Sprite, Tween } from 'cc';
 import * as Daily from '../core/meta/daily';
-import * as Meta from '../core/meta/meta';
 import * as Chapters from '../core/meta/chapters';
 import * as Stars from '../core/meta/stars';
+import type { LevelKind } from '../core/gameplay';
 import { App } from '../services/app';
 import { sfx } from '../services/audio';
 import { today } from '../services/clock';
 import * as Flow from './flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, capsule, fit, img, keyButton, onTap, opacity, slice, text } from '../ui/kit';
+import { at, box, fit, img, onTap, opacity, plate, text } from '../ui/kit';
 import { Screen } from '../ui/screen';
+import { Scroller } from '../ui/scroll';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, pageHead, ui } from '../ui/shell';
 import { KIND_STYLE, levelKind } from '../ui/levelKind';
 import { pageBackdrop } from '../ui/stage';
 
-const COLS = 4;
-const ROWS = 5;
-const PER_PAGE = COLS * ROWS;
-/** 一格多大、关卡圆牌多大 */
-const CELL = 158;
-const NODE = 122;
-/** 面板顶上写重玩次数的那一行多高 */
-const HEAD_ROW = 48;
-/** 手指横着划过这么远就翻页 */
-const SWIPE = 70;
+/** 手指横着划过这么远就换章 */
+const SWIPE = 90;
+
+/** 岛的切图（client/tools/art/import_ui_a.py ← art/raw/ui_kit_ready/level_map/manifest.json）：像素尺寸、关号叠在哪（像素，左上原点）、显示多宽（设计单位） */
+interface IslandArt {
+  path: string;
+  w: number;
+  h: number;
+  ox: number;
+  oy: number;
+  show: number;
+}
+const ISLAND: Record<LevelKind, IslandArt> = {
+  normal: { path: 'a/map_island_normal', w: 407, h: 313, ox: 201, oy: 99, show: 196 },
+  hard: { path: 'a/map_island_hard_forge', w: 505, h: 350, ox: 256, oy: 136, show: 300 },
+  boss: { path: 'a/map_island_super_hard_portal', w: 516, h: 501, ox: 252, oy: 228, show: 312 },
+};
+
+/** 桥：像素尺寸、近端 / 远端接点（像素，左上原点；图里是从左下往右上走） */
+interface BridgeArt {
+  path: string;
+  w: number;
+  h: number;
+  near: [number, number];
+  far: [number, number];
+}
+const BRIDGE: Record<'stone' | 'gold' | 'stairs', BridgeArt> = {
+  stone: { path: 'a/map_bridge_stone', w: 411, h: 319, near: [45, 244], far: [352, 27] },
+  gold: { path: 'a/map_bridge_gold', w: 413, h: 350, near: [68, 264], far: [351, 65] },
+  stairs: { path: 'a/map_stairs_pale', w: 402, h: 418, near: [64, 325], far: [350, 83] },
+};
+
+/** 关号牌：普通关椭圆牌，困难 / 超难大一号 */
+const BADGE: Record<LevelKind, [number, number]> = { normal: [104, 84], hard: [118, 96], boss: [124, 100] };
+
+/** 普通关横向折返的几个落点（占半屏可用宽的比例，从下往上依次取）；困难、超难的岛大，收在中间一些 */
+const LANES = [-0.66, -0.2, 0.3, 0.66, 0.22, -0.28];
+const BIG_LANE = 0.36;
 
 /** show 的参数里的 sea（从地图点进来时有）；Cocos 的 Babel 不认 as X | Y，用函数收窄 */
 function seaArg(arg: unknown): number | undefined {
@@ -36,44 +66,68 @@ function seaArg(arg: unknown): number | undefined {
   return typeof v === 'number' ? v : undefined;
 }
 
+interface Stop {
+  n: number;
+  kind: LevelKind;
+  x: number;
+  /** 离路线底边多高（设计单位，往上为正） */
+  y: number;
+}
+
 export class LevelsPage extends Page {
   private bg!: Node;
   private sea = '';
   private root!: Node;
   private view: Node | null = null;
   private replay: Label | null = null;
-  private pageNo = 0;
+  private chapter = 0;
   private downX = 0;
 
   build(root: Node): void {
     this.root = root;
     this.bg = box('bg', root);
-    root.on(Node.EventType.TOUCH_START, (e: EventTouch) => (this.downX = e.getUILocation().x));
-    root.on(Node.EventType.TOUCH_END, (e: EventTouch) => {
-      const dx = e.getUILocation().x - this.downX;
-      if (Math.abs(dx) >= SWIPE) this.turn(dx < 0 ? 1 : -1);
+    root.on(Node.EventType.TOUCH_START, (e: EventTouch) => (this.downX = e.getUILocation().x), null, true);
+    root.on(
+      Node.EventType.TOUCH_END,
+      (e: EventTouch) => {
+        const dx = e.getUILocation().x - this.downX;
+        if (Math.abs(dx) >= SWIPE) this.turn(dx < 0 ? 1 : -1);
+      },
+      null,
+      true,
+    );
+  }
+
+  /** 每章第几关到第几关；起始关超过总关数的章不出（关卡不循环，docs/01 4.12） */
+  private ranges(): [number, number][] {
+    const total = App.config.levelCount;
+    const list = Chapters.list(App.config.eco).filter((c) => c.levelFrom <= total);
+    if (list.length === 0) return [[1, total]];
+    return list.map((c, i) => [c.levelFrom, Math.min((list[i + 1]?.levelFrom ?? total + 1) - 1, total)]);
+  }
+
+  /** 能翻到第几章：到当前关所在章为止，再往后多给一章（让人看到后面还有） */
+  private get chapters(): number {
+    const r = this.ranges();
+    const reach = Math.min(App.reach(), App.config.levelCount);
+    let at = 0;
+    r.forEach(([from], i) => {
+      if (reach >= from) at = i;
     });
+    return Math.min(r.length, at + 2);
   }
 
-  /** 一共几页：到当前关那一页为止，再往后多给一页（让人看到后面还有），不超过总关数（关卡不循环，docs/01 4.12） */
-  private get pages(): number {
-    const reachPage = Math.floor((Math.min(App.reach(), App.config.levelCount) - 1) / PER_PAGE) + 2;
-    return Math.min(Math.ceil(App.config.levelCount / PER_PAGE), reachPage);
-  }
-
-  /** arg.sea：从地图点进来的那个章节，停在它那一页；不给就停在当前关那一页 */
+  /** arg.sea：从地图点进来的那个章节；不给就停在当前关那一章 */
   override show(arg?: unknown): void {
     const sea = seaArg(arg);
-    const from = sea !== undefined ? App.config.eco.chapters?.[sea]?.levelFrom : undefined;
-    this.pageNo = from !== undefined ? Math.floor((from - 1) / PER_PAGE) : Math.floor((App.save.data.level - 1) / PER_PAGE);
-    this.pageNo = Math.min(this.pageNo, this.pages - 1);
-    this.render(0);
-  }
-
-  /** 这一页是哪个章节（按这一页第一关算） */
-  private seaOf(first: number): number {
-    const eco = App.config.eco;
-    return Chapters.forLevel(eco, Meta.levelFile(first, App.config.levelCount));
+    const r = this.ranges();
+    if (sea !== undefined) this.chapter = sea;
+    else {
+      const lvl = App.save.data.level;
+      this.chapter = Math.max(0, r.findIndex(([from, to]) => lvl >= from && lvl <= to));
+    }
+    this.chapter = Math.max(0, Math.min(this.chapter, this.chapters - 1));
+    this.render();
   }
 
   override refresh(): void {
@@ -84,127 +138,165 @@ export class LevelsPage extends Page {
   }
 
   private turn(d: number): void {
-    const next = Math.max(0, Math.min(this.pages - 1, this.pageNo + d));
-    if (next === this.pageNo) return;
-    this.pageNo = next;
+    const next = Math.max(0, Math.min(this.chapters - 1, this.chapter + d));
+    if (next === this.chapter) return;
+    this.chapter = next;
     sfx('tab');
-    this.render(d);
+    this.render();
   }
 
-  /** 画这一页；dir 是翻页方向（1 往后、-1 往前、0 刚打开），新的一页从那一边滑进来 */
-  private render(dir: number): void {
+  /** 这一章的路线：每关一个落点（x 横向折返，y 从下往上累加；困难、超难前后多留一段路） */
+  private route(from: number, to: number): { stops: Stop[]; height: number } {
+    const half = Screen.W / 2 - ISLAND.normal.show / 2 + 14;
+    const stops: Stop[] = [];
+    let y = ISLAND.normal.show * 0.55 + 40;
+    let lane = 0;
+    for (let n = from; n <= to; n++) {
+      const kind = levelKind(n);
+      const prev = stops[stops.length - 1];
+      if (prev) {
+        let step = 132;
+        if (kind === 'hard') step = 210;
+        else if (kind === 'boss') step = 270;
+        if (prev.kind === 'hard') step += 50;
+        else if (prev.kind === 'boss') step += 110;
+        y += step;
+      }
+      let x: number;
+      if (kind === 'normal') x = LANES[lane++ % LANES.length] * half;
+      else x = (prev && prev.x < 0 ? 1 : -1) * BIG_LANE * half;
+      stops.push({ n, kind, x, y });
+    }
+    const top = stops[stops.length - 1];
+    return { stops, height: y + (top && top.kind === 'boss' ? ISLAND.boss.show * 0.9 : ISLAND.normal.show * 0.7) + 30 };
+  }
+
+  private render(): void {
     this.view?.destroy();
     const v = box('view', this.root, Screen.W, Screen.H);
     this.view = v;
-    const s = App.save.data;
-    const first = this.pageNo * PER_PAGE + 1;
-    // 页头写章节名；背景换成这片章节的局内背景
-    const seaIdx = this.seaOf(first);
-    const sea = App.config.eco.chapters?.[seaIdx]?.id ?? 'shore';
+    const [from, to] = this.ranges()[this.chapter];
+    const sea = App.config.eco.chapters?.[this.chapter]?.id ?? 'shore';
     if (sea !== this.sea) {
       this.sea = sea;
       this.bg.destroyAllChildren();
       pageBackdrop(this.bg, `bg/chapter_${sea}`);
     }
-    pageHead(v, tr(`CHAPTER_${seaIdx + 1}`));
-    // 版面：页头下面到翻页键上面，是一块白色面板；面板顶上一行写今日重玩奖励还剩几次（原来是浮在面板上面的一根细条），
-    // 下面是格子
-    const navY = Screen.bottom + PAGE_BOTTOM + 50;
-    const top = Screen.headTop - HEAD_BOTTOM - 16;
-    const bottom = navY + 70;
-    const panelH = Math.min(ROWS * CELL + 44 + HEAD_ROW, top - bottom);
-    const rowH = (panelH - 44 - HEAD_ROW) / ROWS;
-    const panelW = COLS * CELL + 44;
-    const panel = slice(v, 'kit/panel_glass', panelW, panelH, 'grid');
-    at(panel, 0, (top + bottom) / 2);
-    this.replay = text(panel, '', 28);
-    at(this.replay.node, 0, panelH / 2 - 22 - HEAD_ROW / 2 + 6);
+    pageHead(v, tr(`CHAPTER_${this.chapter + 1}`));
+    const top = Screen.headTop - HEAD_BOTTOM - 4;
+    // 今日重玩奖励还剩几次：页头下面一行小字
+    this.replay = text(v, '', 24);
+    at(this.replay.node, 0, top - 14);
     this.refresh();
-    // 最后一页只画到最后一关（第 121–125 关那一页只有 5 格）
-    const last = Math.min(first + PER_PAGE - 1, App.config.levelCount);
-    for (let i = 0; i <= last - first; i++) {
-      const cell = this.cell(panel, first + i);
-      at(cell, (i % COLS - (COLS - 1) / 2) * CELL, panelH / 2 - 22 - HEAD_ROW - rowH * (Math.floor(i / COLS) + 0.5));
-      if (first + i === s.level) fx.breathe(cell, 0.05, 1.2);
+    const y0 = top - 34;
+    const y1 = Screen.bottom + PAGE_BOTTOM;
+    const sc = new Scroller(v, Screen.W, y0 - y1);
+    at(sc.node, 0, (y0 + y1) / 2);
+    const { stops, height } = this.route(from, to);
+    const H = Math.max(height, y0 - y1);
+    sc.setContentHeight(H);
+    // 先画桥（压在岛下面，两头藏进岛里），再画岛
+    const bridges = box('bridges', sc.content);
+    const islands = box('islands', sc.content);
+    const cy = (st: Stop): number => -H + st.y;
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1];
+      const b = stops[i];
+      const art = b.kind === 'boss' ? BRIDGE.stairs : b.kind === 'hard' ? BRIDGE.gold : BRIDGE.stone;
+      this.bridge(bridges, art, a.x, cy(a), b.x, cy(b));
     }
-    // 翻页：左右两个键，中间写这一页是第几关到第几关
-    const range = capsule(v, 240, 64, null, `${first} - ${last}`, 32);
-    at(range.node, 0, navY);
-    const prev = keyButton(v, 'blue', 'kit/ic_back', 84, () => this.turn(-1));
-    at(prev, -190, navY);
-    const next = keyButton(v, 'blue', 'kit/ic_back', 84, () => this.turn(1));
-    at(next, 190, navY);
-    (next.getChildByName('glyph') as Node).setScale(-1, 1, 1);
-    for (const [key, off] of [[prev, this.pageNo === 0], [next, this.pageNo >= this.pages - 1]] as const) {
-      if (!off) continue;
-      // 翻到头了：键留着占位，变淡、点了没反应
-      opacity(key).opacity = 90;
+    let curY = 0;
+    for (let i = stops.length - 1; i >= 0; i--) {
+      const st = stops[i];
+      this.island(islands, st, cy(st));
+      if (st.n === App.save.data.level) curY = st.y;
     }
-    if (dir !== 0) {
-      panel.setPosition(dir * 90, panel.position.y, 0);
-      tween(panel).to(0.18, { position: new Vec3(0, panel.position.y, 0) }, { easing: 'quadOut' }).start();
-      fx.fadeIn(panel, 0.18);
-    } else {
-      fx.popIn(panel, 0, 0.25);
-    }
+    // 停在当前关：它在视口约 60% 高的地方（上面露出后面几关）
+    const view = y0 - y1;
+    sc.scrollTo(curY > 0 ? H - curY - view * 0.6 : H - view);
+    fx.fadeIn(sc.node, 0.2);
   }
 
-  /** 一关的格子：圆牌 + 关卡号，上面的小标记说明状态 */
-  private cell(parent: Node, n: number): Node {
+  /** 一段桥：把桥图的近端接点放到 (ax, ay)、远端放到 (bx, by)；往左走就左右翻过来 */
+  private bridge(parent: Node, art: BridgeArt, ax: number, ay: number, bx: number, by: number): void {
+    const mx = bx < ax ? -1 : 1;
+    const dix = (art.far[0] - art.near[0]) * mx;
+    const diy = -(art.far[1] - art.near[1]);
+    const dx = bx - ax;
+    const dy = by - ay;
+    const s = Math.hypot(dx, dy) / Math.hypot(dix, diy);
+    const rot = Math.atan2(dy, dx) - Math.atan2(diy, dix);
+    const n = img(parent, art.path, art.w, art.h, 'bridge');
+    n.setScale(s * mx, s, 1);
+    n.angle = (rot * 180) / Math.PI;
+    // 图中心相对近端接点的偏移（翻转、缩放、转角之后）
+    const cx = (art.w / 2 - art.near[0]) * mx * s;
+    const cyy = -(art.h / 2 - art.near[1]) * s;
+    const c = Math.cos(rot);
+    const sn = Math.sin(rot);
+    at(n, ax + cx * c - cyy * sn, ay + cx * sn + cyy * c);
+  }
+
+  /** 一关：浮岛 + 关号牌（+ 星 / 锁 / 难度小牌） */
+  private island(parent: Node, st: Stop, y: number): void {
     const s = App.save.data;
-    const kind = levelKind(n);
+    const n = st.n;
+    const art = ISLAND[st.kind];
+    const k = art.show / art.w;
     const done = n < s.level;
     const cur = n === s.level;
     // 试玩模式下后面没打的关也能点开（App.reach）：和打过的一样上色，不打勾、不上锁
     const open = n <= App.reach();
-    const holder = box(`lv${n}`, parent, CELL, CELL);
-    const skin = cur ? 'skin/f_node_green' : !open ? 'skin/f_node_gray' : kind !== 'normal' ? KIND_STYLE[kind].node : 'skin/f_node_blue';
-    const ball = img(holder, skin, NODE, NODE, 'ball');
-    const num = text(ball, String(n), open ? 44 : 34);
-    at(num.node, 0, open ? 8 : 24);
-    fit(num, NODE - 30, open ? 44 : 34, 22);
-    if (kind !== 'normal') {
-      // 难关红橙色 + 小火苗、超难关紫色 + 闪电（docs/09）；没到的也标，提前看得到哪一关难。
-      // 当前关是绿的，角标照样在
-      const st = KIND_STYLE[kind];
-      const badge = img(holder, st.tag, 48, 48, 'kindBadge');
-      at(badge, -NODE * 0.36, NODE * 0.36);
-      at(img(badge, st.icon, 40, 40, 'icon'), 0, 1);
-    }
+    // 岛的位置：关号叠点（overlay_center）落在路线点上，桥也接在这里
+    const holder = box(`lv${n}`, parent, art.show, art.h * k);
+    at(holder, st.x - (art.ox - art.w / 2) * k, y + (art.oy - art.h / 2) * k);
+    const isl = img(holder, art.path, art.show, art.h * k, 'island');
+    if (!open && !cur) (isl.getComponent(Sprite) as Sprite).color = new Color(215, 210, 235, 255);
+    const badgeAt = { x: (art.ox - art.w / 2) * k, y: -(art.oy - art.h / 2) * k };
+    const [bw, bh] = BADGE[st.kind];
+    const skin = cur ? 'a/btn_green' : st.kind === 'hard' ? 'a/btn_red' : st.kind === 'boss' ? 'a/btn_violet' : open ? 'a/btn_yellow' : 'a/btn_gray';
+    const badge = plate(holder, skin, bw, bh, 'badge');
+    at(badge, badgeAt.x, badgeAt.y);
+    const big = done ? 36 : 42;
+    const num = text(badge, String(n), big);
+    at(num.node, 0, done ? 12 : 4);
+    fit(num, bw - 24, big, 22);
     if (done) {
-      at(img(holder, 'kit/ic_check', 40, 40, 'check'), NODE * 0.36, NODE * 0.36);
-      // 过了的关：圆牌下沿三颗小星，拿到几颗亮几颗（docs/01）。加星级之前过的关没有记录，按一颗算
+      // 过了的关：牌子下半三颗小星，拿到几颗亮几颗。加星级之前过的关没有记录，按一颗算
       const got = Math.max(1, Stars.best(s, n));
       for (let i = 0; i < 3; i++) {
-        const st = img(holder, 'icon/star', 30, 30, `star${i}`);
-        at(st, (i - 1) * 30, -NODE * 0.5 + 4 + (i === 1 ? -5 : 0));
+        const star = img(badge, 'a/star_gold', 26, 26, `star${i}`);
+        at(star, (i - 1) * 25, -16 + (i === 1 ? -2 : 0));
         if (i >= got) {
-          (st.getComponent(Sprite) as Sprite).grayscale = true;
-          opacity(st).opacity = 150;
+          (star.getComponent(Sprite) as Sprite).grayscale = true;
+          opacity(star).opacity = 160;
         }
       }
-    } else if (cur) {
-      const tag = slice(holder, 'kit/btn_yellow', 96, 40, 'current');
-      at(tag, 0, -NODE * 0.5 + 2);
-      const l = text(tag, tr('LV_CURRENT'), 22);
-      at(l.node, 0, 2);
-      fit(l, 80, 22, 14);
     } else if (!open) {
-      at(img(ball, 'kit/ic_lock', 32, 32, 'lock'), 0, -14);
+      const lock = img(badge, 'a/lock', 32, 32, 'lock');
+      at(lock, bw / 2 - 12, -bh / 2 + 12);
     }
-    onTap(holder, () => this.open(n, ball), { sound: null });
-    return holder;
+    if (cur) fx.breathe(badge, 0.05, 1.2);
+    if (st.kind !== 'normal') {
+      // 难度小牌：压在台子前沿（困难红、超难紫）
+      const tag = plate(holder, st.kind === 'hard' ? 'a/level_red' : 'a/level_violet', 170, 46, 'kindTag');
+      at(tag, badgeAt.x, badgeAt.y - bh / 2 - 30);
+      const l = text(tag, tr(KIND_STYLE[st.kind].label), 24);
+      at(l.node, 0, 2);
+      fit(l, 140, 24, 14);
+    }
+    onTap(holder, () => this.open(n, badge), { sound: null, press: 0.96 });
   }
 
-  private open(n: number, ball: Node): void {
+  private open(n: number, badge: Node): void {
     if (n > App.reach()) {
-      fx.shake(ball, 8);
+      fx.shake(badge, 8);
       sfx('blocked');
       ui.toast(tr('LV_LOCKED'));
       return;
     }
     sfx('tap');
-    Tween.stopAllByTarget(ball);
+    Tween.stopAllByTarget(badge);
     Flow.startLevel(n);
   }
 }
