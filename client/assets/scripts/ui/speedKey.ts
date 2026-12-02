@@ -67,12 +67,12 @@ export function speedPopup(done: () => void): void {
   // 「2x」大字 + 金色双箭头（效果图 ui_page_speed），一起呼吸
   const big = box('big', p.body);
   at(big, 0, top - 140);
-  const bigL = text(big, tr('UI_SPEED_KEY'), 104, { outline: hex('#1f3fa8'), outlineWidth: 7 });
-  const arrows = img(big, 'a/icon_speed_double', 110, 94, 'arrows');
+  const bigL = text(big, tr('UI_SPEED_KEY'), 128, { outline: hex('#1f3fa8'), outlineWidth: 8 });
+  const arrows = img(big, 'a/icon_speed_double', 140, 120, 'arrows');
   const bw = textWidth(bigL);
-  const x0 = -(bw + 10 + 110) / 2;
+  const x0 = -(bw + 12 + 140) / 2;
   at(bigL.node, x0 + bw / 2, 0);
-  at(arrows, x0 + bw + 10 + 55, -2);
+  at(arrows, x0 + bw + 12 + 70, -2);
   fx.breathe(big, 0.05, 1.2);
   const line = text(p.body, tr('SPEED_LINE'), 28, { width: 520, lineHeight: 36 });
   at(line.node, 0, top - 240);

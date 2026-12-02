@@ -8,7 +8,7 @@ import { App } from '../services/app';
 import { sfx } from '../services/audio';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { WHITE_INK, at, box, fit, img, lazyImg, onTap, opacity, progressBar, setInk, slice, text, textWidth } from '../ui/kit';
+import { at, box, fit, img, lazyImg, onTap, plate, progressBar, slice, text } from '../ui/kit';
 import { Screen } from '../ui/screen';
 import { Scroller } from '../ui/scroll';
 import { HEAD_BOTTOM, PAGE_BOTTOM, Page, enterStagger, pageHead, ui } from '../ui/shell';
@@ -20,7 +20,7 @@ const CARD_H = 470;
 const GAP_X = 24;
 const GAP_Y = 26;
 /** 没到的章节画面压暗一点（再灰掉），还看得出是什么地方 */
-const DIM = new Color(185, 192, 210, 255);
+const DIM = new Color(200, 196, 230, 255);
 
 export class MapPage extends Page {
   private root!: Node;
@@ -84,47 +84,41 @@ export class MapPage extends Page {
     const im = lazyImg(pic, `bg/thumb/thumb_chapter_${id}`, iw, iw * 1.5);
     at(im, 0, -ph / 2 + (iw * 1.5) / 2);
     if (!open) {
+      // 锁着的章：只轻轻压暗、不去色，章图还认得出来（定稿 ui_page_chapters）
       const sp = im.getComponent(Sprite);
-      if (sp) {
-        sp.grayscale = true;
-        sp.color = DIM;
-      }
+      if (sp) sp.color = DIM;
     }
-    // 上：章节名
+    // 上：章节名牌，下面紧跟一块小的关卡范围牌（定稿：名字和范围在同一处）
     // 章节名牌 300 宽、字能放 270（0.4.0 换粗体字后英文「Applewood Dawn」等要 262，原来 240 放不下）
+    const nameY = ph / 2 - 30;
     const name = slice(n, 'kit/title_plate', 300, 62, 'name');
-    at(name, 0, ph / 2 - 30);
+    at(name, 0, nameY);
     fit(text(name, tr(`CHAPTER_${i + 1}`), 32), 270, 32, 22);
-    // 下：半透明深色底，第一行关卡范围，第二行进度条或「第 N 关解锁」
-    const lowH = 100;
-    const low = box('low', n, pw, lowH);
-    at(low, 0, 4 - ph / 2 + lowH / 2);
-    const shade = img(low, 'kit/white', pw, lowH, 'shade');
-    (shade.getComponent(Sprite) as Sprite).color = new Color(40, 22, 8, 160);
-    setInk(low, WHITE_INK);
-    at(text(low, tr('MAP_RANGE', from, to), 28).node, 0, 24);
+    const range = plate(n, 'a/tab_inactive', 170, 44, 'range');
+    at(range, 0, nameY - 56);
+    fit(text(range, tr('MAP_RANGE', from, to), 24), 150, 24, 16);
     if (open) {
+      // 下：进度条
       const all = to - from + 1;
       const done = Math.max(0, Math.min(to, level - 1) - from + 1);
-      const bar = progressBar(low, pw - 50, 30, done >= all ? 'green' : 'blue');
-      at(bar.node, 0, -22);
+      const bar = progressBar(n, pw - 60, 34, done >= all ? 'green' : 'blue');
+      at(bar.node, 0, 4 - ph / 2 + 36);
       bar.set(done / all);
-      at(text(bar.node, `${done}/${all}`, 22).node, 0, 1);
+      at(text(bar.node, `${done}/${all}`, 24).node, 0, 1);
     } else {
-      const lk = text(low, tr('H_UNLOCKS_AT', from), 26);
-      at(lk.node, 18, -22);
-      at(img(low, 'a/lock', 36, 36, 'lock'), -textWidth(lk) / 2 - 6, -22);
-      // 画面中间一把大锁
-      at(img(n, 'a/lock', 120, 120, 'bigLock'), 0, 30);
+      // 中间一把大锁，下面「第 N 关解锁」
+      at(img(n, 'a/lock', 120, 120, 'bigLock'), 0, 0);
+      const lk = text(n, tr('H_UNLOCKS_AT', from), 26, { outline: new Color(40, 22, 110, 255), outlineWidth: 3 });
+      at(lk.node, 0, 4 - ph / 2 + 36);
+      fit(lk, pw - 30, 26, 18);
     }
     if (current) {
       // 现在所在的章节：画面上贴一面「当前」、整张卡轻轻呼吸
       const tag = slice(n, 'kit/btn_yellow', 120, 50, 'current');
-      at(tag, 0, 4 - ph / 2 + lowH + 34);
+      at(tag, 0, 4 - ph / 2 + 92);
       at(text(tag, tr('LV_CURRENT'), 26).node, 0, 2);
       fx.breathe(n, 0.015, 1.6);
     }
-    if (!open) opacity(n).opacity = 230;
     onTap(n, () => {
       if (!open) {
         fx.shake(n, 6);

@@ -900,9 +900,15 @@ export interface Btn {
  * 立体按钮（docs/theme.md）：软影子 + 下沿厚度 + 渐变顶面 + 倒角 + 高光，全部按主题表画。
  * 按下：顶面连字一起往下沉 70% 的厚度（“厚度变薄”比整体缩小更像真按下去）+ 整体压一点；松开：顶面弹回、整体带过冲
  */
+const BTN_FONT_K = 0.46;
+const BTN_FONT_MAX = 56;
+const BTN_ICON_K = 0.55;
+
 export function button(parent: Node | null, o: BtnOpts): Btn {
   const n = plate(parent, BTN_SKIN[o.color], o.w, o.h, 'button');
-  const fs = o.fontSize ?? Math.round(o.h * 0.4);
+  // 定稿（界面 A）按钮上的字约占按钮高的一半、图标更大：字号至少 BTN_FONT_K × 高（封顶 BTN_FONT_MAX），图标至少 BTN_ICON_K × 高；
+  // 放不下（别的语言字长）照样由 layout 里的 fit 缩小（docs/11「按钮字号」）
+  const fs = Math.max(o.fontSize ?? 0, Math.min(BTN_FONT_MAX, Math.round(o.h * BTN_FONT_K)));
   let color = o.color;
   let pressed = false;
   const row = box('row', n);
@@ -926,7 +932,7 @@ export function button(parent: Node | null, o: BtnOpts): Btn {
   place();
   let icon: Node | null = null;
   if (o.icon) {
-    const is = o.iconSize ?? Math.round(o.h * 0.5);
+    const is = Math.max(o.iconSize ?? 0, Math.round(o.h * BTN_ICON_K));
     icon = img(row, o.icon, is, is, 'icon');
   }
   // 按钮字按 2 倍渲染再缩回去：高分屏上不糊（见 TextOpts.sharp）

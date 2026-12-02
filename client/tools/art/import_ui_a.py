@@ -65,6 +65,21 @@ def mint(path: Path) -> None:
     Image.fromarray((out * 255 + 0.5).astype(np.uint8), 'RGBA').save(path)
 
 
+def calendar_check(src: Path, check: Path, dst: Path) -> None:
+    """签到日历换成定稿的「带勾日历」：部件表的日历中间是星星，按行把星星那块用两侧的日历面色补平，再贴绿勾"""
+    im = Image.open(src).convert('RGBA')
+    px = im.load()
+    for y in range(68, 154):
+        l, r = px[44, y], px[150, y]
+        for x in range(50, 144):
+            t = (x - 44) / (150 - 44)
+            px[x, y] = tuple(int(l[i] * (1 - t) + r[i] * t) for i in range(4))
+    c = Image.open(check).convert('RGBA')
+    c = c.resize((100, round(c.height * 100 / c.width)), Image.LANCZOS)
+    im.alpha_composite(c, (97 - c.width // 2, 114 - c.height // 2))
+    im.save(dst)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     slices: dict[str, list[int]] = {}
@@ -139,6 +154,8 @@ def main() -> None:
     mint_src = RAW / 'ui_kit_ready/buttons/wide_green.png'
     put(mint_src, 'btn_mint', 'plate', green['cap_insets_ltrb_px'])
     mint(OUT / 'btn_mint.png')
+    # 锁页、解锁弹窗的签到图（定稿是带勾的日历）
+    calendar_check(OUT / 'icon_calendar.png', OUT / 'check.png', OUT / 'icon_calendar_check.png')
 
     SLICES.write_text(json.dumps(slices, indent=2) + '\n', encoding='utf-8')
     META.write_text(json.dumps({

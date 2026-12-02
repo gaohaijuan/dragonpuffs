@@ -9,7 +9,7 @@ import { tr } from '../ui/i18n';
 import { at, box, fmt, img, plate, slice, text } from '../ui/kit';
 import { PrizeItem } from '../ui/popups';
 import { Screen } from '../ui/screen';
-import { Page, PAGE_BOTTOM, pageHead } from '../ui/shell';
+import { Page, pageHead } from '../ui/shell';
 import { tierPreview } from './tasks';
 import { pageBackdrop } from '../ui/stage';
 
@@ -29,12 +29,17 @@ const ART: Record<string, string> = {
   tasks: 'icon/tab_tasks',
   daily: 'icon/chest_daily',
   wheel: 'icon/entry_wheel',
-  signin: 'icon/entry_signin',
+  signin: 'a/icon_calendar_check',
   levelSelect: 'icon/entry_levels',
   challenge: 'icon/entry_challenge',
   endless: 'icon/entry_endless',
   decor: 'icon/entry_decor',
 };
+
+/** 功能的大图（锁页、主页解锁弹窗共用）；没有专门大图的用入口图标 */
+export function featureArt(feature: string, fallback = 'icon/gift'): string {
+  return ART[feature] ?? fallback;
+}
 
 /** 一份奖励换成预览格：金币、技能（每种 n 个 → ×技能数 × n）、无限生命 */
 function rewardItems(r: Reward, mult = 1): PrizeItem[] {
@@ -84,21 +89,25 @@ function lockView(parent: Node, feature: string): void {
   pageBackdrop(parent, 'bg/home');
   const top = Screen.headTop;
   pageHead(parent, tr(NAME[feature] ?? feature));
-  const span = top - 170 - (Screen.bottom + PAGE_BOTTOM);
-  const artY = top - 170 - span * 0.32;
-  const rays = fx.rays(parent, 520);
+  // 定稿：标题下面先是品牌 Logo，再是功能大图、等级牌、奖励板
+  const logoW = 360;
+  const logoH = logoW * (520 / 900);
+  const logoY = top - 110 - logoH / 2;
+  at(img(parent, App.config.theme.images.logo ?? 'bg/title', logoW, logoH, 'logo'), 0, logoY);
+  const artY = logoY - logoH / 2 - 190;
+  const rays = fx.rays(parent, 500);
   at(rays, 0, artY);
-  const art = img(parent, ART[feature] ?? 'icon/gift', 380, 380, 'art');
+  const art = img(parent, featureArt(feature), 340, 340, 'art');
   at(art, 0, artY);
   fx.bob(art, 10, 2.4);
   const pill = slice(parent, 'kit/btn_blue', 400, 110, 'unlockAt');
-  at(pill, 0, artY - 260);
+  at(pill, 0, artY - 235);
   const lock = img(pill, 'icon/lock', 90, 90, 'lock');
   at(lock, -130, 6);
   text(pill, tr('H_UNLOCKS_AT', Features.unlockLevel(eco, feature)), 48).node.setPosition(40, 4, 0);
   const items = lockPrizes(feature);
   if (items.length) {
-    const panelY = artY - 500;
+    const panelY = artY - 470;
     // 深紫果冻面板 + 紫色标题牌，每样奖励一张小卡、数量写在浅紫牌上（效果图 ui_page_feature_lock）
     const cw = 230;
     const pw = Math.max(420, items.length * (cw + 20) + 40);

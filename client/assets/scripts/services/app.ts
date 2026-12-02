@@ -68,8 +68,8 @@ export class App {
     return App.decorOn && App.config.decor.spaces.length > 0;
   }
 
-  static async start(): Promise<void> {
-    // 平台只建、只初始化一次：加载页重试这一步（比如后面的配置没读下来）时不再新建平台、重复向原生注册监听和初始化广告
+  /** 只把平台建好（加载页要先知道用哪种语言：配置下载失败时重试页也要按玩家的语言写） */
+  static async startPlatform(): Promise<void> {
     if (!platformReady) {
       platformReady = (async () => {
         const p = createPlatform();
@@ -79,6 +79,11 @@ export class App {
       platformReady.catch(() => (platformReady = null));
     }
     App.platform = await platformReady;
+  }
+
+  static async start(): Promise<void> {
+    // 平台只建、只初始化一次：加载页重试这一步（比如后面的配置没读下来）时不再新建平台、重复向原生注册监听和初始化广告
+    await App.startPlatform();
     App.flags = parseLaunch(App.platform.launchQuery());
     App.config = new Config(App.rules, App.gameFiles);
     await App.config.load();

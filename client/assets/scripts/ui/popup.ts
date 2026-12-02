@@ -21,6 +21,8 @@ export interface PopupOpts {
   /** 旧参数（角落吉祥物），不再显示 */
   mascot?: string | null;
   onClose?: () => void;
+  /** 整个窗往上挪多少（设计单位；默认居中） */
+  dy?: number;
 }
 
 export interface Popup {
@@ -77,6 +79,7 @@ export function openPopup(o: PopupOpts): Popup {
   tween(op).to(MOTION.popupFade, { opacity: 255 }).start();
   const head = o.title !== undefined ? HEAD : 0;
   const body = box('body', root, o.w, o.h);
+  if (o.dy) body.setPosition(0, o.dy, 0);
   // 内容直接放在 body 上：界面 A 的弹窗框是深紫果冻，字用白字深描边（art/briefs/ui_restore_standard.md）
   setInk(body, DARK_INK);
   // 框的皮往上长出标题区；内容仍以 body 中心为原点

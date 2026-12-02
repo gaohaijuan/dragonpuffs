@@ -26,7 +26,7 @@ import { adNow, now, today } from '../services/clock';
 import { clearRun, clearRunLater, pendingRun } from '../services/run';
 import { gameplay } from '../ui/gameHost';
 import { tr } from '../ui/i18n';
-import { COLOR, at, box, button, fit, img, progressBar, rounded, text } from '../ui/kit';
+import { COLOR, at, box, button, fit, hex, img, plate, progressBar, rounded, text } from '../ui/kit';
 import { levelKind, potsOf } from '../ui/levelKind';
 import { fadeTo } from '../ui/motion';
 import * as fx from '../ui/fx';
@@ -129,7 +129,13 @@ function resumePopup(level: number, costs: boolean, onKeep: () => void, onQuit: 
     },
   });
   at(quit.node, 0, costs ? -122 : -142);
-  if (costs) at(text(p.body, tr('LIFE_MINUS'), 28, { color: COLOR.red }).node, 0, -196);
+  if (costs) {
+    // 扣命：浅紫小牌上一颗心 + 「−1」（复测 1.3.7：原来底部一行小粉字看不清）
+    const pill = plate(p.body, 'a/tab_inactive', 200, 60, 'cost');
+    at(pill, 0, -200);
+    at(img(pill, 'icon/heart', 48, 48, 'heart'), -44, 2);
+    at(text(pill, '-1', 36, { color: hex('#E8473A'), outline: COLOR.white, outlineWidth: 4 }).node, 30, 3);
+  }
 }
 
 /**
@@ -210,9 +216,9 @@ function tipPopup(key: string, done: () => void): void {
     at(icon, 0, 110);
     fx.breathe(icon, 0.06, 1.2);
   }
-  const l = text(p.body, tr(key), 32, { width: 520 });
-  at(l.node, 0, -72);
-  const ok = button(p.body, { color: 'green', w: 340, h: 96, label: tr('GOT_IT'), onTap: () => p.close() });
+  const l = text(p.body, tr(key), 36, { width: 540 });
+  at(l.node, 0, -76);
+  const ok = button(p.body, { color: 'green', w: 380, h: 104, label: tr('GOT_IT'), onTap: () => p.close() });
   at(ok.node, 0, -202);
 }
 
@@ -318,7 +324,7 @@ function slotPopup(g: PlayPage, id: string): void {
   const p = openPopup({ w: 600, h: hasAds ? 580 : 460, title: tr('SLOT_BUY_TITLE') });
   // 加栖位的绿色果冻键 + 光芒（效果图 ui_page_slot：看广告是黄色主键，金币是薄荷次键）
   fx.rays(p.body, 340).setSiblingIndex(1);
-  const icon = img(p.body, skillKey(id), 200, 200, 'icon');
+  const icon = img(p.body, skillKey(id), 230, 230, 'icon');
   at(icon, 0, hasAds ? 116 : 66);
   fx.breathe(icon, 0.05, 1.3);
   const prices = eco.slotCoins ?? [Skills.price(eco, id)];
@@ -371,11 +377,11 @@ function buySkill(g: PlayPage, id: string): void {
   const eco = App.config.eco;
   const hasAds = offerAd('rv_tool');
   const dy = hasAds ? 0 : -55;
-  const p = openPopup({ w: 600, h: hasAds ? 560 : 450, title: tr('SKILL_BUY_TITLE', skillName(id)) });
-  // 道具果冻键 + 光芒（效果图 ui_page_booster_buy：金币绿键在上、看广告黄键在下）
-  fx.rays(p.body, 320).setSiblingIndex(1);
-  const icon = img(p.body, skillKey(id), 200, 200, 'icon');
-  at(icon, 0, 104 + dy);
+  const p = openPopup({ w: 600, h: hasAds ? 600 : 490, title: tr('SKILL_BUY_TITLE', skillName(id)) });
+  // 道具果冻键 + 光芒（效果图 ui_page_booster_buy：金币绿键在上、看广告黄键在下；主图占面板上半）
+  fx.rays(p.body, 420).setSiblingIndex(1);
+  const icon = img(p.body, skillKey(id), 250, 250, 'icon');
+  at(icon, 0, 122 + dy);
   fx.breathe(icon, 0.05, 1.3);
   const price = Skills.price(eco, id);
   const buy = button(p.body, {
@@ -629,7 +635,8 @@ function revivePopup(g: PlayPage): void {
   const short = App.save.data.coins < price;
   const extra = offer ? 176 : 0;
   const top = extra / 2;
-  const p = openPopup({ w: 640, h: 780 + extra, title: tr(mod.loseKey(reason)), noClose: true });
+  // 整个窗往上提一点：定稿 ui_page_revive 窗体在 25%–73%，广告、金币键中心约 54%、64%（复测 1.3.7 低了 3–4 个百分点）
+  const p = openPopup({ w: 640, h: 780 + extra, title: tr(mod.loseKey(reason)), noClose: true, dy: 46 });
   const ratio = g.view?.doneRatio?.();
   // 打过一半才说「就差一点了」：刚开局就卡住时说「就差一点」不实
   const close = text(p.body, tr(ratio === undefined || ratio >= 0.5 ? 'REVIVE_SO_CLOSE' : 'REVIVE_KEEP_GOING'), 46, { color: COLOR.yellow });
@@ -823,18 +830,20 @@ function failPopup(g: PlayPage): void {
   }
   App.save.write();
   const reason = g.view?.result().reason;
-  const p = openPopup({ w: 640, h: 700, title: tr('UI_LOSE'), noClose: true });
+  // 版位照定稿 ui_page_fail（复测 1.3.7：重试、主页键中心约 65%、77%，原因、扣命、重试之间留开）
+  const p = openPopup({ w: 640, h: 800, title: tr('UI_LOSE'), noClose: true });
   // 失落的小龙和缺了一块的宝箱（定稿 ui_page_fail.png；art/raw/game_ready_extra 的 fail_hero，保持原比例原色）
   const sad = img(p.body, 'a/x_fail_hero', 470, 470 * (640 / 1080), 'sad');
-  at(sad, 0, 200);
+  at(sad, 0, 236);
   fx.bob(sad, 4, 2.4);
   const why = text(p.body, tr(gameplay().loseKey(reason)), 40, { width: 560 });
-  at(why.node, 0, 50);
+  at(why.node, 0, 70);
   if (lost) {
-    const h = img(p.body, 'icon/heart', 56, 56, 'heart');
-    at(h, -70, -24);
-    const t = text(p.body, tr('LIFE_MINUS'), 32, { color: COLOR.yellow });
-    at(t.node, 30, -24);
+    // 扣命：浅紫小牌上一颗心 + 「−1」
+    const pill = plate(p.body, 'a/tab_inactive', 220, 64, 'cost');
+    at(pill, 0, -30);
+    at(img(pill, 'icon/heart', 52, 52, 'heart'), -50, 2);
+    at(text(pill, '-1', 38, { color: hex('#E8473A'), outline: COLOR.white, outlineWidth: 4 }).node, 34, 3);
   }
   const retry = button(p.body, {
     color: 'green',
@@ -847,7 +856,7 @@ function failPopup(g: PlayPage): void {
       restart(g);
     },
   });
-  at(retry.node, 0, -148);
+  at(retry.node, 0, -196);
   fx.breathe(retry.node, 0.035, 1.2);
   const home = button(p.body, {
     color: 'blue',
@@ -860,7 +869,7 @@ function failPopup(g: PlayPage): void {
       ui.go(g.arg.daily ? 'daily' : 'home');
     },
   });
-  at(home.node, 0, -262);
+  at(home.node, 0, -322);
 }
 
 // ---------------------------------------------------------------- 过关

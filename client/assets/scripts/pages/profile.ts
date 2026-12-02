@@ -1,6 +1,6 @@
 // 个人资料弹窗（docs/01 4.19）：头像（领过终极大奖加金框）、昵称，下面八格战绩：当前关、三星关数、连胜、最高连胜、最佳连击、最高 IQ、无尽最好、收藏进度。
 // 点头像可以换成收藏里已有的卡（或换回平台头像）。
-import { Sprite } from 'cc';
+import { Color, Sprite } from 'cc';
 import * as Album from '../core/meta/album';
 import * as PlayerData from '../core/meta/playerData';
 import { App } from '../services/app';
@@ -11,6 +11,9 @@ import { openPopup } from '../ui/popup';
 import { cardName } from '../ui/popups';
 import { Scroller } from '../ui/scroll';
 import { ui } from '../ui/shell';
+
+const STAT_SOFT = new Color(214, 204, 255, 255);
+const STAT_EDGE = new Color(40, 22, 110, 255);
 
 /** 头像图：换过生物就是生物图，否则是默认头像 */
 export function avatarPath(): string {
@@ -62,15 +65,16 @@ export function profilePopup(): void {
   ];
   const TW = 262;
   const TH = 112;
+  // 定稿：紫色果冻厚卡，上面浅紫小字是名字，下面白色大数字
   tiles.forEach(([k, v], i) => {
-    const tile = slice(p.body, 'kit/row', TW, TH, 'stat');
+    const tile = slice(p.body, 'a/shop_card', TW, TH, 'stat');
     at(tile, (i % 2 === 0 ? -1 : 1) * (TW / 2 + 8), h / 2 - 300 - Math.floor(i / 2) * (TH + 14));
-    const name = text(tile, k, 26);
-    at(name.node, 0, 28);
-    fit(name, TW - 24, 26, 18);
-    const val = text(tile, v, 42);
-    at(val.node, 0, -18);
-    fit(val, TW - 24, 42, 26);
+    const name = text(tile, k, 24, { color: STAT_SOFT, outline: STAT_EDGE, outlineWidth: 2, shadow: false });
+    at(name.node, 0, 30);
+    fit(name, TW - 28, 24, 16);
+    const val = text(tile, v, 48, { color: COLOR.white, outline: STAT_EDGE, outlineWidth: 4, shadow: false });
+    at(val.node, 0, -14);
+    fit(val, TW - 28, 48, 28);
   });
 }
 
@@ -84,13 +88,16 @@ export function avatarPicker(): void {
   at(sc.node, 0, -30);
   const ids = ['', ...owned.map((sp) => sp.id)];
   const cur = PlayerData.avatarOf(s);
-  const cell = 145;
+  // 定稿：三列圆角大格，选中的是金色果冻框
+  const cell = 190;
+  const rowH = 220;
   ids.forEach((id, i) => {
-    const c = slice(sc.content, id === cur ? 'kit/cell_gold' : 'kit/row', 130, 150, `a${i}`);
-    at(c, -cell * 1.5 + (i % 4) * cell, -85 - Math.floor(i / 4) * 165);
-    img(c, id ? `card/${id}` : 'icon/avatar', 100, 100, 'img').setPosition(0, 14, 0);
-    const l = text(c, id ? cardName(id) : tr('PROFILE_DEFAULT_AVATAR'), 20, { width: 124 });
-    at(l.node, 0, -54);
+    const c = slice(sc.content, id === cur ? 'kit/btn_yellow' : 'a/shop_card', 176, 206, `a${i}`);
+    at(c, -cell + (i % 3) * cell, -rowH / 2 - 6 - Math.floor(i / 3) * rowH);
+    img(c, id ? `card/${id}` : 'icon/avatar', 136, 136, 'img').setPosition(0, 22, 0);
+    const l = text(c, id ? cardName(id) : tr('PROFILE_DEFAULT_AVATAR'), 24, { color: COLOR.white, outline: STAT_EDGE, outlineWidth: 3, shadow: false });
+    at(l.node, 0, -70);
+    fit(l, 160, 24, 16);
     onTap(c, () => {
       if (!PlayerData.setAvatar(App.save.data, id)) return;
       App.save.write();
@@ -98,7 +105,7 @@ export function avatarPicker(): void {
       p.close();
     });
   });
-  sc.setContentHeight(Math.ceil(ids.length / 4) * 165 + 20);
+  sc.setContentHeight(Math.ceil(ids.length / 3) * rowH + 20);
 
 }
 

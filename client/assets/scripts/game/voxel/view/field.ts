@@ -150,12 +150,14 @@ export class VoxelField implements GameView {
     this.colW = Math.min(this.num('colMax', 150), (a.w - 24) / cols);
     this.U = Math.min(this.num('unit', 112), this.colW - 18);
     this.rowGap = this.U * this.num('rowGap', 0.86);
+    // lanesLift：龙蛋区离道具栏再抬高多少；bayGap：栖位行和第一排蛋之间多留多少（tuning.json；复测 1.3.7 按定稿
+    // ui_page_game 量：9:16 下栖位中心约 46%、三排蛋约 58 / 67 / 76%，原来分别低了 6 和 2–3 个百分点）
     const lanesH = this.U + (this.rows - 1) * this.rowGap + 18;
-    this.lanesTop = bottom + lanesH;
+    this.lanesTop = bottom + this.num('lanesLift', 0) + lanesH;
     this.baySize = Math.min(this.num('bay', 112), (a.w - 24) / MAX_BAYS - 14);
     const baysH = this.baySize + 26;
-    this.baysY = this.lanesTop + baysH / 2;
-    const modelBottom = this.lanesTop + baysH + 8;
+    this.baysY = this.lanesTop + this.num('bayGap', 0) + baysH / 2;
+    const modelBottom = this.lanesTop + this.num('bayGap', 0) + baysH + 8;
     const modelTop = top - 6;
     this.modelY = (modelTop + modelBottom) / 2;
     this.modelH = modelTop - modelBottom;

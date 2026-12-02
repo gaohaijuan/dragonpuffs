@@ -53,6 +53,17 @@ function startLanguage(): string {
   return matchLanguage(App.platform.systemLanguage(), langs);
 }
 
+/**
+ * 存档读出来之前加载页用的语言：上次记下的（平台存储里单独一条 lang，存档在配置之后才读得到），没有就按系统语言。
+ * 配置下载失败时重试页就按它写（英文玩家断网看到的是英文）
+ */
+function bootLanguage(): string {
+  const langs = App.platform.languages;
+  const hint = App.platform.loadData('lang');
+  if (hint && langs.includes(hint)) return hint;
+  return matchLanguage(App.platform.systemLanguage(), langs);
+}
+
 /** 设计分辨率：750×1334 竖屏，适配宽度（docs/09） */
 const DESIGN_WIDTH = 750;
 const DESIGN_HEIGHT = 1334;
@@ -97,6 +108,8 @@ export class Boot extends Component {
       [
         0.04,
         async () => {
+          await App.startPlatform();
+          view.setLanguage(bootLanguage(), App.platform.hasCapability('health_notice'));
           await App.start();
           // 内购：拉本地价格、接上晚到的订单（不等它，拉不到用参考价）
           void Store.init();
@@ -108,6 +121,7 @@ export class Boot extends Component {
           Screen.applyPlatform(App.platform);
           lang = startLanguage();
           view.setLanguage(lang, App.platform.hasCapability('health_notice'));
+          App.platform.saveData('lang', lang);
           const c = await loadPlatformConfig();
           view.setVersion(c.version);
           App.version = c.version ?? '';

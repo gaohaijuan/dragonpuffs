@@ -240,29 +240,47 @@ export class ResultPage extends Page {
       at(text(x2, '×2', 26).node, 0, 2);
       at(x2, coinW / 2 - 20, 50);
     }
+    // 其余奖励一格一组：图标在左、数字紧跟在右，竖直居中在条里（复测 1.3.7：原来图标在上、数字在下，数字贴着条的下沿、
+    // 首次三星的说明压在条的上沿，缩小后分不清哪个数字是哪样奖励）
     const extras: Node[] = [];
+    const extraW: number[] = [];
+    const hcell = (icon: string, amount: string): Node => {
+      const n = box('prize', pill, 10, 130);
+      const l = text(n, amount, 40, { align: 'left', color: COLOR.white, outline: hex('#14287A'), outlineWidth: 4 });
+      const w = 72 + 8 + textWidth(l);
+      (n.getComponent(UITransform) as UITransform).setContentSize(w, 130);
+      at(img(n, icon, 72, 72, 'icon'), -w / 2 + 36, 0);
+      at(l.node, -w / 2 + 80, 0);
+      extras.push(n);
+      extraW.push(w + 24);
+      return n;
+    };
     // 存钱罐奖励关收满了：一格存钱罐 + 奖励金币
-    if (r.coins_piggy > 0) extras.push(prizeCell(pill, { icon: 'icon/coin', amount: `+${r.coins_piggy}` }, 88));
+    if (r.coins_piggy > 0) hcell('icon/coin', `+${r.coins_piggy}`);
     const chest = d.chest;
-    if (chest && chest.kind === 'skill' && chest.skill) extras.push(prizeCell(pill, { icon: `icon/skill_${chest.skill}`, amount: '×1' }, 88));
-    if (chest && chest.kind === 'coins') extras.push(prizeCell(pill, { icon: 'icon/gift', amount: `+${chest.coins}` }, 88));
+    if (chest && chest.kind === 'skill' && chest.skill) hcell(`icon/skill_${chest.skill}`, '×1');
+    if (chest && chest.kind === 'coins') hcell('icon/gift', `+${chest.coins}`);
     const f3 = d.stars?.first3;
     if (f3) {
-      const cell = prizeCell(pill, { icon: 'icon/first3', amount: `+${f3.coins}` }, 88);
-      const cap = text(cell, tr('RESULT_FIRST_3STAR'), 18, { color: COLOR.yellow, outline: BROWN, outlineWidth: 4 });
-      at(cap.node, 0, 64);
-      fit(cap, 120, 18, 13);
-      extras.push(cell);
-      for (const id of f3.skills) extras.push(prizeCell(pill, { icon: `icon/skill_${id}`, amount: '×1' }, 88));
+      hcell('icon/first3', `+${f3.coins}`);
+      for (const id of f3.skills) hcell(`icon/skill_${id}`, '×1');
+      // 「首次三星」的说明另起一行，写在条上面（下面紧挨着「下一关」键）
+      const cap = text(c, tr('RESULT_FIRST_3STAR'), 24, { color: COLOR.yellow, outline: BROWN, outlineWidth: 4 });
+      at(cap.node, 0, pillY + 86);
+      fit(cap, 600, 24, 16);
     }
-    for (const card of d.cards) extras.push(prizeCell(pill, cardItem(card), 88));
+    for (const card of d.cards) {
+      const cc = prizeCell(pill, cardItem(card), 88);
+      extras.push(cc);
+      extraW.push(116);
+    }
     // 今天重玩的奖励领完了：金币那一格换成一句话
     let first: Node = coinCell;
     let firstW = coinW + 16;
     if (!r.rewarded) {
       coinCell.active = false;
       const noReward = box('note', pill, 10, 130);
-      const maxW = extras.length > 0 ? 600 - extras.length * 116 : 580;
+      const maxW = extras.length > 0 ? 600 - extraW.reduce((a, b) => a + b, 0) : 580;
       const l = text(noReward, tr('UI_REPLAY_NO_REWARD'), 30, { color: COLOR.white, outline: hex('#14287A'), outlineWidth: 3 });
       fit(l, maxW, 30, 20);
       firstW = Math.min(maxW, textWidth(l)) + 20;
@@ -270,7 +288,7 @@ export class ResultPage extends Page {
     }
     // 奖励格里的数字：深蓝紫条上用 prizeCell 默认的白字描边
     const cells = [first, ...extras];
-    const widths = cells.map((_n, i) => (i === 0 ? firstW : 116));
+    const widths = cells.map((_n, i) => (i === 0 ? firstW : extraW[i - 1]));
     const total = widths.reduce((a, b) => a + b, 0);
     const rowK = Math.min(1, 610 / total);
     let x = -total / 2;

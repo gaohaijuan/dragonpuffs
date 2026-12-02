@@ -155,11 +155,12 @@ export class LevelsPage extends Page {
       const kind = levelKind(n);
       const prev = stops[stops.length - 1];
       if (prev) {
-        let step = 168;
-        if (kind === 'hard') step = 270;
-        else if (kind === 'boss') step = 350;
-        if (prev.kind === 'hard') step += 70;
-        else if (prev.kind === 'boss') step += 150;
+        // 1.3.8 收紧（复测：进度 17 时第 20 关紫门被顶出屏幕；定稿 ui_page_levels_v2 普通关之间约 9% 屏高）
+        let step = 150;
+        if (kind === 'hard') step = 240;
+        else if (kind === 'boss') step = 300;
+        if (prev.kind === 'hard') step += 60;
+        else if (prev.kind === 'boss') step += 120;
         y += step;
       }
       let x: number;
@@ -211,9 +212,11 @@ export class LevelsPage extends Page {
       this.island(islands, st, cy(st));
       if (st.n === App.save.data.level) curY = st.y;
     }
-    // 停在当前关：它在视口约 60% 高的地方（上面露出后面几关）
+    // 停在当前关：它在视口约 60% 高的地方（上面露出后面几关）；离章末不到一屏时直接停到顶，章末的紫门整个露出来、
+    // 当前关落在下半屏（复测 1.3.7：进度 17 时第 20 关号被顶栏裁掉）
     const view = y0 - y1;
-    sc.scrollTo(curY > 0 ? H - curY - view * 0.6 : H - view);
+    const near = curY > 0 && H - curY <= view - ISLAND.normal.show * 0.6;
+    sc.scrollTo(curY <= 0 ? H - view : near ? 0 : Math.max(0, H - curY - view * 0.6));
     fx.fadeIn(sc.node, 0.2);
   }
 

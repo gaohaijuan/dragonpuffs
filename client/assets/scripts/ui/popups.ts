@@ -190,12 +190,15 @@ export function rewardPopup(
   items: PrizeItem[],
   o: { title?: string; onClose?: () => void; double?: { label: string; onTap: () => void } } = {},
 ): Popup {
-  const many = items.length > 1;
-  const cols = items.length <= 4 ? items.length : 5;
-  const rows = Math.ceil(items.length / cols);
-  // 标题放在弹窗统一的标题栏里；内容区自上而下：奖品 → 名称数量 → 按钮
-  const dbl = o.double ? 115 : 0;
-  const h = many ? 64 + rows * 196 + 32 + 110 + 32 + dbl : 480 + dbl;
+  // 定稿 ui_page_reward：金币（第一样是金币时）单独一层、大图居中，其余奖品排在下一层；绿色「领取」在上、看广告翻倍是下面小一号的黄键
+  const lead = items.length > 1 && items[0].icon === 'icon/coin' && !items[0].rarity ? items[0] : null;
+  const rest = lead ? items.slice(1) : items;
+  const many = rest.length > 1 || lead !== null;
+  const cols = rest.length <= 4 ? Math.max(1, rest.length) : 5;
+  const rows = Math.ceil(rest.length / cols);
+  const leadH = lead ? 200 : 0;
+  const dbl = o.double ? 104 : 0;
+  const h = many ? 64 + leadH + rows * 196 + 32 + 110 + 32 + dbl : 480 + dbl;
   const p = openPopup({ w: 640, h, title: o.title ?? tr('H_CONGRATS'), noClose: true, onClose: o.onClose });
   if (!many && items[0]) {
     const iy = h / 2 - 32 - 110;
@@ -211,24 +214,34 @@ export function rewardPopup(
       at(l.node, 0, iy - 146);
     }
   } else {
+    let top = h / 2 - 32;
+    if (lead) {
+      const ly = top - 86;
+      at(fx.rays(p.body, 300), 0, ly);
+      const icon = img(p.body, lead.icon, 150, 150, 'lead');
+      at(icon, 0, ly + 12);
+      fx.popIn(icon, 0.1, 0.3);
+      fx.sparkle(p.body, 0, ly, 8, 130, COLOR.yellow);
+      at(text(p.body, lead.amount, 46).node, 0, ly - 82);
+      top -= leadH;
+    }
     const cw = cols >= 5 ? 116 : 150;
-    items.forEach((it, i) => {
+    rest.forEach((it, i) => {
       const r = Math.floor(i / cols);
       const c = i % cols;
-      const inRow = Math.min(cols, items.length - r * cols);
+      const inRow = Math.min(cols, rest.length - r * cols);
       const cell = prizeCell(p.body, it, cols >= 5 ? 104 : 128);
-      at(cell, (c - (inRow - 1) / 2) * cw, h / 2 - 32 - 88 - r * 196);
-      fx.popIn(cell, 0.1 + i * 0.07, 0.25);
+      at(cell, (c - (inRow - 1) / 2) * cw, top - 88 - r * 196);
+      fx.popIn(cell, 0.15 + i * 0.07, 0.25);
     });
   }
-  let y = -h / 2 + 32 + 55;
-  const take = button(p.body, { color: 'green', w: 420, h: 110, label: tr('UI_CLAIM'), fontSize: 48, onTap: () => p.close() });
+  let y = -h / 2 + 32 + 55 + dbl;
+  const take = button(p.body, { color: 'green', w: 440, h: 110, label: tr('UI_CLAIM'), fontSize: 48, onTap: () => p.close() });
   at(take.node, 0, y);
   if (o.double) {
-    y += 115;
     const d = o.double;
-    const db = button(p.body, { color: 'yellow', w: 400, h: 96, label: d.label, icon: 'kit/ic_video', onTap: () => (p.close(), d.onTap()) });
-    at(db.node, 0, y);
+    const db = button(p.body, { color: 'yellow', w: 340, h: 84, label: d.label, icon: 'kit/ic_video', fontSize: 34, onTap: () => (p.close(), d.onTap()) });
+    at(db.node, 0, y - 104);
   }
   sfx('chest');
   return p;
@@ -248,9 +261,9 @@ export function needCoins(short: number, after?: () => void): void {
   const both = adOn && pack !== undefined;
   const dy = both ? 50 : 0;
   const p = openPopup({ w: 600, h: both ? 640 : 520, title: tr('H_NEED_COINS'), mascot: null });
-  const coins = img(p.body, 'icon/coin', 180, 180, 'coins');
-  at(coins, 0, 90 + dy);
-  fx.rays(p.body, 300).setSiblingIndex(0);
+  const coins = img(p.body, 'icon/coin', 210, 210, 'coins');
+  at(coins, 0, 96 + dy);
+  fx.rays(p.body, 380).setSiblingIndex(0);
   const l = text(p.body, tr('H_NEED_COINS_LINE', short), 40);
   at(l.node, 0, -40 + dy);
   if (pack) {
@@ -318,21 +331,22 @@ export function spend(cost: number): boolean {
 // ---------------------------------------------------------------- 离开确认
 
 export function confirmLeave(onLeave: () => void): void {
-  const p = openPopup({ w: 600, h: 528, title: tr('H_LEAVE_TITLE') });
+  // 版位照定稿 ui_page_leave（复测 1.3.7：绿键、蓝键中心约 59%、69%）
+  const p = openPopup({ w: 600, h: 620, title: tr('H_LEAVE_TITLE') });
   // 大红心 −1 压在浅紫牌上（效果图 ui_page_leave）
   const card = plate(p.body, 'a/tab_inactive', 460, 150, 'cost');
-  at(card, 0, 124);
+  at(card, 0, 160);
   const heart = img(card, 'icon/heart', 130, 130, 'heart');
   at(heart, -70, 4);
   const minus = text(card, '-1', 84, { color: hex('#E8473A'), outline: COLOR.white, outlineWidth: 5 });
   at(minus.node, 80, 4);
   fx.breathe(heart, 0.05, 1.1);
   const line = text(p.body, tr('H_LEAVE_LINE'), 32);
-  at(line.node, 0, 10);
-  const keep = button(p.body, { color: 'green', w: 440, h: 100, label: tr('H_KEEP_PLAYING'), fontSize: 40, onTap: () => p.close() });
-  at(keep.node, 0, -84);
-  const leave = button(p.body, { color: 'blue', w: 440, h: 88, label: tr('H_LEAVE'), fontSize: 34, onTap: () => (p.close(), onLeave()) });
-  at(leave.node, 0, -190);
+  at(line.node, 0, 30);
+  const keep = button(p.body, { color: 'green', w: 480, h: 112, label: tr('H_KEEP_PLAYING'), fontSize: 44, onTap: () => p.close() });
+  at(keep.node, 0, -100);
+  const leave = button(p.body, { color: 'blue', w: 400, h: 92, label: tr('H_LEAVE'), fontSize: 38, onTap: () => (p.close(), onLeave()) });
+  at(leave.node, 0, -222);
 }
 
 // ---------------------------------------------------------------- 年龄题
@@ -523,17 +537,17 @@ export function giftPopup(ids: string[], count: number, onDone: () => void): voi
   const p = openPopup({ w: 620, h: 470, title: tr('GIFT_TITLE'), onClose: onDone });
   // 三枚道具果冻键 + 下面浅紫数量牌（效果图 ui_page_booster_pack）
   ids.forEach((id, i) => {
-    const x = (i - (ids.length - 1) / 2) * 170;
-    const icon = img(p.body, skillKey(id), 140, 140, 'icon');
-    at(icon, x, 116);
+    const x = (i - (ids.length - 1) / 2) * 180;
+    const icon = img(p.body, skillKey(id), 164, 164, 'icon');
+    at(icon, x, 124);
     fx.popIn(icon, 0.1 + i * 0.08, 0.3);
-    const pill = plate(p.body, 'a/tab_inactive', 104, 50, 'count');
-    at(pill, x, 30);
+    const pill = plate(p.body, 'a/tab_inactive', 112, 54, 'count');
+    at(pill, x, 22);
     at(text(pill, `×${count}`, 30).node, 0, 3);
   });
   const line = text(p.body, tr('GIFT_LINE'), 30, { width: 540 });
   at(line.node, 0, -50);
-  const ok = button(p.body, { color: 'green', w: 300, h: 100, label: tr('GOT_IT'), onTap: () => p.close() });
+  const ok = button(p.body, { color: 'green', w: 400, h: 108, label: tr('GOT_IT'), fontSize: 46, onTap: () => p.close() });
   at(ok.node, 0, -150);
   sfx('coin');
 }
@@ -562,6 +576,8 @@ export async function switchLanguage(lang: string): Promise<void> {
   if (f) useFont(f);
   App.save.data.settings.lang = lang;
   App.save.write();
+  // 加载页在读存档之前就要用（Boot 的 bootLanguage）
+  App.platform.saveData('lang', lang);
   setLanguage(lang);
 }
 
@@ -757,7 +773,7 @@ export function privacyPopup(): void {
   const ROW = 112;
   const rowsH = ((st.eligible ? 1 : 0) + btns.length) * ROW - 16;
   // 统计 ID 和删除说明那 120 先算进去；统计关着就藏起来、框的下沿跟着收上去（上沿、标题不动）
-  const ID_H = 120;
+  const ID_H = 150;
   const contactH = 16 + (email ? 40 : 0) + (st.id ? ID_H : 0);
   const h = 32 + rowsH + contactH + 32;
   const p = openPopup({ w: 620, h, title: tr('UI_PRIVACY_TITLE') }); // 标题用短一点的 UI_PRIVACY_TITLE（德法西葡俄日的「隐私与条款」在标题牌上放不下）
@@ -813,10 +829,10 @@ export function privacyPopup(): void {
     cy -= 40;
   }
   if (st.id) {
-    const id = text(p.body, tr('UI_ANALYTICS_ID', st.id), 22, { width: 540 });
+    const id = text(p.body, tr('UI_ANALYTICS_ID', st.id), 26, { width: 560 });
     at(id.node, 0, cy - 30);
-    const hint = text(p.body, tr('UI_DELETE_HINT'), 22, { width: 540 });
-    at(hint.node, 0, cy - 90);
+    const hint = text(p.body, tr('UI_DELETE_HINT'), 25, { width: 560 });
+    at(hint.node, 0, cy - 104);
     idNodes.push(id.node, hint.node);
     showId(st.on);
   }
@@ -863,7 +879,7 @@ export function oddsPopup(start = 0): void {
   const p = openPopup({ w: W, h: H, title: tr('UI_ODDS_TITLE') });
   const holder = box('page', p.body, W, H - 120);
   at(holder, 0, 50);
-  const pageNo = text(p.body, '', 30);
+  const pageNo = text(p.body, '', 36);
   at(pageNo.node, 0, -H / 2 + 60);
   const prev = keyButton(p.body, 'blue', 'kit/ic_back', 80, () => show(i - 1));
   at(prev, -200, -H / 2 + 60);
@@ -955,11 +971,11 @@ export function helpPopup(): void {
   const p = openPopup({ w: 620, h: 620, title: tr('UI_HELP') });
   const holder = box('page', p.body, 620, 460);
   at(holder, 0, 40);
-  const pageNo = text(p.body, '', 30);
+  const pageNo = text(p.body, '', 36);
   at(pageNo.node, 0, -232);
-  const prev = keyButton(p.body, 'blue', 'kit/ic_back', 80, () => show(i - 1));
+  const prev = keyButton(p.body, 'blue', 'kit/ic_back', 96, () => show(i - 1));
   at(prev, -200, -232);
-  const next = keyButton(p.body, 'blue', 'kit/ic_back', 80, () => show(i + 1));
+  const next = keyButton(p.body, 'blue', 'kit/ic_back', 96, () => show(i + 1));
   at(next, 200, -232);
   (next.getChildByName('glyph') as Node).setScale(-1, 1, 1);
   let i = 0;
@@ -972,8 +988,8 @@ export function helpPopup(): void {
     const art = icon === 'icon/star' && tipArt ? tipArt(holder, key) : null;
     if (art) at(art, 0, 112);
     else at(img(holder, icon, 170, 170, 'icon'), 0, 110);
-    const l = text(holder, tr(key), 32, { width: 540 });
-    at(l.node, 0, -70);
+    const l = text(holder, tr(key), 36, { width: 560 });
+    at(l.node, 0, -76);
     pageNo.string = `${k + 1} / ${pages.length}`;
     opacity(prev).opacity = k === 0 ? 90 : 255;
     opacity(next).opacity = k === pages.length - 1 ? 90 : 255;

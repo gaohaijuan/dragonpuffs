@@ -39,7 +39,11 @@ export function signInPopup(changed: () => void): void {
   const eco = App.config.eco;
   const days = eco.signInDays;
   let gone = false;
-  const p = openPopup({ w: 680, h: 650, title: tr('UI_SIGNIN'), onClose: () => (gone = true) });
+  // 有看广告翻倍时弹窗高一截：绿色「领取」是大主键，翻倍是下面小一号的黄键（复测 1.3.7 / 定稿 ui_page_signin）
+  const tall = SignIn.canClaim(App.save.data, today()) && offerAd('rv_signin_double');
+  const H = tall ? 740 : 650;
+  const dy = tall ? 45 : 0;
+  const p = openPopup({ w: 680, h: H, title: tr('UI_SIGNIN'), onClose: () => (gone = true) });
   const day0 = today();
   // 开着弹窗跨过零点：按新的一天重开一遍（昨天领过的，今天的格子亮起来）
   const watch = (): void => {
@@ -66,7 +70,7 @@ export function signInPopup(changed: () => void): void {
     const today_ = i === next && can;
     const cell = slice(p.body, today_ ? 'kit/cell_gold' : 'a/shop_card', w, 180, `day${i}`);
     // 上排 4 格；下排 3 格，第 7 天占两格宽。两排上下留的空一样
-    at(cell, big ? 152 : row === 0 ? (col - 1.5) * 152 : -228 + col * 152, row === 0 ? 185 : -11);
+    at(cell, big ? 152 : row === 0 ? (col - 1.5) * 152 : -228 + col * 152, (row === 0 ? 185 : -11) + dy);
     const dayPill = plate(cell, 'a/tab_inactive', Math.min(w - 20, 130), 42, 'dayPill');
     at(dayPill, 0, 62);
     const lbl = text(dayPill, tr('UI_SIGNIN_DAY', i + 1), 24);
@@ -124,22 +128,23 @@ export function signInPopup(changed: () => void): void {
     at(b.node, 0, -215);
     fx.breathe(b.node, 0.04, 1.2);
   } else if (can) {
-    const b = button(p.body, { color: 'green', w: 300, h: 100, label: tr('UI_CLAIM'), onTap: () => claim(false) });
-    at(b.node, -160, -215);
+    const b = button(p.body, { color: 'green', w: 420, h: 108, label: tr('UI_CLAIM'), fontSize: 48, onTap: () => claim(false) });
+    at(b.node, 0, -H / 2 + 196);
     fx.breathe(b.node, 0.04, 1.2);
     const d = button(p.body, {
       color: 'yellow',
-      w: 300,
-      h: 100,
+      w: 320,
+      h: 80,
       icon: 'kit/ic_video',
       label: tr('UI_CLAIM_DOUBLE'),
+      fontSize: 32,
       onTap: async () => {
         if (!(await watchAd('rv_signin_double'))) return;
         claim(true);
         rewardGranted('rv_signin_double');
       },
     });
-    at(d.node, 160, -215);
+    at(d.node, 0, -H / 2 + 86);
   } else {
     // 今天领过了：同一个位置放一个灰色、点不了的按钮（原来只有一行字，看着像空着）
     const done = button(p.body, { color: 'gray', w: 400, h: 100, label: tr('UI_CLAIMED') });

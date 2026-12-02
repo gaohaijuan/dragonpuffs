@@ -90,6 +90,12 @@ export class ShopPage extends Page {
       this.cards.push(n);
     };
 
+    // 定稿：顶上一块品牌 Logo 区（和首页同一张 logo），下面才是道具区；内容排满到屏高约 2/3
+    const logoW = Math.min(W * 0.62, 420);
+    const logoH = logoW * (520 / 900);
+    const logo = img(c, App.config.theme.images.logo ?? 'bg/title', logoW, logoH, 'logo');
+    put(logo, logoH - 10);
+
     const offers = Store.visible();
     const bundle = offers.find((o) => o.kind === 'bundle');
     if (bundle) put(this.bundleCard(c, bundle, W, 360), 360);
@@ -116,7 +122,7 @@ export class ShopPage extends Page {
       put(this.sectionTitle(c, tr('SHOP_TOOLS'), W), 50);
       const per = Math.min(3, ids.length);
       const sw = (W - G * (per - 1)) / per;
-      const sh = 330;
+      const sh = 370;
       for (let i = 0; i < ids.length; i += per) {
         const row = box('row', c, W, sh);
         for (let k = 0; k < per && i + k < ids.length; k++) {
@@ -130,7 +136,7 @@ export class ShopPage extends Page {
     // 免费金币（有广告）和生命（有生命系统）：各半行；只有一样时占满一行
     const halves: ((p: Node, w: number) => Node)[] = [];
     // 170 高：标题、一行小字、按钮上下排开（150 时按钮压住小字）
-    const HALF_H = 210;
+    const HALF_H = 240;
     if (App.platform.hasCapability('ads')) halves.push((p, w) => this.adCard(p, w, HALF_H));
     if (Lives.enabled(App.config.eco)) halves.push((p, w) => this.lifeCard(p, w, HALF_H));
     if (halves.length) {
@@ -257,17 +263,17 @@ export class ShopPage extends Page {
     const eco = App.config.eco;
     const n = this.panel(parent, w, h, `skill_${id}`);
     // 定稿：上面彩色果冻键，中间道具名 + 拥有几个，底下价格键
-    const name = text(n, skillName(id), 34, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 4, shadow: false });
-    at(name.node, 0, -h / 2 + 136);
-    fit(name, w - 24, 34, 20);
-    const glow = img(n, 'kit/fx_glow', 170, 170, 'glow');
-    at(glow, 0, h / 2 - 82);
+    const name = text(n, skillName(id), 38, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 4, shadow: false });
+    at(name.node, 0, -h / 2 + 146);
+    fit(name, w - 24, 38, 20);
+    const glow = img(n, 'kit/fx_glow', 196, 196, 'glow');
+    at(glow, 0, h / 2 - 96);
     opacity(glow).opacity = 90;
     // 定稿：道具卡上是和局内一样的彩色果冻键（点名蓝、洗牌紫、加栖位绿）
-    const icon = img(n, hasFrame(`a/power_${id}`) ? `a/power_${id}` : `icon/skill_${id}`, 128, 128, 'icon');
-    at(icon, 0, h / 2 - 82);
-    const owned = text(n, '', 22, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, shadow: false });
-    at(owned.node, 0, -h / 2 + 98);
+    const icon = img(n, hasFrame(`a/power_${id}`) ? `a/power_${id}` : `icon/skill_${id}`, 150, 150, 'icon');
+    at(icon, 0, h / 2 - 96);
+    const owned = text(n, '', 24, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, shadow: false });
+    at(owned.node, 0, -h / 2 + 104);
     const bw = w - 28;
     const buy = button(n, { color: 'green', w: bw, h: 72, icon: 'icon/coin', iconSize: 42, label: fmt(Skills.price(eco, id)), fontSize: 32, onTap: () => this.buySkill(id) });
     at(buy.node, 0, -h / 2 + 46);
@@ -288,16 +294,16 @@ export class ShopPage extends Page {
     const n = this.panel(parent, w, h, 'freeCoins');
     const pile = coinPile(n, 3);
     at(pile, -w / 2 + 64, -4);
-    pile.setScale(0.7, 0.7, 1);
     const title = text(n, tr('SHOP_FREE_COINS'), 34, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 4, align: 'left', shadow: false });
-    at(title.node, -w / 2 + 130, 62);
-    fit(title, w - 150, 34, 20);
+    at(title.node, -w / 2 + 140, 70);
+    fit(title, w - 160, 34, 20);
     this.adLeft = text(n, '', 24, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, align: 'left', shadow: false });
-    at(this.adLeft.node, -w / 2 + 130, 24);
-    at(pile, -w / 2 + 70, 30);
+    at(this.adLeft.node, -w / 2 + 140, 30);
+    at(pile, -w / 2 + 74, 40);
+    pile.setScale(0.85, 0.85, 1);
     const bw = w - 32;
     this.adBtn = button(n, { color: 'yellow', w: bw, h: 76, icon: 'kit/ic_video', iconSize: 38, label: `+${eco.freeCoin.amount}`, fontSize: 30, onTap: () => void this.freeCoins() });
-    at(this.adBtn.node, 0, -h / 2 + 50);
+    at(this.adBtn.node, 0, -h / 2 + 56);
     this.adPanel = n;
     return n;
   }
@@ -305,16 +311,16 @@ export class ShopPage extends Page {
   private lifeCard(parent: Node, w: number, h: number): Node {
     const n = this.panel(parent, w, h, 'lives');
     // 定稿：左上大红心，右上标题 + 几条命，底下价格键
-    this.heart = img(n, 'icon/heart', 104, 104, 'heart');
-    at(this.heart, -w / 2 + 70, 34);
+    this.heart = img(n, 'icon/heart', 120, 120, 'heart');
+    at(this.heart, -w / 2 + 74, 40);
     const title = text(n, tr('H_LIVES_TITLE'), 34, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 4, align: 'left', shadow: false });
-    at(title.node, -w / 2 + 130, 62);
-    fit(title, w - 150, 34, 20);
+    at(title.node, -w / 2 + 140, 70);
+    fit(title, w - 160, 34, 20);
     this.lifeCount = text(n, '', 24, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, align: 'left', shadow: false });
-    at(this.lifeCount.node, -w / 2 + 130, 24);
+    at(this.lifeCount.node, -w / 2 + 140, 30);
     const bw = w - 32;
     this.lifeBtn = button(n, { color: 'green', w: bw, h: 76, icon: 'icon/coin', iconSize: 40, label: fmt(App.config.eco.lives.buyOneCoins), fontSize: 32, onTap: () => this.buyLife() });
-    at(this.lifeBtn.node, 0, -h / 2 + 50);
+    at(this.lifeBtn.node, 0, -h / 2 + 56);
     return n;
   }
 

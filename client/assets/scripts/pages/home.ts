@@ -13,6 +13,7 @@ import * as Tasks from '../core/meta/tasks';
 import * as Wheel from '../core/meta/wheel';
 import { App } from '../services/app';
 import { today } from '../services/clock';
+import { featureArt } from './lock';
 import * as Flow from './flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
@@ -469,24 +470,26 @@ export class HomePage extends Page {
   private unlockGuide(features: string[]): void {
     const [f, ...rest] = features;
     const e = this.entries.get(f) as Entry;
-    const p = openPopup({ w: 600, h: 560, title: tr('H_UNLOCK_TITLE'), onClose: () => rest.length && this.unlockGuide(rest) });
-    const icon = img(p.body, e.def.icon, 200, 200, 'icon');
-    at(icon, 0, 90);
-    fx.rays(p.body, 320).setSiblingIndex(1);
-    fx.sparkle(p.body, 0, 90, App.config.ui.unlockGuide.sparks, 200);
-    const l = text(p.body, tr('H_UNLOCK_LINE', tr(e.def.name)), 40);
-    at(l.node, 0, -60);
+    // 定稿：大图 + 放射光占面板上半，下面一行说明、大号绿色 Go
+    const p = openPopup({ w: 620, h: 640, title: tr('H_UNLOCK_TITLE'), onClose: () => rest.length && this.unlockGuide(rest) });
+    const icon = img(p.body, featureArt(f, e.def.icon), 260, 260, 'icon');
+    at(icon, 0, 110);
+    fx.rays(p.body, 460).setSiblingIndex(1);
+    fx.sparkle(p.body, 0, 110, App.config.ui.unlockGuide.sparks, 240);
+    const l = text(p.body, tr('H_UNLOCK_LINE', tr(e.def.name)), 42);
+    at(l.node, 0, -64);
+    fit(l, 560, 42, 26);
     const go = button(p.body, {
       color: 'green',
-      w: 360,
-      h: 100,
+      w: 400,
+      h: 110,
       label: tr('H_GO_LOOK'),
       onTap: () => {
         p.close();
         e.def.open();
       },
     });
-    at(go.node, 0, -180);
+    at(go.node, 0, -196);
     fx.ring(e.node.parent as Node, e.node.position.x, e.node.position.y, 100, 320);
     fx.breathe(e.node, 0.08, 0.8);
   }
