@@ -49,8 +49,12 @@ export class App {
     return App.flags.boost ? Number.MAX_SAFE_INTEGER : level;
   }
 
-  /** 功能开没开：按存档进度；试玩模式下全部开着 */
+  /**
+   * 功能开没开：按存档进度；试玩模式下全部开着——但首发不做的（features 写 99999 以上，docs/11 第 5 节）试玩模式也关着，
+   * 试玩包和上架包看到的东西一致（2026-12-02：试玩包过关弹出了收藏册的卡，首发没有收藏）
+   */
   static featureOpen(f: string): boolean {
+    if (Features.unlockLevel(App.config.eco, f) >= Features.NEVER) return false;
     return Features.isUnlocked(App.config.eco, f, App.unlockLevel());
   }
 

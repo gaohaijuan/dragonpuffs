@@ -1,6 +1,9 @@
 // 功能开放关，见 docs/01。level 传玩家当前所在关（save.level）。
 import type { EconomyConfig } from '../config';
 
+/** features 里写到这么大 = 这一版不做（首页不画入口、到关不弹解锁；试玩模式也不开） */
+export const NEVER = 99999;
+
 export function unlockLevel(eco: EconomyConfig, feature: string): number {
   return Math.trunc(eco.features[feature]);
 }
