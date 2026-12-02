@@ -56,6 +56,8 @@ export interface GameView {
   result(): RoundResult;
   /** 复活（外壳已经扣过广告/金币） */
   revive(): void;
+  /** 复活有没有用（可选，不写 = 有用）：复活了也走不动时返回 false，外壳不弹复活页、直接失败，不让玩家白花金币和广告 */
+  canRevive?(): boolean;
   /**
    * 用道具：null = 用上了或排上了（分帧算好再生效，生效那一刻调 pay 扣次数，pay 返回 false 就不生效）；
    * 'target' = 等玩家点一个目标（点了再生效）；'busy' = 正在算别的、这次不理；其余字符串 = 没效果的提示文案键

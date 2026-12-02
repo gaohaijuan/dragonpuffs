@@ -72,7 +72,7 @@ levels/<玩法>/                      给主人填的样例：数值表 params.c
 | `tipArt(parent, key)` | 玩法说明弹窗（`TIP_<键>`）的配图 |
 | `loseKey` / `reviveKey` | 失败原因、复活说明的文案键 |
 
-`GameView`（场地）要实现：`start`、`status`、`counter`、`goals`、`result`、`revive`、`useSkill`（返回 null / `'target'` / `'busy'` / 提示文案键）、`cancelSkill`、`hint`、`botStep`、`busy`、`snapshot` / `restore`（续局现场）、`steps`、`cleared`、`destroy`；可选 `tick`、`skillOff`、`comboSteps`、`rescueSkills` / `resume` / `restuck`（有“卡住了”这回事的玩法）。
+`GameView`（场地）要实现：`start`、`status`、`counter`、`goals`、`result`、`revive`、`useSkill`（返回 null / `'target'` / `'busy'` / 提示文案键）、`cancelSkill`、`hint`、`botStep`、`busy`、`snapshot` / `restore`（续局现场）、`steps`、`cleared`、`destroy`；可选 `canRevive`（复活了也走不动时返回 false，外壳不弹复活页）、`tick`、`skillOff`、`comboSteps`、`rescueSkills` / `resume` / `restuck`（有“卡住了”这回事的玩法）。
 
 外壳给场地一个 `GameHost`：场地区域 `area`、震屏的 `stage`、垫底层 `under`、飞行层 `fly`、手感数值 `tuning`、目标锚点 `goalAnchor` / `goalHit`、`onEvents(ev, move)`（每步的事件：外壳据此判胜负、存续局、扣命）、`hit(world, size)`（连击）、`isPaused`、`targetHint`、`deadEnd`、`skillsChanged`、`levelId`。
 

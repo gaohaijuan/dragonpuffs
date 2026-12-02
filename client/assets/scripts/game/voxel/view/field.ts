@@ -644,6 +644,11 @@ export class VoxelField implements GameView {
     return result(this.s);
   }
 
+  /** 复活 = 多给一个栖位；栖位已经加满 6 个时复活什么都不变、下一轮又输，不让玩家白付（docs/01 第 1 节） */
+  canRevive(): boolean {
+    return this.s.bays.length < MAX_BAYS;
+  }
+
   revive(): void {
     const ev = revive(this.s);
     for (let b = 0; b < this.pads.length; b++) if (b < this.openPads) this.padState(b, 'open');

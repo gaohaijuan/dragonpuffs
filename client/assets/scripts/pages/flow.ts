@@ -474,7 +474,7 @@ export function lose(g: PlayPage): void {
   fx.delay(g.node, 0.35, () => {
     // 卡住（没步可走）：不判输，用道具救或重来（docs/01 1.5，果园 Flow.lose）；时间到、步数用完才走复活 / 失败
     if (v?.rescueSkills && v.result().reason === 'stuck') stuckPopup(g, 'UI_LOSE_STUCK');
-    else if (g.revives < cfg.reviveMax) revivePopup(g);
+    else if (g.revives < cfg.reviveMax && v?.canRevive?.() !== false) revivePopup(g);
     else failPopup(g);
   });
 }
