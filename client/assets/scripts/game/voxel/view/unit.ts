@@ -17,6 +17,17 @@ export function unitFrame(color: number): string {
   return `game/vx_unit_${color}`;
 }
 
+/** 备选区的龙蛋（docs/01 第 3 节）：有图时备选区显示蛋，点了破壳成小龙 */
+export function eggFrame(color: number): string {
+  return `game/vx_egg_${color}`;
+}
+
+/** 蛋上数字的位置和大小（身体边长的倍数；tuning.json 的 eggNumY / eggNumSize，照 v4 效果图还原） */
+export interface EggLook {
+  numY: number;
+  numSize: number;
+}
+
 /** 主题色压暗 k 倍（下沿、暗面用） */
 export function shade(rgb: number, k: number): Color {
   return new Color(Math.round(((rgb >> 16) & 255) * k), Math.round(((rgb >> 8) & 255) * k), Math.round((rgb & 255) * k), 255);
@@ -45,12 +56,17 @@ export class UnitSprite {
   private tag: Node | null = null;
   private docked = false;
 
-  constructor(parent: Node, readonly id: number, readonly color: number, ammo: number, private readonly s: number, rgb: number) {
+  /** 现在显示的是蛋（还没破壳） */
+  private egg = false;
+
+  /** egg：备选区的单位传蛋的样子（有蛋图、有小龙图才生效）；首页配图、栖位上读档恢复的不传 */
+  constructor(parent: Node, readonly id: number, readonly color: number, ammo: number, private readonly s: number, rgb: number, egg?: EggLook) {
     this.node = box('unit', parent, s, s);
     this.body = box('body', this.node, s, s);
     const path = unitFrame(color);
+    this.egg = !!egg && hasFrame(path) && hasFrame(eggFrame(color));
     if (hasFrame(path)) {
-      this.art = img(this.body, path, s, s, 'art');
+      this.art = img(this.body, this.egg ? eggFrame(color) : path, s, s, 'art');
     } else {
       const w = s * 0.86;
       const h = s * 0.9;
@@ -70,7 +86,30 @@ export class UnitSprite {
     this.label = text(this.body, '', fs, { color: NUM_INK, outline: NUM_EDGE, outlineWidth: Math.max(3, Math.round(fs / 9)), shadow: false, sharp: 2 });
     // 有小龙图：数字叠在肚子上（叠头顶时第 2 排的数字被前排小龙的脚挡住，docs/01 第 3 节）
     at(this.label.node, 0, this.art ? -s * 0.22 : -s * 0.16);
+    this.sharpScale = Math.abs(this.label.node.scale.x);
+    if (this.egg && egg) {
+      // 蛋上的数字：位置、大小照 v4 效果图（缩放字的父节点比例，字本身仍是 2 倍渲染）
+      at(this.label.node, 0, s * egg.numY);
+      const k = (this.sharpScale * egg.numSize) / 0.4;
+      this.label.node.setScale(k, k, 1);
+    }
     this.setAmmo(ammo);
+  }
+
+  /** 数字节点原来的缩放（sharp 2 = 0.5） */
+  private sharpScale = 1;
+
+  get isEgg(): boolean {
+    return this.egg;
+  }
+
+  /** 破壳：蛋换成小龙正面图，数字回到肚子上的大小和位置。没有蛋就什么都不做 */
+  hatch(): void {
+    if (!this.egg || !this.art?.isValid) return;
+    this.egg = false;
+    setImg(this.art, unitFrame(this.color), this.s, this.s);
+    this.label.node.setScale(this.sharpScale, this.sharpScale, 1);
+    at(this.label.node, 0, -this.s * 0.22);
   }
 
   /**

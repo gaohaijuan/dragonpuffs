@@ -4,6 +4,7 @@ import { Color, Label, Node, Sprite, Vec3, tween } from 'cc';
 import * as E from '../../../core/fx/easing';
 import * as fx from '../../../ui/fx';
 import { at, box, fxImg, img, opacity, recycleFx, text } from '../../../ui/kit';
+import { hasFrame } from '../../../ui/res';
 import type { UnitSprite } from './unit';
 
 /** 0xRRGGBB → Color，往白里提 k（0 = 原色，1 = 纯白） */
@@ -96,6 +97,28 @@ export function flyAway(u: UnitSprite, layer: Node, rgb: number, done: () => voi
     })
     .start();
   tween(opacity(n)).delay(0.36).to(0.2, { opacity: 0 }).start();
+}
+
+/**
+ * 破壳（docs/01 第 3 节）：蛋壳上半往左上弹飞、下半往下掉，转着淡出 + 一圈亮片。
+ * 蛋壳图 game/vx_eggshell_top / _bottom 是中性灰白，程序染成蛋的颜色；没有图就只出亮片
+ */
+export function hatchShell(layer: Node, x: number, y: number, rgb: number, s: number): void {
+  if (!layer.isValid) return;
+  fx.sparkle(layer, x, y + s * 0.05, 7, s * 0.8, tintOf(rgb, 0.5), s * 0.28);
+  const pieces: [string, number, number, number][] = [
+    ['game/vx_eggshell_top', -s * 0.55, s * 0.75, -70],
+    ['game/vx_eggshell_bottom', s * 0.25, -s * 0.55, 35],
+  ];
+  for (const [path, dx, dy, spin] of pieces) {
+    if (!hasFrame(path)) continue;
+    const n = fxImg(layer, path, s * 0.8, s * 0.8, 'shell');
+    (n.getComponent(Sprite) as Sprite).color = tintOf(rgb);
+    n.setPosition(x, y + (dy > 0 ? s * 0.15 : -s * 0.1), 0);
+    fx.flyArc(n, x + dx, y + dy, 0.42, dy > 0 ? s * 0.4 : s * 0.15, 'quadOut', () => recycleFx(n));
+    tween(n).by(0.42, { angle: spin }).start();
+    tween(opacity(n)).delay(0.18).to(0.24, { opacity: 0 }).start();
+  }
 }
 
 /** 合并那一下的光：一圈光环 + 一团柔光 + 碎星 */

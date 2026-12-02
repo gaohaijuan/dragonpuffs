@@ -32,9 +32,9 @@ import {
   type VoxelLevel,
   type VoxelState,
 } from '../rules/types';
-import { collectBack, fingerAt, flyAway, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
+import { collectBack, fingerAt, flyAway, hatchShell, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
 import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
-import { UnitSprite } from './unit';
+import { UnitSprite, type EggLook } from './unit';
 import { bayPad, paintPad, type PadState } from './stage';
 
 interface Shot {
@@ -242,7 +242,7 @@ export class VoxelField implements GameView {
     this.s.lanes.forEach((lane) => {
       for (const qi of lane) {
         const def = this.level.queue[qi];
-        this.units.set(qi, new UnitSprite(this.unitLayer, qi, def.color, def.ammo, this.U, pieceRgb(def.color)));
+        this.units.set(qi, new UnitSprite(this.unitLayer, qi, def.color, def.ammo, this.U, pieceRgb(def.color), this.eggLook()));
       }
     });
     this.s.bays.forEach((unit, b) => {
@@ -410,6 +410,11 @@ export class VoxelField implements GameView {
     }
   }
 
+  /** 蛋上数字的位置和大小（tuning.json，照 v4 效果图） */
+  private eggLook(): EggLook {
+    return { numY: this.num('eggNumY', -0.09), numSize: this.num('eggNumSize', 0.3) };
+  }
+
   private playDeploy(id: number, bay: number): void {
     const u = this.units.get(id);
     if (!u) return;
@@ -421,16 +426,36 @@ export class VoxelField implements GameView {
     const p = this.bayPos(bay);
     const dur = this.num('deployFly', 0.26);
     feedback('tap');
-    tween(u.node).to(dur, { scale: new Vec3(1, 1, 1) }).start();
-    // 飞到一半转身：背面朝玩家、脸朝雕像（docs/01 第 3 节）
-    fx.delay(u.node, dur * 0.4, () => u.node.isValid && u.setDocked(this.mirrorBay(bay), true));
-    fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.5, 'quadOut', () => {
-      if (!u.node.isValid) return;
-      land(u.body, 0, 0.2);
+    // 龙蛋（docs/01 第 3 节）：原地破壳——蛋壳上下两半飞开、小龙正面蹦出来招呼一下，再起飞
+    let wait = 0;
+    if (u.isEgg) {
+      wait = this.num('hatch', 0.16);
+      const x = u.node.position.x;
+      const y = u.node.position.y;
+      hatchShell(this.shotLayer, x, y, pieceRgb(u.color), this.U);
+      u.hatch();
+      u.body.setScale(0.7, 0.7, 1);
+      tween(u.body)
+        .to(wait * 0.6, { scale: new Vec3(1.12, 1.12, 1) }, { easing: E.outBack() })
+        .to(wait * 0.4, { scale: new Vec3(1, 1, 1) })
+        .start();
       sound('land');
-    });
-    u.readyAt = this.clock + dur + 0.04;
-    this.mark(dur + 0.2);
+    }
+    const go = (): void => {
+      if (!u.node.isValid) return;
+      tween(u.node).to(dur, { scale: new Vec3(1, 1, 1) }).start();
+      // 飞到一半转身：背面朝玩家、脸朝雕像（docs/01 第 3 节）
+      fx.delay(u.node, dur * 0.4, () => u.node.isValid && u.setDocked(this.mirrorBay(bay), true));
+      fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.5, 'quadOut', () => {
+        if (!u.node.isValid) return;
+        land(u.body, 0, 0.2);
+        sound('land');
+      });
+    };
+    if (wait > 0) fx.delay(u.node, wait, go);
+    else go();
+    u.readyAt = this.clock + wait + dur + 0.04;
+    this.mark(wait + dur + 0.2);
     this.layoutLanes(true);
   }
 

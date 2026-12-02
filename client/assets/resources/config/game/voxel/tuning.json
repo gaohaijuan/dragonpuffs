@@ -22,6 +22,10 @@
   "haloAlpha": 70,
   "railAlpha": 14,
   "rowGap": 0.86,
+  "_eggComment": "龙蛋（docs/01 第 3 节）：eggNumY / eggNumSize = 蛋上数字的中心高度和字号（身体边长的倍数，照 v4 效果图还原）；hatch = 点了蛋原地破壳的秒数，之后才起飞",
+  "eggNumY": -0.09,
+  "eggNumSize": 0.3,
+  "hatch": 0.16,
   "look": {
     "light": [-0.45, 0.8, 0.6],
     "ambient": 0.8,
