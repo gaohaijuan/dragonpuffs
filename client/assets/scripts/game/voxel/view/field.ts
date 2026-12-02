@@ -405,7 +405,8 @@ export class VoxelField implements GameView {
           this.playMerge(e.from as number[], e.bay as number, e.color as number, e.ammo as number, e.size as number);
           break;
         case 'shots':
-          this.playShots(e.list as Shot[]);
+          if (e.sweep === true) this.playSweep(e.list as Shot[]);
+          else this.playShots(e.list as Shot[]);
           break;
         case 'leave':
           this.playLeave(e.bay as number);
@@ -576,6 +577,45 @@ export class VoxelField implements GameView {
       fx.delay(this.node, wait, () => this.fire(u, sh));
       this.mark(wait + this.num('shotMax', 0.2) + 0.12);
     });
+  }
+
+  /**
+   * 收尾一口气收完（docs/01 1.4）：剩下的方块各自从雕像上朝收它的那条龙飞，0–sweepSpread 秒错开，不喷光球。
+   * 飞的碎块最多 sweepChips 块（再多手机吃不消），多出来的只闪一下就没；声音每几块响一下
+   */
+  private playSweep(list: Shot[]): void {
+    const spread = this.num('sweepSpread', 0.3);
+    const chips = this.num('sweepChips', 160);
+    let last = 0;
+    list.forEach((sh, i) => {
+      const u = this.bayUnits[sh.bay];
+      // 错开用固定的散列（不用随机数）：同一局重放画面一样
+      const jitter = (((i * 2654435761) >>> 0) % 1000) / 1000;
+      const wait = Math.max(0, (u?.readyAt ?? 0) - this.clock) + jitter * spread;
+      last = Math.max(last, wait);
+      if (u) u.lastShotAt = Math.max(u.lastShotAt, this.clock + wait);
+      fx.delay(this.node, wait, () => {
+        if (!this.node.isValid || !this.model.has(sh.cell)) return;
+        const p = this.model.placeCell(sh.cell);
+        this.model.remove(sh.cell);
+        this.gone++;
+        const rgb = pieceRgb(sh.color);
+        if (u?.node.isValid && i < chips) {
+          const q = u.node.position;
+          collectBack(this.shotLayer, p.x, p.y, { x: q.x, y: q.y + u.side * 0.3 * u.node.scale.y }, rgb, this.model.cellSize);
+          if (i % 4 === 0) fx.punch(u.body, 1.06, 0.1);
+          u.setAmmo(Math.min(u.ammo, sh.ammo));
+        } else {
+          popCube(this.shotLayer, p.x, p.y, rgb, this.model.cellSize, 0);
+        }
+        if (i % 6 === 0) sound('pop1', Math.min(6, Math.floor(i / 6)), 0.6);
+      });
+    });
+    for (const sh of list) {
+      const u = this.bayUnits[sh.bay];
+      if (u) fx.delay(this.node, last + 0.05, () => u.node.isValid && u.setAmmo(Math.min(u.ammo, sh.ammo)));
+    }
+    this.mark(last + 0.6);
   }
 
   /** 一条龙喷一口：数字减一、身体一顿、光球飞向那块方块 */

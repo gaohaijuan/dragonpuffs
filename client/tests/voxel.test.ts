@@ -15,6 +15,7 @@ import {
   deploy,
   exposure,
   freeBay,
+  lastColor,
   legalMoves,
   newState,
   pick,
@@ -285,7 +286,8 @@ describe('体素玩法：局面规则（rules.ts）', () => {
   });
 
   it('一轮：每条龙各喷掉一块看得见的同色方块、数字减一；喷到 0 飞走腾位；方块喷光过关', () => {
-    const s = newState(mk([['0', '0', '0']], [[0, 2], [0, 1]], { view: [0, 10] }));
+    // 雕像上留一块颜色 1（不派它的龙）：还剩两种颜色，按「看得见 = 收得到」一口一口喷
+    const s = newState(mk([['0', '0', '0', '1']], [[0, 2], [0, 1], [1, 1]], { view: [0, 10] }));
     deploy(s, 0);
     deploy(s, 0);
     assert.deepEqual(tick(s), [
@@ -293,15 +295,43 @@ describe('体素玩法：局面规则（rules.ts）', () => {
       { type: 'leave', bay: 1, id: 1 },
     ]);
     assert.deepEqual(s.bays, [{ id: 0, color: 0, ammo: 1, size: 1 }, null, null, null]);
-    assert.deepEqual([s.total, s.left[0], s.shots, s.ticks], [1, 2 - 1, 2, 1]);
-    assert.equal(progressOf(s), 2 / 3);
-    assert.deepEqual(tick(s), [{ type: 'shots', list: [{ bay: 0, id: 0, cell: 0, color: 0, ammo: 0 }] }, { type: 'leave', bay: 0, id: 0 }, { type: 'won' }]);
+    assert.deepEqual([s.total, s.left[0], s.shots, s.ticks], [2, 1, 2, 1]);
+    assert.equal(progressOf(s), 2 / 4);
+    assert.deepEqual(tick(s), [{ type: 'shots', list: [{ bay: 0, id: 0, cell: 0, color: 0, ammo: 0 }] }, { type: 'leave', bay: 0, id: 0 }]);
+    deploy(s, 0);
+    assert.deepEqual(types(tick(s)), ['shots', 'leave', 'won']);
     assert.equal(s.status, 'won');
     assert.equal(s.total, 0);
     assert.equal(progressOf(s), 1);
-    assert.deepEqual(result(s), { won: true, reason: undefined, stats: { shots: 3, deploys: 2 } });
+    assert.deepEqual(result(s), { won: true, reason: undefined, stats: { shots: 4, deploys: 3 } });
     assert.deepEqual(tick(s), [], '过关以后不再喷');
     assert.deepEqual(deploy(s, 0), []);
+  });
+
+  it('收尾一口气收完：雕像上只剩一种颜色时不看视角，栖位上这个颜色的龙按各自数量一轮收光；数量不够就收到用完为止（docs/01 1.4）', () => {
+    // 外壳颜色 0、芯颜色 1：芯从哪个角度都看不见，平时打不到；外壳收光以后只剩颜色 1，一轮收完
+    const s = newState(mk(SHELL, [[0, 26], [1, 1]], { bays: 2 }));
+    deploy(s, 0);
+    for (let n = 0; n < 200 && s.left[0] > 0; n++) autoRun(s);
+    assert.equal(s.left[0], 0);
+    assert.equal(lastColor(s), 1);
+    deploy(s, 0);
+    const ev = tick(s);
+    assert.deepEqual(ev[0], { type: 'shots', list: [{ bay: 0, id: 1, cell: 13, color: 1, ammo: 0 }], sweep: true });
+    assert.deepEqual(types(ev), ['shots', 'leave', 'won']);
+
+    // 一种颜色 9 块、两条龙一共 7 口：一轮收 7 块，剩 2 块等下一条龙
+    const w = newState(mk(WALL, [[0, 4], [0, 3], [0, 2]], { bays: 2 }));
+    assert.equal(lastColor(w), 0);
+    deploy(w, 0);
+    deploy(w, 0);
+    const e2 = tick(w);
+    assert.equal(e2[0].sweep, true);
+    assert.equal((e2[0].list as unknown[]).length, 7);
+    assert.deepEqual([w.total, w.left[0], w.status], [2, 2, 'playing']);
+    assert.deepEqual(types(e2), ['shots', 'leave', 'leave']);
+    deploy(w, 0);
+    assert.deepEqual(types(tick(w)), ['shots', 'leave', 'won']);
   });
 
   it('只喷自己的颜色、只喷看得见的：被别的颜色挡着就干等；这一轮刚露出来的下一轮才喷得到', () => {
@@ -340,7 +370,9 @@ describe('体素玩法：局面规则（rules.ts）', () => {
 
   it('三条同色合成一条：口数相加、留在最靠前的栖位、腾出两个；关卡没开合并就各喷各的', () => {
     const q: [number, number][] = [[0, 2], [0, 3], [0, 4]];
-    const s = newState(mk(WALL, q, { merge: true }));
+    // 墙上留一块颜色 1：还剩两种颜色，不走「收尾一口气收完」
+    const WALL2 = [['000'], ['001'], ['000']];
+    const s = newState(mk(WALL2, q, { merge: true }));
     deploy(s, 0);
     assert.equal(deploy(s, 0).length, 1, '两条不合');
     assert.deepEqual(deploy(s, 0), [
@@ -354,7 +386,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     assert.equal((ev[0].list as unknown[]).length, 1);
     assert.equal(s.bays[0]?.ammo, 8);
 
-    const off = newState(mk(WALL, q, { merge: false }));
+    const off = newState(mk(WALL2, q, { merge: false }));
     deploy(off, 0);
     deploy(off, 0);
     assert.deepEqual(types(deploy(off, 0)), ['deploy']);

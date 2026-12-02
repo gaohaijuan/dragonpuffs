@@ -35,6 +35,9 @@
   "warnPulse": 0.4,
   "_moodComment": "栖位上的龙的状态（docs/01 第 3 节）：moodEvery = 每几秒看一次在收 / 等转（摇头）/ 没活（变暗）",
   "moodEvery": 0.3,
+  "_sweepComment": "收尾一口气收完（docs/01 1.4）：sweepSpread = 剩下的方块在几秒内错开飞向小龙；sweepChips = 最多飞几块碎块（多的只闪一下）",
+  "sweepSpread": 0.3,
+  "sweepChips": 160,
   "look": {
     "light": [-0.45, 0.8, 0.6],
     "ambient": 0.8,

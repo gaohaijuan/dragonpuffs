@@ -316,9 +316,15 @@ export function tick(s: VoxelState): GameEvent[] {
     checkEnd(s, ev);
     return ev;
   }
+  const list: { bay: number; id: number; cell: number; color: number; ammo: number }[] = [];
+  const last = lastColor(s);
+  if (last >= 0 && s.bays.some((u) => u && u.color === last && u.ammo > 0)) {
+    sweep(s, last, list);
+    finishShots(s, ev, list, true);
+    return ev;
+  }
   const sight = sightOf(s);
   const next = new Array<number>(MAX_COLORS).fill(0);
-  const list: { bay: number; id: number; cell: number; color: number; ammo: number }[] = [];
   for (let b = 0; b < s.bays.length; b++) {
     const u = s.bays[b];
     if (!u || u.ammo <= 0) continue;
@@ -332,9 +338,47 @@ export function tick(s: VoxelState): GameEvent[] {
     u.ammo--;
     list.push({ bay: b, id: u.id, cell, color: u.color, ammo: u.ammo });
   }
+  finishShots(s, ev, list, false);
+  return ev;
+}
+
+/** 雕像上只剩一种颜色时返回它，否则 -1 */
+export function lastColor(s: VoxelState): number {
+  let c = -1;
+  for (let k = 0; k < MAX_COLORS; k++) {
+    if (s.left[k] <= 0) continue;
+    if (c >= 0) return -1;
+    c = k;
+  }
+  return c;
+}
+
+/** 收尾一口气收完（docs/01 1.4）：不看视角，栖位上这个颜色的单位按各自数量把剩下的方块一次收走 */
+function sweep(s: VoxelState, color: number, list: { bay: number; id: number; cell: number; color: number; ammo: number }[]): void {
+  const cells = s.grid.cells;
+  let i = 0;
+  for (let b = 0; b < s.bays.length; b++) {
+    const u = s.bays[b];
+    if (!u || u.color !== color) continue;
+    while (u.ammo > 0) {
+      while (i < cells.length && cells[i] !== color) i++;
+      if (i >= cells.length) return;
+      cells[i] = -1;
+      s.left[color]--;
+      s.total--;
+      s.shots++;
+      u.ammo--;
+      list.push({ bay: b, id: u.id, cell: i, color, ammo: u.ammo });
+      i++;
+    }
+  }
+}
+
+/** 一轮收完：发 shots、数量用完的离开、判结束 */
+function finishShots(s: VoxelState, ev: GameEvent[], list: { bay: number; id: number; cell: number; color: number; ammo: number }[], swept: boolean): void {
   if (list.length > 0) {
     s.version++;
-    ev.push({ type: 'shots', list });
+    ev.push(swept ? { type: 'shots', list, sweep: true } : { type: 'shots', list });
     for (let b = 0; b < s.bays.length; b++) {
       const u = s.bays[b];
       if (u && u.ammo <= 0) {
@@ -346,7 +390,6 @@ export function tick(s: VoxelState): GameEvent[] {
   } else {
     checkEnd(s, ev);
   }
-  return ev;
 }
 
 /** 自动瞄准打到停：在当前角度打到打不动，再转到最打得到的角度接着打，直到哪个角度都打不到（机器人、参考解、收尾用） */
