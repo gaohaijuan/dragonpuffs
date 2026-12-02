@@ -35,4 +35,6 @@ client/build-config/.web-mobile.local.json
 
 # 上架图按商店尺寸导出的成品（python3 tools/store/export.py 从 store/posters/ 生成，一套近百兆）；图标照常进仓库
 store/images/*
+# Play 截图用的游戏真实画面原图（tools/store/compose_shots.py 的输入）
+store/shots/
 !store/images/icon/

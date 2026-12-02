@@ -8,7 +8,7 @@
 - 名称：Dragon Loot（简中 喷喷小龙 / 繁中 噴噴小龍）；英文商店标题「Dragon Loot: Block Puzzle」（25 字符）
 - 类别：App Store「游戏 → 解谜」，副类别「休闲」；Google Play「解谜」
 - 内购：**首版没有**（用户 2026-12-02：首版只做广告收益，`game.json` 的 `iap.enabled = false`；第一次更新上免广告特权和新手礼包）；广告：有（AdMob，激励视频，玩家自己选看）
-- 上架图：五个主题均为原创体素插画，使用各语言的底部短标题。12 种语言的手机海报和横幅定稿在 `store/posters/`，可上传尺寸在 `store/images/`。
+- 上架图：Codex 画的原创体素插画（12 种语言，定稿在 `store/posters/`）只用作 Play 置顶大图和 App Store 宣传图；**Play 手机截图用游戏真实画面 + 标题**（`tools/store/compose_shots.py`，标题同一套 `art/prompts/store_headlines.json`），因为 Play 不收整张插画当截图（docs/10 第 6 节）。可上传尺寸都在 `store/images/`。
 
 ---
 
