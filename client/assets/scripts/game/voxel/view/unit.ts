@@ -86,7 +86,8 @@ export class UnitSprite {
     const swap = () => {
       if (!this.body.isValid || !art.isValid) return; // 转身半路离开了这一关
       setImg(art, back, this.s, this.s);
-      const fs = this.label.fontSize;
+      // 字是 sharp 2 渲染的（fontSize 是显示字号的 2 倍、节点缩到一半）：牌子按显示字号算
+      const fs = this.label.fontSize * Math.abs(this.label.node.scale.x);
       this.tag = rounded(this.body, Math.max(fs * 1.5, fs * 0.62 * this.label.string.length + fs * 0.7), fs * 1.12, fs * 0.56, NUM_EDGE, 220, 'tag');
       this.tag.setSiblingIndex(this.label.node.getSiblingIndex());
       at(this.tag, 0, -this.s * 0.5);
