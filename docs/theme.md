@@ -50,6 +50,8 @@
 | `ui/game/` | 玩法元素：排序 `s_*`（`svg/sort.ts`）、点消 `p_*` | 占位：换成 Codex 出的同名图 |
 | `ui/bg/`、`card/` | 背景、章节背景、收藏卡 | 占位：换成 Codex 出的图 |
 
+**换成美术出的图以后不会被冲掉**（2026-12-02，喷喷小龙重跑 theme 会清掉 Codex 的背景、启动页、小龙）：插画走 `client/tools/art/import_art.py`，清单 `client/tools/art/art_manifest.json` 登记「输出路径 → 来源、显示宽」（`boot/` 开头的进 `assets/boot`，原图不够 3 倍不放大）；切图工具切出来的一组图把前缀写进清单的 `_keep`（本作 `ui/game/vx_`、`ui/bg/thumb/`）。登记了的路径 `./run.sh theme` 不删、不写。界面 A 切图在 `ui/a/`（`import_ui_a.py`），不归 theme 管。
+
 九宫格边距写到 `client/tools/art/slices_skin.json`（`.meta` 按它切），影子外扩写到 `config/skin.json`（布局时扣掉）。图片规则照 `docs/03`：进包的 PNG 压成 256 色（部件和元素有大块渐变的保持真彩，`check` 会查）。
 
 画法在 `client/tools/art/svg/`：`material.ts`（材质：渐变、倒角、高光、软影子）、`pieces.ts`（部件）、`icons.ts`（图标、卡、背景）、`sort.ts`（排序玩法元素）。改了画法把 `skin.ts` 的 `GENERATOR` 加一，戳跟着变，`check` 会提醒重画。

@@ -2,7 +2,7 @@
 // Boot 里一行 useGameplay(gameplay) 登记；外壳（局内页、结算、导入工具、体检、录屏）只认这个接口。
 import { Node } from 'cc';
 import type { GameplayModule } from '../../ui/gameHost';
-import { at, box } from '../../ui/kit';
+import { at, box, img } from '../../ui/kit';
 import { jiggle } from '../../ui/motion';
 import * as fx from '../../ui/fx';
 import { rules, saveCodec } from './rules/index';
@@ -41,15 +41,18 @@ function homeHero(parent: Node, w: number, h: number, level?: number): Node {
   return root;
 }
 
-/** 玩法说明的配图：先用几条小龙顶着（说明文字是主角）；键不认识返回 null */
+/** 玩法说明的配图：Codex 画的四张说明插画（ui/game/tip_vox_*，1038×375 透明）；键不认识返回 null */
+const TIP_ART: Record<string, string> = {
+  TIP_VOX_DEPLOY: 'game/tip_vox_deploy',
+  TIP_VOX_ROTATE: 'game/tip_vox_rotate',
+  TIP_VOX_AMMO: 'game/tip_vox_ammo',
+  TIP_VOX_MERGE: 'game/tip_vox_merge',
+};
 function tipArt(parent: Node, key: string): Node | null {
-  if (!key.startsWith('TIP_VOX_')) return null;
-  const s = 96;
-  const merge = key === 'TIP_VOX_MERGE';
-  const colors = merge ? [1, 1, 1] : [0, 2, 1];
-  const n = box('tip', parent, s * 3.6, s * 1.3);
-  colors.forEach((c, i) => at(unitImg(n, c, merge ? 12 : 20 + i * 8, s), (i - 1) * s * 1.1, 0));
-  return n;
+  const art = TIP_ART[key];
+  if (!art) return null;
+  const w = 540;
+  return img(parent, art, w, Math.round((w * 375) / 1038), 'tip');
 }
 
 export const gameplay: GameplayModule = {

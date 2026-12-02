@@ -549,7 +549,7 @@ export async function switchLanguage(lang: string): Promise<void> {
 }
 
 /** 语言列表：两列，每种语言用它自己的文字写，当前的那个是绿色 */
-function languagePopup(): void {
+export function languagePopup(): void {
   const langs = App.platform.languages;
   const rows = Math.ceil(langs.length / 2);
   const bw = 262;

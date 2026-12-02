@@ -37,6 +37,17 @@ const GENERATOR = 5;
 const OWNED = ['ui/skin', 'ui/kit', 'ui/icon', 'ui/game', 'ui/bg', 'ui/bg/thumb', 'card', ...decorTable().spaces.map((s) => `ui/decor/${s.id}`)];
 /** 调色板压缩（256 色）：图标、卡面、白图；部件和棋子有大块渐变，保持真彩 */
 const PALETTE = new Set(['icon', 'card', 'kit', 'game', 'bg', 'decor']);
+/**
+ * 美术出的正式图（Codex，验收过）不许被占位图冲掉：art_manifest.json 里登记的输出路径，加上 _keep 里的前缀（切图工具切出来的，
+ * 比如 ui/game/vx_ 小龙、龙蛋），重画时不删、不写。路径相对 resources、不带扩展名；boot/ 开头的是 assets/boot
+ */
+const KEEP = (() => {
+  const p = join(CLIENT, 'tools/art/art_manifest.json');
+  const m = existsSync(p) ? (JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown>) : {};
+  const exact = new Set(Object.keys(m).filter((k) => !k.startsWith('_')));
+  const prefixes = Array.isArray(m._keep) ? (m._keep as string[]) : [];
+  return (rel: string): boolean => exact.has(rel) || prefixes.some((x) => rel.startsWith(x));
+})();
 
 export function loadTheme(): Theme {
   const raw = JSON.parse(readFileSync(THEME, 'utf8')) as unknown;
@@ -160,7 +171,7 @@ async function main(): Promise<void> {
     for (const d of OWNED) {
       const dir = join(RES, d);
       if (!existsSync(dir)) continue;
-      for (const f of readdirSync(dir)) if (/\.(png|jpg)(\.meta)?$/.test(f)) rmSync(join(dir, f));
+      for (const f of readdirSync(dir)) if (/\.(png|jpg)(\.meta)?$/.test(f) && !KEEP(`${d}/${f.replace(/\.(png|jpg)(\.meta)?$/, '')}`)) rmSync(join(dir, f));
     }
   }
   const slices: Record<string, [number, number, number, number]> = {};
@@ -168,6 +179,7 @@ async function main(): Promise<void> {
   let bytes = 0;
   for (const p of pieces) {
     if (only && !p.name.startsWith(only)) continue;
+    if (KEEP(p.dir === 'boot' ? `boot/${p.name}` : p.dir === 'card' ? `card/${p.name}` : `ui/${p.dir}/${p.name}`)) continue;
     const file = outPath(p);
     mkdirSync(dirname(file), { recursive: true });
     const buf = await render(p);

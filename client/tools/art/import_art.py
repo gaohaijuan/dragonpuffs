@@ -4,7 +4,8 @@
 docs/09：缩小用 Lanczos、在线性空间里做；透明图先预乘再缩放（不出黑边）；
 界面插画按最大显示尺寸的 3 倍；背景存 JPG。清单在 art_manifest.json：
   "输出路径（相对 resources，不带扩展名）": [来源（相对仓库根或 art/raw 的绝对路径）, 显示宽（设计单位）, "png" | "jpg"]
-用法：python3 tools/art/import_art.py [--raw <art/raw 目录>]
+清单里登记的图 ./run.sh theme 不会再冲掉（skin.ts 的 KEEP）；只想导其中几张：--only <路径前缀>。
+用法：python3 tools/art/import_art.py [--raw <art/raw 目录>] [--only boot/]
 """
 import json
 import sys
@@ -45,7 +46,8 @@ def resize(im: Image.Image, w: int, h: int) -> Image.Image:
 def main() -> None:
     raw = Path(sys.argv[sys.argv.index('--raw') + 1]) if '--raw' in sys.argv else REPO / 'art/raw'
     # 以 _ 开头的键是说明和示例，跳过
-    manifest = {k: v for k, v in json.loads((HERE / 'art_manifest.json').read_text()).items() if not k.startswith('_')}
+    only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else ''
+    manifest = {k: v for k, v in json.loads((HERE / 'art_manifest.json').read_text()).items() if not k.startswith('_') and k.startswith(only)}
     done = 0
     for out, (src, width, fmt) in manifest.items():
         path = (raw / src[4:]) if src.startswith('raw:') else REPO / src
@@ -53,9 +55,11 @@ def main() -> None:
             print(f'  缺 {src}，跳过 {out}')
             continue
         im = Image.open(path)
-        w = round(width * RES) if fmt == 'png' else min(im.width, round(width * 2))
+        # 不放大：原图不够 3 倍就按原图（放大只会糊）
+        w = min(im.width, round(width * RES)) if fmt == 'png' else min(im.width, round(width * 2))
         h = round(im.height * w / im.width)
-        dst = CLIENT / 'assets/resources' / f'{out}.{fmt}'
+        # boot/ 开头的是加载页的图（assets/boot，不在 resources 里：加载页出来时 resources 还没下载）
+        dst = (CLIENT / 'assets' / f'{out}.{fmt}') if out.startswith('boot/') else (CLIENT / 'assets/resources' / f'{out}.{fmt}')
         dst.parent.mkdir(parents=True, exist_ok=True)
         if fmt == 'jpg':
             img = im.convert('RGB') if (w, h) == im.size else resize(im, w, h).convert('RGB')

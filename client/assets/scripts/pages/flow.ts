@@ -88,8 +88,22 @@ export function offerResume(): boolean {
   const eco = App.config.eco;
   // fresh（只用了道具、没走步）的现场不算开局，放弃不扣命
   const costs = !run.fresh && Lives.enabled(eco) && run.level > eco.lives.freeUntilLevel && !Lives.isUnlimited(s, now());
+  resumePopup(run.level, costs, () => {
+    pendingCards.length = 0;
+    ui.go('game', { level: run.level, resume: true });
+  }, () => {
+    Meta.settleAbandoned(s, eco, now());
+    clearRun();
+    App.save.write();
+    ui.refresh();
+  });
+  return true;
+}
+
+/** 断局续玩弹窗本身：costs = 放弃要扣一条命（显示扣命提示） */
+function resumePopup(level: number, costs: boolean, onKeep: () => void, onQuit: () => void): void {
   const p = openPopup({ w: 600, h: costs ? 500 : 460, title: tr('RESUME_TITLE'), noClose: true });
-  const line = text(p.body, tr('RESUME_LINE', run.level), 34, { width: 520 });
+  const line = text(p.body, tr('RESUME_LINE', level), 34, { width: 520 });
   at(line.node, 0, costs ? 120 : 100);
   const keep = button(p.body, {
     color: 'green',
@@ -99,8 +113,7 @@ export function offerResume(): boolean {
     fontSize: 40,
     onTap: () => {
       p.close();
-      pendingCards.length = 0;
-      ui.go('game', { level: run.level, resume: true });
+      onKeep();
     },
   });
   at(keep.node, 0, costs ? -10 : -30);
@@ -112,15 +125,11 @@ export function offerResume(): boolean {
     fontSize: 34,
     onTap: () => {
       p.close();
-      Meta.settleAbandoned(s, eco, now());
-      clearRun();
-      App.save.write();
-      ui.refresh();
+      onQuit();
     },
   });
   at(quit.node, 0, costs ? -122 : -142);
   if (costs) at(text(p.body, tr('LIFE_MINUS'), 28, { color: COLOR.red }).node, 0, -196);
-  return true;
 }
 
 /**
@@ -1046,3 +1055,11 @@ function autoRetry(g: PlayPage): void {
   const level = g.arg.level;
   fx.delay(g.node, 1.4, () => autoStart(level));
 }
+
+/** QA（devtools/qa.ts）：不走触发条件，直接看这几个弹窗 */
+export const qaPopups = {
+  tip: (key: string): void => tipPopup(key, () => undefined),
+  resume: (costs: boolean): void => resumePopup(App.save.data.level, costs, () => undefined, () => undefined),
+  slot: (g: PlayPage): void => slotPopup(g, 'bay'),
+  buySkill: (g: PlayPage, id: string): void => buySkill(g, id),
+};

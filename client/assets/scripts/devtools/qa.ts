@@ -6,7 +6,8 @@ import { director } from 'cc';
 import { App } from '../services/app';
 import { ui } from '../ui/shell';
 import { closeAllPopups, popupCount } from '../ui/popup';
-import { agePopup, helpPopup, livesPopup, needCoins, oddsPopup, privacyPopup, settingsPopup, switchLanguage } from '../ui/popups';
+import { agePopup, confirmLeave, giftPopup, helpPopup, languagePopup, livesPopup, needCoins, oddsPopup, privacyPopup, settingsPopup, switchLanguage } from '../ui/popups';
+import { speedPopup } from '../ui/speedKey';
 import { signInPopup } from '../pages/signin';
 import { profilePopup } from '../pages/profile';
 import type { PlayPage } from '../pages/play';
@@ -27,6 +28,27 @@ const POPUPS: Record<string, () => void> = {
   privacy: () => privacyPopup(),
   // 金币不足（差 300）：有金币包在卖时带「就地买金币包」按钮
   needCoins: () => needCoins(300),
+  language: () => languagePopup(),
+  leave: () => confirmLeave(() => undefined),
+  resume: () => Flow.qaPopups.resume(true),
+  resumeFree: () => Flow.qaPopups.resume(false),
+  gift: () => giftPopup(App.config.eco.skills.order, App.config.eco.skills.gift?.count ?? 1, () => undefined),
+  tipDeploy: () => Flow.qaPopups.tip('TIP_VOX_DEPLOY'),
+  tipRotate: () => Flow.qaPopups.tip('TIP_VOX_ROTATE'),
+  tipAmmo: () => Flow.qaPopups.tip('TIP_VOX_AMMO'),
+  tipMerge: () => Flow.qaPopups.tip('TIP_VOX_MERGE'),
+  speed: () => speedPopup(() => undefined),
+  // 功能解锁引导（主页上才有入口可指）
+  unlock: () => (ui.page('home') as unknown as { unlockGuide(f: string[]): void }).unlockGuide(['signin']),
+  // 局内才有：加栖位、道具补购
+  slot: () => {
+    const g = game();
+    if (g) Flow.qaPopups.slot(g);
+  },
+  buySkill: () => {
+    const g = game();
+    if (g) Flow.qaPopups.buySkill(g, 'shuffle');
+  },
 };
 
 export interface QaGrant {
