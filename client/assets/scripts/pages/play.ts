@@ -46,6 +46,8 @@ const SKILL_S = 148;
 const SKILL_BASE: Record<string, string> = { pick: 'blue', shuffle: 'purple', bay: 'green' };
 const SKILL_GAP = 30;
 const BADGE_H = 38;
+/** 道具名的描边（深紫，和界面 A 的白字深描边一致） */
+const SKILL_NAME_EDGE = new Color(40, 22, 110, 255);
 
 // ---- 以下常量照果园 game/gameView.ts（连击、满屏的参数不动）
 /** 连击四档的颜色（蓝、金、红、紫） */
@@ -531,7 +533,7 @@ export class PlayPage extends Page implements GameHost {
     this.kindTagNode = tag;
   }
 
-  /** 一个圆形道具键（docs/11 第 2 节）：投影、深色下沿、浅色面、顶上一道高光；数量徽章在右下，不写道具名 */
+  /** 一个圆形道具键（docs/11 第 2 节）：投影、深色下沿、浅色面、顶上一道高光；数量徽章在右下，键下写道具名 */
   private buildSkill(id: string, x: number, y: number): void {
     const S = SKILL_S;
     const node = box(id, this.hud, S, S);
@@ -540,7 +542,11 @@ export class PlayPage extends Page implements GameHost {
     img(node, `a/power_base_${SKILL_BASE[id] ?? 'blue'}`, S * 1.08, S * 1.08, 'base');
     const icon = img(node, `icon/skill_${id}`, S * 0.62, S * 0.62, 'icon');
     at(icon, 0, S * 0.03);
+    // 键下写道具名（用户 2026-12-02：点名、加栖位的图太抽象，光看图认不出）；没解锁时藏起来，换成「Lv N」
     const name = box('name', node);
+    const nameLabel = text(name, skillName(id), 26, { color: COLOR.white, outline: SKILL_NAME_EDGE, outlineWidth: 4 });
+    at(nameLabel.node, 0, -S / 2 - 22);
+    fit(nameLabel, S + 24, 26, 16);
     const badge = plate(node, 'a/btn_red', BADGE_H * 1.2, BADGE_H, 'badge');
     at(badge, S / 2 - 14, -S / 2 + 16);
     const count = text(badge, '', 24, { outline: new Color(154, 15, 34, 255), outlineWidth: 3 });

@@ -2,7 +2,7 @@
 // 全部程序画：竖向渐变用运行时生成的一张小贴图拉伸（不占包体）。
 import { Color, Node, Sprite, SpriteFrame, Texture2D } from 'cc';
 import type { LevelKind } from '../../../core/gameplay';
-import { at, box, img, lazyImg, opacity, plate, text } from '../../../ui/kit';
+import { at, box, img, lazyImg, opacity, plate } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 
 /** 三种关卡的背景色（上、下）：普通深紫灰，难关偏红，超难偏紫（docs/11 第 2 节） */
@@ -139,12 +139,11 @@ export function paintPad(n: Node, s: number, state: PadState): void {
   const nest = img(n, art, g.w, NEST.h * k, 'rim');
   at(nest, (NEST.w / 2 - NEST.cx) * k, g.cy - (NEST.h / 2 - NEST.cy) * k);
   if (state === 'locked') {
-    // 锁着的巢就是「看广告 +1」的入口（docs/01 1.6）：巢前沿压一块黄色小牌「▶ +1」（收在格子里，不出界）
-    const pill = plate(n, 'a/btn_yellow', s * 0.78, s * 0.32, 'pill');
-    at(pill, 0, g.cy - s * 0.3);
-    const ic = img(pill, 'a/icon_video', s * 0.26, s * 0.2, 'video');
-    at(ic, -s * 0.16, 1);
-    const l = text(pill, '+1', Math.round(s * 0.22), { color: new Color(255, 255, 255, 255), outline: new Color(180, 90, 0, 255), outlineWidth: 3 });
-    at(l.node, s * 0.12, 1);
+    // 锁着的巢就是「看广告 +1」的入口（docs/01 1.6）：巢前沿压一块黄色小牌，牌上只放一个大号广告图标
+    // （用户 2026-12-02：原来「▶ +1」图标和字都太小；只留图标、放大）。收在格子里，不出界
+    const pill = plate(n, 'a/btn_yellow', s * 0.6, s * 0.38, 'pill');
+    at(pill, 0, g.cy - s * 0.29);
+    const ic = img(pill, 'a/icon_video', s * 0.4, s * 0.31, 'video');
+    at(ic, 0, 2);
   }
 }
