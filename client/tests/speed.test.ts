@@ -8,8 +8,8 @@ const ECO = loadEco();
 const CFG = ECO.speed!;
 
 describe('2 倍速（docs/01 4.24）', () => {
-  it('配置：第 4 关出键、第 20 关以前免费；看广告 8 分钟、金币 150 买 15 分钟', () => {
-    assert.deepEqual(CFG, { unlock: 4, freeUntil: 20, adSeconds: 480, coinPrice: 150, coinSeconds: 900 });
+  it('配置：第 4 关出键、第 10 关以前免费；看广告 8 分钟、金币 150 买 15 分钟', () => {
+    assert.deepEqual(CFG, { unlock: 4, freeUntil: 10, adSeconds: 480, coinPrice: 150, coinSeconds: 900 });
   });
 
   it('开放前没有；免费那几关开着就是 2 倍、不扣时间；关掉就是 1 倍', () => {
@@ -28,19 +28,19 @@ describe('2 倍速（docs/01 4.24）', () => {
   it('过了免费期：没时长开不了；看广告加 8 分钟并开上，按开着的秒数扣，扣完自动关', () => {
     const s = fresh(ECO);
     s.speedOn = true;
-    assert.equal(Speed.usable(s, ECO, 21), false);
-    assert.equal(Speed.factor(s, ECO, 21), 1);
+    assert.equal(Speed.usable(s, ECO, 11), false);
+    assert.equal(Speed.factor(s, ECO, 11), 1);
     s.speedOn = false;
     Speed.addAd(s, ECO);
     assert.deepEqual([s.speedSeconds, s.speedOn], [480, true]);
-    assert.equal(Speed.factor(s, ECO, 21), 2);
-    assert.equal(Speed.run(s, ECO, 21, 100), false);
+    assert.equal(Speed.factor(s, ECO, 11), 2);
+    assert.equal(Speed.run(s, ECO, 11, 100), false);
     assert.equal(s.speedSeconds, 380);
     s.speedOn = false;
-    assert.equal(Speed.run(s, ECO, 21, 100), false, '关着不扣');
+    assert.equal(Speed.run(s, ECO, 11, 100), false, '关着不扣');
     assert.equal(s.speedSeconds, 380);
     s.speedOn = true;
-    assert.equal(Speed.run(s, ECO, 21, 500), true, '扣完了');
+    assert.equal(Speed.run(s, ECO, 11, 500), true, '扣完了');
     assert.deepEqual([s.speedSeconds, s.speedOn], [0, false]);
   });
 

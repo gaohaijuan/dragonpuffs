@@ -381,6 +381,9 @@ IAP_RESTORE_FAIL,暂时连不上商店，请稍后再试,Can't reach the store. 
 SPEED_LINE,只有开着的时候才扣时间,Time only runs while it’s on,開著的時候才扣時間,ONのときだけ時間がへるよ,켜져 있을 때만 시간이 줄어요,"Läuft nur ab, wenn es an ist",Décompté seulement si activé,Solo cuenta cuando está activo,Só conta quando está ligado,Si consuma solo se attivo,"Тратится, только когда включено",Süre yalnızca açıkken işler
 SPEED_TITLE,2 倍速,2x Speed,2 倍速,2倍速,2배속,2x Tempo,Vitesse x2,Velocidad x2,Velocidade x2,Velocità x2,Скорость x2,2x Hız
 UI_SPEED_KEY,2x,2x,2x,2x,2x,2x,x2,x2,x2,x2,x2,2x
+UI_SPEED_ON,开启中,ON,開啟中,ON,켜짐,AN,ACTIVÉ,ACTIVO,LIGADO,ATTIVO,ВКЛ,AÇIK
+SPEED_TOAST_ON,2 倍速已开启,2x speed on,2 倍速已開啟,2倍速オン！,2배속 켜짐,2x-Tempo an,Vitesse x2 activée,Velocidad x2 activada,Velocidade x2 ligada,Velocità x2 attiva,Скорость x2 включена,2x hız açık
+SPEED_TOAST_OFF,已恢复正常速度,Back to normal speed,已恢復正常速度,ふつうの速さにもどったよ,기본 속도로 돌아왔어요,Wieder normales Tempo,Retour à la vitesse normale,Velocidad normal,Velocidade normal,Velocità normale,Обычная скорость,Normal hıza döndü
 UI_SPEED_OUT,2 倍时间用完了,2x time is up,2 倍時間用完了,2倍速の時間が終わった,2배속 시간이 끝났어요,2x-Zeit ist um,Temps x2 écoulé,Se acabó el x2,O x2 acabou,Tempo x2 finito,Время x2 вышло,2x süresi bitti
 SLOT_BUY_TITLE,多开一个栖位,One More Perch,多開一個棲位,とまり木をもう1つ,횃대 하나 더,Noch eine Stange,Un perchoir de plus,Una percha más,Mais um poleiro,Un trespolo in più,Ещё одна жёрдочка,Bir tünek daha
 SLOT_AD,+1 栖位,+1 Perch,+1 棲位,とまり木+1,횃대 +1,Stange +1,Perchoir +1,Percha +1,Poleiro +1,Trespolo +1,Жёрдочка +1,Tünek +1

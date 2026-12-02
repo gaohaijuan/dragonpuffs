@@ -381,6 +381,9 @@
   "SPEED_LINE": "只有开着的时候才扣时间",
   "SPEED_TITLE": "2 倍速",
   "UI_SPEED_KEY": "2x",
+  "UI_SPEED_ON": "开启中",
+  "SPEED_TOAST_ON": "2 倍速已开启",
+  "SPEED_TOAST_OFF": "已恢复正常速度",
   "UI_SPEED_OUT": "2 倍时间用完了",
   "SLOT_BUY_TITLE": "多开一个栖位",
   "SLOT_AD": "+1 栖位"
@@ -767,6 +770,9 @@
   "SPEED_LINE": "Time only runs while it’s on",
   "SPEED_TITLE": "2x Speed",
   "UI_SPEED_KEY": "2x",
+  "UI_SPEED_ON": "ON",
+  "SPEED_TOAST_ON": "2x speed on",
+  "SPEED_TOAST_OFF": "Back to normal speed",
   "UI_SPEED_OUT": "2x time is up",
   "SLOT_BUY_TITLE": "One More Perch",
   "SLOT_AD": "+1 Perch"
@@ -1153,6 +1159,9 @@
   "SPEED_LINE": "開著的時候才扣時間",
   "SPEED_TITLE": "2 倍速",
   "UI_SPEED_KEY": "2x",
+  "UI_SPEED_ON": "開啟中",
+  "SPEED_TOAST_ON": "2 倍速已開啟",
+  "SPEED_TOAST_OFF": "已恢復正常速度",
   "UI_SPEED_OUT": "2 倍時間用完了",
   "SLOT_BUY_TITLE": "多開一個棲位",
   "SLOT_AD": "+1 棲位"
@@ -1539,6 +1548,9 @@
   "SPEED_LINE": "ONのときだけ時間がへるよ",
   "SPEED_TITLE": "2倍速",
   "UI_SPEED_KEY": "2x",
+  "UI_SPEED_ON": "ON",
+  "SPEED_TOAST_ON": "2倍速オン！",
+  "SPEED_TOAST_OFF": "ふつうの速さにもどったよ",
   "UI_SPEED_OUT": "2倍速の時間が終わった",
   "SLOT_BUY_TITLE": "とまり木をもう1つ",
   "SLOT_AD": "とまり木+1"
@@ -1925,6 +1937,9 @@
   "SPEED_LINE": "켜져 있을 때만 시간이 줄어요",
   "SPEED_TITLE": "2배속",
   "UI_SPEED_KEY": "2x",
+  "UI_SPEED_ON": "켜짐",
+  "SPEED_TOAST_ON": "2배속 켜짐",
+  "SPEED_TOAST_OFF": "기본 속도로 돌아왔어요",
   "UI_SPEED_OUT": "2배속 시간이 끝났어요",
   "SLOT_BUY_TITLE": "횃대 하나 더",
   "SLOT_AD": "횃대 +1"
@@ -2311,6 +2326,9 @@
   "SPEED_LINE": "Läuft nur ab, wenn es an ist",
   "SPEED_TITLE": "2x Tempo",
   "UI_SPEED_KEY": "2x",
+  "UI_SPEED_ON": "AN",
+  "SPEED_TOAST_ON": "2x-Tempo an",
+  "SPEED_TOAST_OFF": "Wieder normales Tempo",
   "UI_SPEED_OUT": "2x-Zeit ist um",
   "SLOT_BUY_TITLE": "Noch eine Stange",
   "SLOT_AD": "Stange +1"
@@ -2697,6 +2715,9 @@
   "SPEED_LINE": "Décompté seulement si activé",
   "SPEED_TITLE": "Vitesse x2",
   "UI_SPEED_KEY": "x2",
+  "UI_SPEED_ON": "ACTIVÉ",
+  "SPEED_TOAST_ON": "Vitesse x2 activée",
+  "SPEED_TOAST_OFF": "Retour à la vitesse normale",
   "UI_SPEED_OUT": "Temps x2 écoulé",
   "SLOT_BUY_TITLE": "Un perchoir de plus",
   "SLOT_AD": "Perchoir +1"
@@ -3083,6 +3104,9 @@
   "SPEED_LINE": "Solo cuenta cuando está activo",
   "SPEED_TITLE": "Velocidad x2",
   "UI_SPEED_KEY": "x2",
+  "UI_SPEED_ON": "ACTIVO",
+  "SPEED_TOAST_ON": "Velocidad x2 activada",
+  "SPEED_TOAST_OFF": "Velocidad normal",
   "UI_SPEED_OUT": "Se acabó el x2",
   "SLOT_BUY_TITLE": "Una percha más",
   "SLOT_AD": "Percha +1"
@@ -3469,6 +3493,9 @@
   "SPEED_LINE": "Só conta quando está ligado",
   "SPEED_TITLE": "Velocidade x2",
   "UI_SPEED_KEY": "x2",
+  "UI_SPEED_ON": "LIGADO",
+  "SPEED_TOAST_ON": "Velocidade x2 ligada",
+  "SPEED_TOAST_OFF": "Velocidade normal",
   "UI_SPEED_OUT": "O x2 acabou",
   "SLOT_BUY_TITLE": "Mais um poleiro",
   "SLOT_AD": "Poleiro +1"
@@ -3855,6 +3882,9 @@
   "SPEED_LINE": "Si consuma solo se attivo",
   "SPEED_TITLE": "Velocità x2",
   "UI_SPEED_KEY": "x2",
+  "UI_SPEED_ON": "ATTIVO",
+  "SPEED_TOAST_ON": "Velocità x2 attiva",
+  "SPEED_TOAST_OFF": "Velocità normale",
   "UI_SPEED_OUT": "Tempo x2 finito",
   "SLOT_BUY_TITLE": "Un trespolo in più",
   "SLOT_AD": "Trespolo +1"
@@ -4241,6 +4271,9 @@
   "SPEED_LINE": "Тратится, только когда включено",
   "SPEED_TITLE": "Скорость x2",
   "UI_SPEED_KEY": "x2",
+  "UI_SPEED_ON": "ВКЛ",
+  "SPEED_TOAST_ON": "Скорость x2 включена",
+  "SPEED_TOAST_OFF": "Обычная скорость",
   "UI_SPEED_OUT": "Время x2 вышло",
   "SLOT_BUY_TITLE": "Ещё одна жёрдочка",
   "SLOT_AD": "Жёрдочка +1"
@@ -4627,6 +4660,9 @@
   "SPEED_LINE": "Süre yalnızca açıkken işler",
   "SPEED_TITLE": "2x Hız",
   "UI_SPEED_KEY": "2x",
+  "UI_SPEED_ON": "AÇIK",
+  "SPEED_TOAST_ON": "2x hız açık",
+  "SPEED_TOAST_OFF": "Normal hıza döndü",
   "UI_SPEED_OUT": "2x süresi bitti",
   "SLOT_BUY_TITLE": "Bir tünek daha",
   "SLOT_AD": "Tünek +1"

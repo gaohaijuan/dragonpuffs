@@ -474,6 +474,8 @@ export class PlayPage extends Page implements GameHost {
     App.save.write();
     sfx('tap');
     this.refreshSpeed();
+    // 点了一定有一句话说清现在是几倍（用户 2026-12-03：只变色看不出开没开）
+    ui.toast(tr(save.speedOn ? 'SPEED_TOAST_ON' : 'SPEED_TOAST_OFF'));
   }
 
   /** 开着的时候按局内真实秒数扣（暂停、弹窗、后台不扣）；扣完了自动关，不打断这一局 */

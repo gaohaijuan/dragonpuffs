@@ -12,6 +12,9 @@ import { offerAd, rewardGranted, spend, watchAd } from './popups';
 
 export const SPEED_W = 96;
 export const SPEED_H = 60;
+/** 小字颜色：开着浅黄、关着白 */
+const SPEED_ON_INK = hex('#FFE27A');
+const SPEED_OFF_INK = hex('#FFFFFF');
 
 /** 秒数写成 m:ss */
 function mmss(sec: number): string {
@@ -24,6 +27,8 @@ export class SpeedKey {
   private readonly glow: Node;
   private readonly key: Btn;
   private readonly badge: ReturnType<typeof text>;
+  /** 付费期没时长：小字换成一个广告图标 */
+  private readonly adIcon: Node;
   private shown = '';
 
   constructor(parent: Node, x: number, y: number, tap: () => void) {
@@ -32,9 +37,12 @@ export class SpeedKey {
     this.glow = img(this.node, 'kit/fx_glow', SPEED_W * 1.7, SPEED_W * 1.7, 'glow');
     fx.breathe(this.glow, 0.12, 1.4);
     this.key = button(this.node, { color: 'blue', w: SPEED_W, h: SPEED_H, label: tr('UI_SPEED_KEY'), fontSize: 32, onTap: tap });
-    // 键下面一行小字：免费 / 还剩 m:ss / 没时长时一个「+」
+    // 键下面一行小字跟着开关变（docs/01 4.24）：开着「开启中」/ 剩余 m:ss（黄）；关着「免费」/ 剩余 m:ss（白）/ 没时长一个广告图标
     this.badge = text(this.node, '', 22);
     at(this.badge.node, 0, -SPEED_H / 2 - 16);
+    this.adIcon = img(this.node, 'a/icon_video', 34, 26, 'ad');
+    at(this.adIcon, 0, -SPEED_H / 2 - 16);
+    this.adIcon.active = false;
   }
 
   /** 开没开、免不免费、还剩多久；level 是玩家的进度关 */
@@ -44,13 +52,16 @@ export class SpeedKey {
     const on = Speed.factor(data, eco, level) === 2;
     const free = Speed.isFree(eco, level);
     const left = Speed.left(data);
-    const words = free ? tr('UI_SKILL_FREE') : left > 0 ? mmss(left) : '+';
+    // 用户 2026-12-03：原来开关前后小字都写「免费」，只有键变色，看不出开没开
+    const words = on ? (free ? tr('UI_SPEED_ON') : mmss(left)) : free ? tr('UI_SKILL_FREE') : left > 0 ? mmss(left) : '';
     const state = `${on}|${words}`;
     if (state === this.shown) return;
     this.shown = state;
     this.key.setColor(on ? 'yellow' : 'blue');
     this.glow.active = on;
     this.badge.string = words;
+    this.badge.color = on ? SPEED_ON_INK : SPEED_OFF_INK;
+    this.adIcon.active = !on && !free && left <= 0;
   }
 }
 

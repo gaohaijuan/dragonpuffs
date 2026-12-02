@@ -169,7 +169,7 @@
  "_speedComment": "2 倍速（docs/01 4.24，照竞品 Hungry Birds）：第 unlock 关出键，第 freeUntil 关（含）以前随便用；之后按局内开着的秒数扣：看广告 +adSeconds 秒、coinPrice 金币 +coinSeconds 秒，不过期、可叠加",
  "speed": {
   "unlock": 4,
-  "freeUntil": 20,
+  "freeUntil": 10,
   "adSeconds": 480,
   "coinPrice": 150,
   "coinSeconds": 900
