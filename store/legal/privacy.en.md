@@ -1,9 +1,9 @@
-<!-- 名字和包名定了再换（docs/new-game.md 第 8 步）：把【游戏名】【GAME NAME】【package】换成本作的，发布到工作室法律站后把网址填进 game.json 的 privacyPolicy / terms。内容已按本作改过（2026-12-02：两端上架、内购、iOS 跟踪授权）。 -->
-# 【GAME NAME】 Privacy Policy
+<!-- 2026-12-02：名字 Dragon Loot / 喷喷小龙、包名 com.tengdagames.dragonloot 已填；首版没有内购，「应用内购买」一节去掉了（git 历史里有原文，第一次更新开内购时加回来并重新发布）。发布到工作室法律站 /games/dragonloot/ 后把网址填进 game.json 的 privacyPolicy / terms -->
+# Dragon Loot Privacy Policy
 
 Effective 2 December 2026
 
-This policy covers 【GAME NAME】 on Google Play and the Apple App Store (package and bundle ID `com.tengdagames.【package】`). The operator is 郑州腾达游戏科技有限公司, listed in both stores as Tengda Games. Our privacy contact is tengdagames@gmail.com.
+This policy covers Dragon Loot on Google Play and the Apple App Store (package and bundle ID `com.tengdagames.dragonloot`). The operator is 郑州腾达游戏科技有限公司, listed in both stores as Tengda Games. Our privacy contact is tengdagames@gmail.com.
 
 ## Game saves on your device
 
@@ -35,9 +35,6 @@ For the same players aged 18 or over, the game uses Firebase Crashlytics to find
 
 Outside the EEA, the UK and Switzerland, statistics and crash reports start automatically for players aged 18 or over; in those three regions they follow your choices in Google's privacy form (see above). Either way you can turn them off at any time in **Settings → Privacy & Terms → Statistics**: collection stops immediately and consent is withdrawn. Turning it off changes nothing in the game, and the game never offers coins, items or any other reward for turning statistics on.
 
-## In-app purchases
-
-The game offers optional purchases, such as removing ads and coin packs. Payment is handled entirely by Google Play or Apple; the studio never sees your card or payment details. When a purchase completes, the store gives the game a confirmation with the product and an order or transaction number. The game uses it to deliver the item, keeps the most recent order numbers on your device so an item is not delivered twice, and then tells the store the item was delivered. **Restore purchases** in the shop asks the store which non-consumable items (such as Remove Ads) your store account owns and gives them back on a new device. The studio receives the store's sales reports (product, price, country, date), not your identity. Purchase records are kept by Google or Apple under their own privacy policies.
 
 ## Data we do not collect
 
@@ -45,7 +42,7 @@ The game does not ask for or collect your name, email address, phone number, con
 
 ## Children
 
-【GAME NAME】 is a casual puzzle game for a general audience, including children. Because of that, the game asks every player their age group before any ad and treats every player under 18 as a child for ads: only non-personalised, G-rated ads from Google AdMob (a Google Play Families self-certified ads SDK), no advertising ID, and only rewarded videos the player taps to watch. For players under 18 the game collects no usage statistics and no crash reports, has no chat and no account, and asks for no personal information. In-app purchases are always optional and go through the store's own parental controls (Google Play purchase approvals, Apple's Ask to Buy and Screen Time); we recommend turning these on for children's devices. If you are a parent or guardian and believe we have received data about your child, contact tengdagames@gmail.com and we will help delete it.
+Dragon Loot is a casual puzzle game for a general audience, including children. Because of that, the game asks every player their age group before any ad and treats every player under 18 as a child for ads: only non-personalised, G-rated ads from Google AdMob (a Google Play Families self-certified ads SDK), no advertising ID, and only rewarded videos the player taps to watch. For players under 18 the game collects no usage statistics and no crash reports, has no chat and no account, and asks for no personal information. In-app purchases are always optional and go through the store's own parental controls (Google Play purchase approvals, Apple's Ask to Buy and Screen Time); we recommend turning these on for children's devices. If you are a parent or guardian and believe we have received data about your child, contact tengdagames@gmail.com and we will help delete it.
 
 ## Your rights and deleting data
 

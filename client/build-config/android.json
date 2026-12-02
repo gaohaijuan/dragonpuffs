@@ -14,7 +14,7 @@
   "outputName": "android",
   "packages": {
     "android": {
-      "packageName": "com.tengdagames.placeholder",
+      "packageName": "com.tengdagames.dragonloot",
       "orientation": {
         "portrait": true,
         "upsideDown": false,

@@ -36,10 +36,10 @@
       "en"
     ]
   },
-  "version": "1.0.1",
+  "version": "1.0.2",
   "build": 1,
   "ios": {
-    "bundleId": "com.tengdagames.placeholder",
+    "bundleId": "com.tengdagames.dragonloot",
     "build": 1,
     "team": "",
     "minVersion": "15.0",
@@ -65,7 +65,7 @@
     "_identityComment": "占位：开新游戏时按 com.tengdagames.<英文名小写> 定 bundleId（基准 00），admobAppId 在公司 AdMob 账号里建。现在是 Google 测试值"
   },
   "android": {
-    "packageName": "com.tengdagames.placeholder",
+    "packageName": "com.tengdagames.dragonloot",
     "minSdk": 24,
     "targetSdk": 36,
     "admobAppId": "ca-app-pub-3940256099942544~3347511713",
@@ -81,12 +81,12 @@
     "cloudEnv": "",
     "remoteUrl": ""
   },
-  "privacyPolicy": "https://www.tengdagames.com/games/PLACEHOLDER/privacy/en/",
-  "terms": "https://www.tengdagames.com/games/PLACEHOLDER/terms/en/",
+  "privacyPolicy": "https://www.tengdagames.com/games/dragonloot/privacy/en/",
+  "terms": "https://www.tengdagames.com/games/dragonloot/terms/en/",
   "_termsComment": "用户协议网页（设置 → 隐私与条款里打开；中文界面自动换成 /zh/）。工作室基线第 25 条：隐私政策、用户协议、联系方式都放设置里",
   "contactEmail": "tengdagames@gmail.com",
   "_contactEmailComment": "设置 → 隐私与条款里显示的联系邮箱（玩家要删除统计数据时连同统计 ID 发到这里，用户层技能 game-studio-pipeline 11 第 4.7 节）",
-  "_privacyPolicyComment": "隐私政策网页地址（占位，新游戏上架准备时在工作室法律站建好再填；中文版把 /en/ 换成 /zh/）。check 不拦占位，但正式包门禁会拦（tools/native/apply.mjs）",
+  "_privacyPolicyComment": "隐私政策网页地址（2026-12-02 定 /games/dragonloot/，内容在 store/legal/，发布到工作室官网后核实能打开；中文版把 /en/ 换成 /zh/）。check 不拦占位，但正式包门禁会拦（tools/native/apply.mjs）",
   "decor": true,
   "_decorComment": "布置小空间（docs/01 4.21）总开关：false = 主页没有入口、过关不提示，config/decor.json 不读；第几关开放在 economy.json 的 features.decor",
   "levelLab": false,
