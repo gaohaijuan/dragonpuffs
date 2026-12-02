@@ -2,12 +2,12 @@
 
 规矩见 `docs/06` 第 7 节：只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 = 关卡索引的 `total`，现在 100；道具、标签的叫法和游戏里一致，见 `i18n/strings.csv` 的 `H_SKILL_*`、`UI_TAG_SUPER`、`UI_SIGNIN`）。每种语言按当地休闲游戏的说法写，不直译。字数上限按各商店当时的规定，提交前在后台再核一次（`python3 tools/store/check_listing.py`）。
 
-> **2026-12-02 草稿**：名字「喷喷小龙 / Dragon Puffs」和小龙题材是工作名（`game.json`、文案 `BOOT_NAME` 现在用的），用户还没定题材（小龙还是猫咪）。题材一定，名称、副标题、关键词和说明里的「小龙 / 栖位」跟着换，玩法句子不用动。收藏册、转盘、每日任务、每日挑战现在关着（`economy.json` 的 `features` = 99999），说明里不提；开了再加。
+> **2026-12-02 草稿**：名字 2026-12-02 定为 Dragon Loot（中文喷喷小龙，`docs/store/naming.md`）；题材小龙宝宝。商店标题品牌名用英文，简中、繁中用中文名（和图标下的名字一致）。收藏册、转盘、每日任务、每日挑战现在关着（`economy.json` 的 `features` = 99999），说明里不提；开了再加。
 
-- 包名：`com.tengdagames.<待定>`（建 Play 应用时定，定了不能改）
-- 名称：喷喷小龙 / 噴噴小龍 / Dragon Puffs；英文商店标题「Dragon Puffs: Block Pop」（23 字符）
+- 包名：`com.tengdagames.dragonloot`（建 Play 应用时定，定了不能改；代号 dragonpuffs 只在仓库内部用）
+- 名称：Dragon Loot（简中 喷喷小龙 / 繁中 噴噴小龍）；英文商店标题「Dragon Loot: Block Puzzle」（25 字符）
 - 类别：App Store「游戏 → 解谜」，副类别「休闲」；Google Play「解谜」
-- 内购：有（去广告、金币包、新手礼包；首版只上去广告，`config/offers.json` 的 `live`）；广告：有（AdMob，激励视频）
+- 内购：**首版没有**（用户 2026-12-02：首版只做广告收益，`game.json` 的 `iap.enabled = false`；第一次更新上免广告特权和新手礼包）；广告：有（AdMob，激励视频，玩家自己选看）
 - 上架图：还没出（美术方向没定）
 
 ---
@@ -20,9 +20,9 @@
 
 | 字段 | 内容 |
 |---|---|
-| Name | Dragon Puffs: Block Pop |
+| Name | Dragon Loot: Block Puzzle |
 | Subtitle | Turn, tap and clear the statue |
-| Keywords | puzzle,voxel,3d,color,match,sort,cube,brain,casual,relax,logic,perch |
+| Keywords | voxel,3d,color,match,sort,cube,brain,casual,relax,logic,perch,bubble,fun |
 | Promotional Text | A cupcake, a castle, a little dragon, all built from colorful blocks. Turn each statue, send the right dragons and puff it away block by block. |
 
 **Description**
@@ -43,7 +43,7 @@ What's inside
 • Handy tools: Call any dragon from the nest, Shuffle the nest, or add a Perch.
 • Replay any level you've cleared, and drop by every day for a Daily Gift.
 
-Free to play with ads. Optional in-app purchases include Remove Ads and coin packs.
+Free to play. Contains optional rewarded video ads that you choose to watch for bonuses.
 ```
 
 ### 简体中文 · `zh_CN`
@@ -75,7 +75,7 @@ Free to play with ads. Optional in-app purchases include Remove Ads and coin pac
 • 道具帮忙：点名叫出龙巢里任意一条小龙、洗牌重排龙巢、加一个栖位。
 • 过了的关随时能重玩，每天上线还能领签到奖励。
 
-游戏免费，含广告；可选的应用内购买有去除广告和金币包。
+游戏免费；含激励视频广告，由你自己选择是否观看来领奖励。
 ```
 
 ### 繁體中文 · `zh_TW`
@@ -105,14 +105,14 @@ Free to play with ads. Optional in-app purchases include Remove Ads and coin pac
 • 道具幫忙：點名叫出龍巢裡任一條小龍、洗牌重排龍巢、多加一個棲位。
 • 過了的關卡隨時能重玩，每天上線還能領簽到獎勵。
 
-遊戲免費，含廣告；可選的應用程式內購買有移除廣告和金幣包。
+遊戲免費；含獎勵影片廣告，由你自己選擇要不要看來領獎勵。
 ```
 
 ### 日本語 · `ja`
 
 | 字段 | 内容 |
 |---|---|
-| Name | ドラゴンパフ：ブロック像パズル |
+| Name | Dragon Loot：ブロック像パズル |
 | Subtitle | まわして、タップして、消しきろう |
 | Keywords | パズル,脳トレ,3D,ボクセル,色合わせ,仕分け,キューブ,暇つぶし,癒し,とまり木 |
 | Promotional Text | カップケーキもお城もドラゴンも、ぜんぶカラフルなブロックでできてる。像をまわして、ぴったりの色のドラゴンを送り出し、ひとつずつ消していこう。 |
@@ -135,14 +135,14 @@ Free to play with ads. Optional in-app purchases include Remove Ads and coin pac
 • 便利なアイテム：巣のどのドラゴンでも呼べる「よぶ」、巣を並べ替える「シャッフル」、「とまり木+1」。
 • クリアしたステージはいつでも遊び直せます。毎日ログインでログボももらえます。
 
-基本プレイ無料（広告あり）。広告削除やコインパックなどのアプリ内課金もあります（任意）。
+基本プレイ無料。報酬がもらえる動画広告があり、見るかどうかは自由に選べます。
 ```
 
 ### 한국어 · `ko`
 
 | 字段 | 内容 |
 |---|---|
-| Name | 드래곤 퍼프: 블록 조각상 |
+| Name | Dragon Loot: 블록 조각상 |
 | Subtitle | 돌리고 누르고 싹 비워요 |
 | Keywords | 퍼즐,두뇌,3D,복셀,색깔,맞추기,분류,큐브,힐링,캐주얼,횃대 |
 | Promotional Text | 컵케이크도 성도 드래곤도 모두 알록달록한 블록으로 만들었어요. 조각상을 돌리고 알맞은 색의 드래곤을 보내 한 블록씩 없애 보세요. |
@@ -165,14 +165,14 @@ Free to play with ads. Optional in-app purchases include Remove Ads and coin pac
 • 편리한 아이템: 둥지의 아무 드래곤이나 불러오는 '부르기', 둥지를 섞는 '섞기', '횃대 +1'.
 • 깬 레벨은 언제든 다시 할 수 있고, 매일 출석하면 보상도 받아요.
 
-무료로 즐길 수 있으며 광고가 포함되어 있어요. 광고 제거, 코인 팩 등 선택형 인앱 구매가 있어요.
+무료로 즐길 수 있어요. 보상형 동영상 광고가 있으며, 볼지 말지는 직접 고를 수 있어요.
 ```
 
 ### Deutsch · `de`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Dragon Puffs: Klötzchen-Puzzle |
+| Name | Dragon Loot: Klötzchen-Puzzle |
 | Subtitle | Drehen, tippen, abräumen |
 | Keywords | puzzle,denkspiel,3d,voxel,farben,sortieren,würfel,knobeln,entspannen,logik,stange |
 | Promotional Text | Ein Cupcake, eine Burg, ein kleiner Drache – alles aus bunten Klötzchen. Dreh jede Statue, schick die richtigen Drachen los und puste sie Stück für Stück weg. |
@@ -195,14 +195,14 @@ Was dich erwartet
 • Praktische Helfer: Rufen holt jeden Drachen aus dem Nest, Mischen sortiert das Nest neu, Stange +1 gibt dir mehr Platz.
 • Geschaffte Level kannst du jederzeit wiederholen, und jeden Tag wartet ein Tagesbonus.
 
-Kostenlos spielbar mit Werbung. Optionale In-App-Käufe wie „Werbung entfernen“ und Münzpakete.
+Kostenlos spielbar. Enthält optionale Belohnungsvideos, die du nur ansiehst, wenn du willst.
 ```
 
 ### Français · `fr`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Dragon Puffs : Puzzle de blocs |
+| Name | Dragon Loot : Puzzle de blocs |
 | Subtitle | Tourne, touche, tout disparaît |
 | Keywords | casse-tête,3d,voxel,couleurs,trier,cube,réflexion,détente,logique,perchoir,jeu |
 | Promotional Text | Un cupcake, un château, un petit dragon : tout est fait de blocs colorés. Fais tourner chaque statue, envoie les bons dragons et fais-la disparaître bloc par bloc. |
@@ -225,14 +225,14 @@ Au programme
 • Des bonus pratiques : Appeler n'importe quel dragon du nid, Mélanger le nid ou ajouter un Perchoir.
 • Rejoue les niveaux réussis quand tu veux, et reviens chaque jour pour ton cadeau du jour.
 
-Gratuit avec publicités. Achats intégrés facultatifs, comme la suppression des pubs et des packs de pièces.
+Gratuit. Contient des vidéos récompensées facultatives : tu choisis de les regarder ou non.
 ```
 
 ### Español · `es`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Dragon Puffs: Puzle de bloques |
+| Name | Dragon Loot: Puzle de bloques |
 | Subtitle | Gira, toca y vacía la estatua |
 | Keywords | rompecabezas,3d,vóxel,colores,ordenar,cubo,mente,relax,lógica,percha,juego |
 | Promotional Text | Un cupcake, un castillo, un dragoncito: todo hecho de bloques de colores. Gira cada estatua, envía los dragones correctos y deshazla bloque a bloque. |
@@ -255,14 +255,14 @@ Qué encontrarás
 • Ayudas útiles: Llamar a cualquier dragón del nido, Mezclar el nido o sumar una Percha.
 • Repite cuando quieras los niveles superados y entra cada día por tu regalo diario.
 
-Gratis con anuncios. Compras opcionales dentro de la app, como quitar anuncios y packs de monedas.
+Gratis. Incluye vídeos con recompensa opcionales: tú decides si los ves.
 ```
 
 ### Português (Brasil) · `pt`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Dragon Puffs: Quebra-blocos |
+| Name | Dragon Loot: Quebra-blocos |
 | Subtitle | Gire, toque e limpe a estátua |
 | Keywords | quebra-cabeça,puzzle,3d,voxel,cores,separar,cubo,raciocínio,relaxar,lógica,poleiro |
 | Promotional Text | Um cupcake, um castelo, um dragãozinho: tudo feito de blocos coloridos. Gire cada estátua, mande os dragões certos e desmonte tudo bloco por bloco. |
@@ -285,14 +285,14 @@ O que tem no jogo
 • Ajudinhas: Chamar qualquer dragão do ninho, Embaralhar o ninho ou ganhar mais um Poleiro.
 • Jogue de novo as fases que já passou e volte todo dia para pegar o presente diário.
 
-Grátis com anúncios. Compras opcionais no app, como remover anúncios e pacotes de moedas.
+Grátis. Tem vídeos com recompensa opcionais: você escolhe se quer assistir.
 ```
 
 ### Italiano · `it`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Dragon Puffs: Puzzle a blocchi |
+| Name | Dragon Loot: Puzzle a blocchi |
 | Subtitle | Gira, tocca e svuota la statua |
 | Keywords | rompicapo,3d,voxel,colori,ordinare,cubo,logica,relax,mente,trespolo,gioco |
 | Promotional Text | Un cupcake, un castello, un draghetto: tutto fatto di blocchi colorati. Gira ogni statua, manda i draghi giusti e falla sparire blocco dopo blocco. |
@@ -315,14 +315,14 @@ Cosa troverai
 • Aiuti utili: Chiama qualsiasi drago dal nido, Mescola il nido o aggiungi un Trespolo.
 • Rigioca quando vuoi i livelli superati e passa ogni giorno per il regalo del giorno.
 
-Gratis con pubblicità. Acquisti in-app facoltativi, come la rimozione della pubblicità e pacchetti di monete.
+Gratis. Contiene video con premio facoltativi: scegli tu se guardarli.
 ```
 
 ### Русский · `ru`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Dragon Puffs: Блочные статуи |
+| Name | Dragon Loot: Блочные статуи |
 | Subtitle | Крути, жми и разбирай |
 | Keywords | головоломка,пазл,3d,воксели,цвета,сортировка,кубики,логика,релакс,мозг,жёрдочка |
 | Promotional Text | Капкейк, замок, маленький дракон — всё из разноцветных кубиков. Крути статую, отправляй нужных драконов и сдувай её кубик за кубиком. |
@@ -345,14 +345,14 @@ Gratis con pubblicità. Acquisti in-app facoltativi, come la rimozione della pub
 • Полезные бонусы: «Позвать» любого дракона из гнезда, «Перемешать» гнездо или «Жёрдочка +1».
 • Пройденные уровни можно переиграть, а каждый день ждёт подарок дня.
 
-Игра бесплатная, есть реклама. Необязательные покупки в приложении: отключение рекламы и наборы монет.
+Игра бесплатная. Есть необязательные видео с наградой: смотреть их или нет, решаете вы.
 ```
 
 ### Türkçe · `tr`
 
 | 字段 | 内容 |
 |---|---|
-| Name | Dragon Puffs: Blok Bulmaca |
+| Name | Dragon Loot: Blok Bulmaca |
 | Subtitle | Çevir, dokun, heykeli temizle |
 | Keywords | zeka,3d,voksel,renk,eşleştir,ayır,küp,rahatla,mantık,tünek,oyun |
 | Promotional Text | Bir kek, bir şato, minik bir ejderha; hepsi renkli bloklardan. Her heykeli çevir, doğru ejderhaları gönder ve blok blok yok et. |
@@ -375,7 +375,7 @@ Neler var
 • Yardımcılar: Yuvadan istediğin ejderhayı Çağır, yuvayı Karıştır ya da bir Tünek daha ekle.
 • Geçtiğin seviyeleri istediğin zaman yeniden oyna, her gün günlük hediyeni al.
 
-Ücretsiz, reklam içerir. Reklamları kaldırma ve jeton paketleri gibi isteğe bağlı uygulama içi satın almalar vardır.
+Ücretsiz. İsteğe bağlı ödüllü video reklamlar içerir; izleyip izlememek sana kalmış.
 ```
 
 ---
@@ -386,18 +386,18 @@ Neler var
 
 | 语言 | 应用名称 |
 |---|---|
-| en | Dragon Puffs: Block Pop |
+| en | Dragon Loot: Block Puzzle |
 | zh_CN | 喷喷小龙：方块雕像 |
 | zh_TW | 噴噴小龍：方塊雕像 |
-| ja | ドラゴンパフ：ブロック像パズル |
-| ko | 드래곤 퍼프: 블록 조각상 |
-| de | Dragon Puffs: Klötzchen-Puzzle |
-| fr | Dragon Puffs : Puzzle de blocs |
-| es | Dragon Puffs: Puzle de bloques |
-| pt | Dragon Puffs: Quebra-blocos |
-| it | Dragon Puffs: Puzzle a blocchi |
-| ru | Dragon Puffs: Блочные статуи |
-| tr | Dragon Puffs: Blok Bulmaca |
+| ja | Dragon Loot：ブロック像パズル |
+| ko | Dragon Loot: 블록 조각상 |
+| de | Dragon Loot: Klötzchen-Puzzle |
+| fr | Dragon Loot : Puzzle de blocs |
+| es | Dragon Loot: Puzle de bloques |
+| pt | Dragon Loot: Quebra-blocos |
+| it | Dragon Loot: Puzzle a blocchi |
+| ru | Dragon Loot: Блочные статуи |
+| tr | Dragon Loot: Blok Bulmaca |
 
 简短说明（80）：
 
