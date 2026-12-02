@@ -25,6 +25,9 @@ DEFAULT_FONT = 'LXGW975YuanSC-700W.ttf'
 W, H = 1080, 1920
 CARD_TOP, CARD_BOTTOM = 330, 1860
 INK = (58, 20, 110)
+# 繁中和简中只差几个字时，Play 会把两张几乎一样的截图当成同一张（后存的那种语言把另一种的挤掉；2026-12-03 实测第 1、3 张丢了）。
+# 繁中这两张标题换说法、画面裁近一点，和简中拉开
+CROP = {('zh_TW', 1): (0, 0, 1080, 1560), ('zh_TW', 3): (0, 0, 1080, 1560)}
 
 
 def load(p):
@@ -49,9 +52,11 @@ def rounded(size, r):
     return m
 
 
-def card(canvas, shot):
+def card(canvas, shot, crop=None):
     sh = load(shot)
-    s = (CARD_BOTTOM - CARD_TOP) / sh.height
+    if crop:
+        sh = sh.crop(crop)
+    s = min((CARD_BOTTOM - CARD_TOP) / sh.height, (W - 2 * 40) / sh.width)
     sh = sh.resize((round(sh.width * s), round(sh.height * s)), Image.LANCZOS)
     cw, chh = sh.size
     cx, b, r = (W - cw) // 2, 12, 48
@@ -126,7 +131,7 @@ def main(langs):
         font = os.path.join(FONTS, FONT.get(lang, DEFAULT_FONT))
         for i, t in enumerate(titles[lang], 1):
             c = bg.copy()
-            area = card(c, os.path.join(SHOTS, f'{lang}_{i}.png'))
+            area = card(c, os.path.join(SHOTS, f'{lang}_{i}.png'), CROP.get((lang, i)))
             size = headline(c, t.split('|'), font)
             p = os.path.join(out, f'{i}.jpg')
             c.convert('RGB').save(p, quality=92, optimize=True)
