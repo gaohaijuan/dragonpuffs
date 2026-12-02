@@ -1,0 +1,7 @@
+ANDROID ADAPTIVE ICON LAYERS for our approved app icon (attached: icon_c.png, a yellow baby dragon peeking out of an open purple-and-gold voxel treasure chest on a blue background, with a few cubes flying out). Redraw the SAME artwork split into two separate 1024 by 1024 images; nothing else changes (same dragon, same chest, same colors, same lighting, same style).
+
+1. FOREGROUND (icon_fg_1024.png): only the dragon, the chest and the flying cubes and sparkles, on a flat pure magenta #FF00FF background (no blue, no glow over the magenta, no shadow on the background). Scale the whole group down and center it so that ALL of it fits inside the central circle of diameter 620 pixels (61 percent of the width); nothing may reach outside that circle, because phone launchers crop the outer area into circles, squircles or rounded squares.
+
+2. BACKGROUND (icon_bg_1024.png): only the blue background of the attached icon, edge to edge, full 1024 by 1024: the same saturated blue with a soft lighter glow in the center, no objects, no sparkles, no text.
+
+No text, no letters, no numbers, no watermark. Original artwork.
