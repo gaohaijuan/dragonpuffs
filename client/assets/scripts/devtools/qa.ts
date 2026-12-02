@@ -6,11 +6,13 @@ import { director } from 'cc';
 import { App } from '../services/app';
 import { ui } from '../ui/shell';
 import { closeAllPopups, popupCount } from '../ui/popup';
-import { agePopup, helpPopup, livesPopup, oddsPopup, privacyPopup, settingsPopup, switchLanguage } from '../ui/popups';
+import { agePopup, helpPopup, livesPopup, needCoins, oddsPopup, privacyPopup, settingsPopup, switchLanguage } from '../ui/popups';
 import { signInPopup } from '../pages/signin';
 import { profilePopup } from '../pages/profile';
 import type { PlayPage } from '../pages/play';
 import * as Flow from '../pages/flow';
+import * as Store from '../services/store';
+import * as Offers from '../core/meta/offers';
 
 /** 能直接打开的弹窗 */
 const POPUPS: Record<string, () => void> = {
@@ -23,6 +25,8 @@ const POPUPS: Record<string, () => void> = {
   help: () => helpPopup(),
   odds: () => oddsPopup(),
   privacy: () => privacyPopup(),
+  // 金币不足（差 300）：有金币包在卖时带「就地买金币包」按钮
+  needCoins: () => needCoins(300),
 };
 
 export interface QaGrant {
@@ -140,6 +144,16 @@ export function install(query: Record<string, string>, debug: boolean): void {
       return state();
     },
     language: (lang: string) => switchLanguage(lang),
+    /** 现在看得到的商品 id */
+    offers: () => Store.visible().map((o) => o.id),
+    /** 走正常的购买流程买一件（调试平台是模拟商店）：返回结果和买完的存档 */
+    buy: async (id: string) => {
+      const o = Offers.byId(App.config.offers, id);
+      if (!o) throw new Error(`没有这个商品：${id}`);
+      const r = await Store.buy(o, 'qa');
+      ui.refresh();
+      return { result: r, state: state() };
+    },
   };
   (globalThis as unknown as Record<string, unknown>).__game = api;
   console.log('[qa] window.__game ready');
