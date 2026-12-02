@@ -103,6 +103,9 @@ export interface SaveData {
   endlessBest: number;
   /** 上次请求应用内评价的 unix 秒（docs/01 4.20）；0 = 没请求过 */
   reviewAt: number;
+  /** 2 倍速还剩几秒（docs/01 4.24；免费关不扣）、玩家开没开着（关掉 App 再开记住） */
+  speedSeconds: number;
+  speedOn: boolean;
   settings: { sound: boolean; music: boolean; vibrate: boolean; lang?: string };
   /** 头像换成的收藏生物 id；没有 = 用平台头像（docs/01） */
   avatar?: string;

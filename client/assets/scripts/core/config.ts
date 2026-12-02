@@ -288,6 +288,8 @@ export interface DecorConfig {
 }
 
 export interface EconomyConfig {
+  /** 2 倍速（docs/01 4.24）：第 unlock 关开放，第 freeUntil 关以前免费；之后看广告 +adSeconds 秒、金币 coinPrice 买 coinSeconds 秒。不给 = 没有 2 倍 */
+  speed?: { unlock: number; freeUntil: number; adSeconds: number; coinPrice: number; coinSeconds: number };
   /** 每收一盆给几个金币：过关金币 = 目标盆数 × coinsPerPot（排序玩法；难关同样按盆计算）；不给就按 levelCoins / challengeCoins / bossCoins */
   coinsPerPot?: number;
   /**

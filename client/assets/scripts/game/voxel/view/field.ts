@@ -489,13 +489,13 @@ export class VoxelField implements GameView {
     u.setDim(false);
     u.node.setSiblingIndex(this.unitLayer.children.length - 1);
     const p = this.bayPos(bay);
-    const dur = this.num('deployFly', 0.26);
+    const dur = this.num('deployFly', 0.26) / this.speed;
     feedback('tap');
     // 龙蛋（docs/01 第 3 节）：原地破壳——蛋壳上下两半飞开、小龙正面蹦出来招呼一下，再起飞
     let wait = 0;
     if (u.isEgg) {
       // 壳一碎就起飞，不原地停（竞品研究：点到落位压到 ≤0.32 秒）；蹦一下的弹跳放在飞行途中做完
-      wait = this.num('hatch', 0.06);
+      wait = this.num('hatch', 0.06) / this.speed;
       const pop = this.num('hatchPop', 0.2);
       const x = u.node.position.x;
       const y = u.node.position.y;
@@ -564,7 +564,7 @@ export class VoxelField implements GameView {
   }
 
   private playShots(list: Shot[]): void {
-    const stagger = this.num('shotStagger', 0.045);
+    const stagger = this.num('shotStagger', 0.045) / this.speed;
     list.forEach((sh, i) => {
       const u = this.bayUnits[sh.bay];
       if (!u) {
@@ -575,7 +575,7 @@ export class VoxelField implements GameView {
       const wait = Math.max(0, u.readyAt - this.clock) + i * stagger;
       u.lastShotAt = this.clock + wait;
       fx.delay(this.node, wait, () => this.fire(u, sh));
-      this.mark(wait + this.num('shotMax', 0.2) + 0.12);
+      this.mark(wait + this.num('shotMax', 0.2) / this.speed + 0.12);
     });
   }
 
@@ -584,7 +584,7 @@ export class VoxelField implements GameView {
    * 飞的碎块最多 sweepChips 块（再多手机吃不消），多出来的只闪一下就没；声音每几块响一下
    */
   private playSweep(list: Shot[]): void {
-    const spread = this.num('sweepSpread', 0.3);
+    const spread = this.num('sweepSpread', 0.3) / this.speed;
     const chips = this.num('sweepChips', 160);
     let last = 0;
     list.forEach((sh, i) => {
@@ -627,7 +627,7 @@ export class VoxelField implements GameView {
     const y0 = u.node.position.y + u.side * 0.34 * u.node.scale.y;
     const end = this.model.placeCell(sh.cell);
     const d = Math.hypot(end.x - x0, end.y - y0);
-    const dur = Math.max(this.num('shotMin', 0.08), Math.min(this.num('shotMax', 0.2), d / this.num('shotSpeed', 3200)));
+    const dur = Math.max(this.num('shotMin', 0.08), Math.min(this.num('shotMax', 0.2), d / this.num('shotSpeed', 3200))) / this.speed;
     const rgb = pieceRgb(sh.color);
     puff(this.shotLayer, x0, y0, () => this.model.placeCell(sh.cell), rgb, Math.max(14, this.model.cellSize * 0.42), dur, () => this.impact(sh.cell, sh.color, u));
   }
@@ -651,7 +651,7 @@ export class VoxelField implements GameView {
     if (!u) return;
     this.bayUnits[bay] = null;
     u.setMood('busy');
-    const wait = Math.max(0, u.lastShotAt - this.clock) + this.num('shotMax', 0.2) + 0.05;
+    const wait = Math.max(0, u.lastShotAt - this.clock) + this.num('shotMax', 0.2) / this.speed + 0.05;
     this.mark(wait + 0.5);
     fx.delay(this.node, wait, () => {
       sound('fly', 0, 0.6);
@@ -677,7 +677,7 @@ export class VoxelField implements GameView {
       this.updateMoods();
     }
     if (this.s.status !== 'playing' || this.aim) return;
-    this.fireT += dt;
+    this.fireT += dt * this.speed;
     const every = this.num('fire', 0.3);
     if (this.fireT < every) return;
     this.fireT = Math.min(this.fireT - every, every);
@@ -703,6 +703,13 @@ export class VoxelField implements GameView {
   }
 
   private moodT = 0;
+
+  /** 2 倍速（docs/01 4.24）：出手间隔、光球和小龙的飞行、上栖位前的停顿都除以它；界面动画、手感不变 */
+  private speed = 1;
+
+  setSpeed(k: number): void {
+    this.speed = k >= 2 ? 2 : 1;
+  }
 
   /**
    * 栖位上的龙的状态（docs/01 第 3 节，参考竞品 Hungry Birds）：这个角度看得见同色 = 在收；

@@ -15,6 +15,9 @@
   "rv_free_coin": {
    "type": "rewarded"
   },
+  "rv_speed": {
+   "type": "rewarded"
+  },
   "rv_tool": {
    "type": "rewarded"
   },

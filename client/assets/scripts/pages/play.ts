@@ -8,6 +8,7 @@ import { Combo, type HitResult } from '../core/meta/combo';
 import * as Bonus from '../core/meta/bonus';
 import * as Meta from '../core/meta/meta';
 import * as Skills from '../core/meta/skills';
+import * as Speed from '../core/meta/speed';
 import { Rng } from '../core/rng/rng';
 import { App } from '../services/app';
 import { buzz, sfx } from '../services/audio';
@@ -24,6 +25,7 @@ import { skillName } from '../ui/popups';
 import { boardFrames, gameFrames, loadFrames, missingFrames } from '../ui/res';
 import { Screen } from '../ui/screen';
 import { Page, ui } from '../ui/shell';
+import { SPEED_H, SpeedKey, speedPopup } from '../ui/speedKey';
 import { btnColor, btnDepth, pal } from '../ui/theme';
 import type { ButtonColor } from '../core/theme';
 import * as Flow from './flow';
@@ -326,6 +328,7 @@ export class PlayPage extends Page implements GameHost {
     const key = Screen.cap ? Screen.headH + 4 : 84;
     const gearX = -Screen.W / 2 + 24 + key / 2;
     at(keyButton(this.hud, 'blue', 'kit/ic_gear', key, () => Flow.pause(this)), gearX, hudY);
+    this.speedAt = { x: gearX, y: hudY - key / 2 - 22 - SPEED_H / 2 };
     const capH = Screen.cap ? Screen.headH : 62;
     this.coinsCap = capsule(this.hud, Math.round((196 * capH) / 66), capH, 'icon/coin', fmtCoins(App.save.data.coins), Math.round((34 * capH) / 66), 'skin/f_hud', String(COINS_SHOWN_MAX));
     const cw0 = (this.coinsCap.node.getComponent(UITransform) as UITransform).width;
@@ -420,12 +423,64 @@ export class PlayPage extends Page implements GameHost {
     this.area = { x: 0, y: (this.fieldTop + this.fieldBottom) / 2, w: Screen.W - 20, h: this.fieldTop - this.fieldBottom };
     this.view = mod.createView(this, this.lv);
     this.view.start(intro);
+    // 2 倍键（docs/01 4.24）：设置键正下方；到了开放关、玩法块支持才有。每日挑战也按进度关算
+    this.speedKey = null;
+    if (this.view.setSpeed && Speed.isOpen(App.config.eco, App.save.data.level)) this.speedKey = new SpeedKey(this.hud, this.speedAt.x, this.speedAt.y, () => this.tapSpeed());
+    this.speedNow = 0;
+    this.refreshSpeed();
     this.syncHud(true);
     this.refreshSkills();
     if (intro) {
       if (panel) slideIn(panel, 60, 0.05, 0.38);
       if (tray) fx.popIn(tray, 0.2, 0.34);
     }
+  }
+
+  // ---------------------------------------------------------------- 2 倍速（docs/01 4.24，照竞品 Hungry Birds）
+
+  private speedKey: SpeedKey | null = null;
+  private speedAt = { x: 0, y: 0 };
+  /** 现在交给场地的倍数（0 = 还没交过） */
+  private speedNow = 0;
+  private speedCheck = 0;
+
+  /** 局内几倍按存档来，键的样子跟着变 */
+  private refreshSpeed(): void {
+    const k = Speed.factor(App.save.data, App.config.eco, App.save.data.level);
+    if (k !== this.speedNow) {
+      this.speedNow = k;
+      this.view?.setSpeed?.(k);
+    }
+    this.speedKey?.refresh(App.save.data.level);
+  }
+
+  /** 点 2 倍键：开 / 关；没时长了弹「加时间」窗 */
+  private tapSpeed(): void {
+    if (this.ended || this.ending || this.paused) return;
+    const save = App.save.data;
+    if (!Speed.usable(save, App.config.eco, save.level)) {
+      sfx('tap');
+      speedPopup(() => this.refreshSpeed());
+      return;
+    }
+    save.speedOn = !save.speedOn;
+    App.save.write();
+    sfx('tap');
+    this.refreshSpeed();
+  }
+
+  /** 开着的时候按局内真实秒数扣（暂停、弹窗、后台不扣）；扣完了自动关，不打断这一局 */
+  private runSpeed(dt: number): void {
+    this.speedCheck += dt;
+    if (this.speedCheck >= 0.25) {
+      this.speedCheck = 0;
+      this.refreshSpeed();
+    }
+    if (this.speedNow !== 2) return;
+    if (!Speed.run(App.save.data, App.config.eco, App.save.data.level, dt)) return;
+    App.save.write();
+    ui.toast(tr('UI_SPEED_OUT'));
+    this.refreshSpeed();
   }
 
   /** 顶栏正中的关卡号胶囊（docs/11 第 2 节）：普通关蓝、难关红、超难紫；难度牌挂在胶囊下沿 */
@@ -1095,6 +1150,7 @@ export class PlayPage extends Page implements GameHost {
     if (!v || !this.node.active || this.ended) return;
     if (this.paused || ui.currentName !== 'game' || popupCount() > 0) return;
     this.clock += dt;
+    if (v.status() === 'playing') this.runSpeed(dt);
     v.tick?.(dt);
     // 连击到点就断；连击条和背景特效每次命中亮 showSeconds 秒就淡出（连击本身还在，docs/01 4.10）
     const cc = App.config.eco.combo;

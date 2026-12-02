@@ -375,7 +375,11 @@
   "IAP_THANKS": "购买成功！",
   "IAP_RESTORED": "已恢复 %d 项购买",
   "IAP_NOTHING": "没有可以恢复的购买",
-  "IAP_RESTORE_FAIL": "暂时连不上商店，请稍后再试"
+  "IAP_RESTORE_FAIL": "暂时连不上商店，请稍后再试",
+  "SPEED_LINE": "只有开着的时候才扣时间",
+  "SPEED_TITLE": "2 倍速",
+  "UI_SPEED_KEY": "2x",
+  "UI_SPEED_OUT": "2 倍时间用完了"
  },
  "en": {
   "AGE_TITLE": "Your Age",
@@ -753,7 +757,11 @@
   "IAP_THANKS": "Thank you!",
   "IAP_RESTORED": "Restored %d purchase(s)",
   "IAP_NOTHING": "Nothing to restore",
-  "IAP_RESTORE_FAIL": "Can't reach the store. Try again later"
+  "IAP_RESTORE_FAIL": "Can't reach the store. Try again later",
+  "SPEED_LINE": "Time only runs while it’s on",
+  "SPEED_TITLE": "2x Speed",
+  "UI_SPEED_KEY": "2x",
+  "UI_SPEED_OUT": "2x time is up"
  },
  "zh_TW": {
   "AGE_TITLE": "你的年齡",
@@ -1131,7 +1139,11 @@
   "IAP_THANKS": "購買成功！",
   "IAP_RESTORED": "已恢復 %d 項購買",
   "IAP_NOTHING": "沒有可以恢復的購買",
-  "IAP_RESTORE_FAIL": "暫時連不上商店，請稍後再試"
+  "IAP_RESTORE_FAIL": "暫時連不上商店，請稍後再試",
+  "SPEED_LINE": "開著的時候才扣時間",
+  "SPEED_TITLE": "2 倍速",
+  "UI_SPEED_KEY": "2x",
+  "UI_SPEED_OUT": "2 倍時間用完了"
  },
  "ja": {
   "AGE_TITLE": "あなたの年齢",
@@ -1509,7 +1521,11 @@
   "IAP_THANKS": "ありがとう！",
   "IAP_RESTORED": "%d 件の購入を復元しました",
   "IAP_NOTHING": "復元できる購入はありません",
-  "IAP_RESTORE_FAIL": "ストアに接続できません。後でお試しください"
+  "IAP_RESTORE_FAIL": "ストアに接続できません。後でお試しください",
+  "SPEED_LINE": "ONのときだけ時間がへるよ",
+  "SPEED_TITLE": "2倍速",
+  "UI_SPEED_KEY": "2x",
+  "UI_SPEED_OUT": "2倍速の時間が終わった"
  },
  "ko": {
   "AGE_TITLE": "나이 선택",
@@ -1887,7 +1903,11 @@
   "IAP_THANKS": "감사합니다!",
   "IAP_RESTORED": "구매 %d건을 복원했어요",
   "IAP_NOTHING": "복원할 구매가 없어요",
-  "IAP_RESTORE_FAIL": "스토어에 연결할 수 없어요. 나중에 다시 시도해 주세요"
+  "IAP_RESTORE_FAIL": "스토어에 연결할 수 없어요. 나중에 다시 시도해 주세요",
+  "SPEED_LINE": "켜져 있을 때만 시간이 줄어요",
+  "SPEED_TITLE": "2배속",
+  "UI_SPEED_KEY": "2x",
+  "UI_SPEED_OUT": "2배속 시간이 끝났어요"
  },
  "de": {
   "AGE_TITLE": "Dein Alter",
@@ -2265,7 +2285,11 @@
   "IAP_THANKS": "Danke!",
   "IAP_RESTORED": "%d Kauf/Käufe wiederhergestellt",
   "IAP_NOTHING": "Nichts wiederherzustellen",
-  "IAP_RESTORE_FAIL": "Store nicht erreichbar. Später erneut versuchen"
+  "IAP_RESTORE_FAIL": "Store nicht erreichbar. Später erneut versuchen",
+  "SPEED_LINE": "Läuft nur ab, wenn es an ist",
+  "SPEED_TITLE": "2x Tempo",
+  "UI_SPEED_KEY": "2x",
+  "UI_SPEED_OUT": "2x-Zeit ist um"
  },
  "fr": {
   "AGE_TITLE": "Ton âge",
@@ -2643,7 +2667,11 @@
   "IAP_THANKS": "Merci !",
   "IAP_RESTORED": "%d achat(s) restauré(s)",
   "IAP_NOTHING": "Rien à restaurer",
-  "IAP_RESTORE_FAIL": "Boutique injoignable. Réessaie plus tard"
+  "IAP_RESTORE_FAIL": "Boutique injoignable. Réessaie plus tard",
+  "SPEED_LINE": "Décompté seulement si activé",
+  "SPEED_TITLE": "Vitesse x2",
+  "UI_SPEED_KEY": "x2",
+  "UI_SPEED_OUT": "Temps x2 écoulé"
  },
  "es": {
   "AGE_TITLE": "Tu edad",
@@ -3021,7 +3049,11 @@
   "IAP_THANKS": "¡Gracias!",
   "IAP_RESTORED": "%d compra(s) restaurada(s)",
   "IAP_NOTHING": "Nada que restaurar",
-  "IAP_RESTORE_FAIL": "No hay conexión con la tienda. Inténtalo luego"
+  "IAP_RESTORE_FAIL": "No hay conexión con la tienda. Inténtalo luego",
+  "SPEED_LINE": "Solo cuenta cuando está activo",
+  "SPEED_TITLE": "Velocidad x2",
+  "UI_SPEED_KEY": "x2",
+  "UI_SPEED_OUT": "Se acabó el x2"
  },
  "pt": {
   "AGE_TITLE": "Sua idade",
@@ -3399,7 +3431,11 @@
   "IAP_THANKS": "Obrigado!",
   "IAP_RESTORED": "%d compra(s) restaurada(s)",
   "IAP_NOTHING": "Nada para restaurar",
-  "IAP_RESTORE_FAIL": "Loja indisponível. Tente mais tarde"
+  "IAP_RESTORE_FAIL": "Loja indisponível. Tente mais tarde",
+  "SPEED_LINE": "Só conta quando está ligado",
+  "SPEED_TITLE": "Velocidade x2",
+  "UI_SPEED_KEY": "x2",
+  "UI_SPEED_OUT": "O x2 acabou"
  },
  "it": {
   "AGE_TITLE": "La tua età",
@@ -3777,7 +3813,11 @@
   "IAP_THANKS": "Grazie!",
   "IAP_RESTORED": "%d acquisto/i ripristinato/i",
   "IAP_NOTHING": "Niente da ripristinare",
-  "IAP_RESTORE_FAIL": "Store non raggiungibile. Riprova più tardi"
+  "IAP_RESTORE_FAIL": "Store non raggiungibile. Riprova più tardi",
+  "SPEED_LINE": "Si consuma solo se attivo",
+  "SPEED_TITLE": "Velocità x2",
+  "UI_SPEED_KEY": "x2",
+  "UI_SPEED_OUT": "Tempo x2 finito"
  },
  "ru": {
   "AGE_TITLE": "Ваш возраст",
@@ -4155,7 +4195,11 @@
   "IAP_THANKS": "Спасибо!",
   "IAP_RESTORED": "Восстановлено покупок: %d",
   "IAP_NOTHING": "Нечего восстанавливать",
-  "IAP_RESTORE_FAIL": "Магазин недоступен. Попробуйте позже"
+  "IAP_RESTORE_FAIL": "Магазин недоступен. Попробуйте позже",
+  "SPEED_LINE": "Тратится, только когда включено",
+  "SPEED_TITLE": "Скорость x2",
+  "UI_SPEED_KEY": "x2",
+  "UI_SPEED_OUT": "Время x2 вышло"
  },
  "tr": {
   "AGE_TITLE": "Yaşın",
@@ -4533,6 +4577,10 @@
   "IAP_THANKS": "Teşekkürler!",
   "IAP_RESTORED": "%d satın alım geri yüklendi",
   "IAP_NOTHING": "Geri yüklenecek bir şey yok",
-  "IAP_RESTORE_FAIL": "Mağazaya ulaşılamıyor. Sonra tekrar dene"
+  "IAP_RESTORE_FAIL": "Mağazaya ulaşılamıyor. Sonra tekrar dene",
+  "SPEED_LINE": "Süre yalnızca açıkken işler",
+  "SPEED_TITLE": "2x Hız",
+  "UI_SPEED_KEY": "2x",
+  "UI_SPEED_OUT": "2x süresi bitti"
  }
 }

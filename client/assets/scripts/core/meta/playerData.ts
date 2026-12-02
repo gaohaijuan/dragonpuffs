@@ -42,6 +42,8 @@ export function create(eco: EconomyConfig): SaveData {
     tier: Ladder.fresh(),
     installDay: -1,
     reviewAt: 0,
+    speedSeconds: 0,
+    speedOn: false,
     streak: { now: 0, best: 0 },
     settings: { sound: true, music: true, vibrate: true },
     stars: {},

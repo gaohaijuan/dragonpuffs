@@ -1,0 +1,113 @@
+// 2 倍速键和它的「加时间」窗（docs/01 4.24，照竞品 Hungry Birds game/speedKey.ts）：局内设置键正下方一个小键，
+// 到了开放关、而且玩法块支持（GameView.setSpeed）才有。时长怎么算在 core/meta/speed.ts；这里只管样子和付费入口。
+import { Node } from 'cc';
+import * as Speed from '../core/meta/speed';
+import { App } from '../services/app';
+import { sfx } from '../services/audio';
+import * as fx from './fx';
+import { tr } from './i18n';
+import { at, box, button, img, text, type Btn } from './kit';
+import { openPopup } from './popup';
+import { offerAd, rewardGranted, spend, watchAd } from './popups';
+
+export const SPEED_W = 96;
+export const SPEED_H = 60;
+
+/** 秒数写成 m:ss */
+function mmss(sec: number): string {
+  const s = Math.max(0, Math.ceil(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+export class SpeedKey {
+  readonly node: Node;
+  private readonly glow: Node;
+  private readonly key: Btn;
+  private readonly badge: ReturnType<typeof text>;
+  private shown = '';
+
+  constructor(parent: Node, x: number, y: number, tap: () => void) {
+    this.node = box('speed', parent, SPEED_W, SPEED_H);
+    at(this.node, x, y);
+    this.glow = img(this.node, 'kit/fx_glow', SPEED_W * 1.7, SPEED_W * 1.7, 'glow');
+    fx.breathe(this.glow, 0.12, 1.4);
+    this.key = button(this.node, { color: 'blue', w: SPEED_W, h: SPEED_H, label: tr('UI_SPEED_KEY'), fontSize: 32, onTap: tap });
+    // 键下面一行小字：免费 / 还剩 m:ss / 没时长时一个「+」
+    this.badge = text(this.node, '', 22);
+    at(this.badge.node, 0, -SPEED_H / 2 - 16);
+  }
+
+  /** 开没开、免不免费、还剩多久；level 是玩家的进度关 */
+  refresh(level: number): void {
+    const { data } = App.save;
+    const eco = App.config.eco;
+    const on = Speed.factor(data, eco, level) === 2;
+    const free = Speed.isFree(eco, level);
+    const left = Speed.left(data);
+    const words = free ? tr('UI_SKILL_FREE') : left > 0 ? mmss(left) : '+';
+    const state = `${on}|${words}`;
+    if (state === this.shown) return;
+    this.shown = state;
+    this.key.setColor(on ? 'yellow' : 'blue');
+    this.glow.active = on;
+    this.badge.string = words;
+  }
+}
+
+/** 2 倍的时长不够了：看广告加一段（主）、金币买一段（次），付完自动开上 */
+export function speedPopup(done: () => void): void {
+  const { eco } = App.config;
+  const cfg = eco.speed;
+  if (!cfg) return;
+  const save = App.save.data;
+  const hasAds = offerAd('rv_speed');
+  const h = hasAds ? 560 : 450;
+  const p = openPopup({ w: 600, h, title: tr('SPEED_TITLE') });
+  const top = h / 2;
+  const big = text(p.body, tr('UI_SPEED_KEY'), 96);
+  at(big.node, 0, top - 140);
+  fx.breathe(big.node, 0.05, 1.2);
+  const line = text(p.body, tr('SPEED_LINE'), 28, { width: 520, lineHeight: 36 });
+  at(line.node, 0, top - 240);
+  const grant = (): void => {
+    App.save.write();
+    sfx('coin');
+    p.close();
+    done();
+  };
+  let y = top - 330;
+  if (hasAds) {
+    const ad = button(p.body, {
+      color: 'yellow',
+      w: 420,
+      h: 100,
+      icon: 'kit/ic_video',
+      label: `+${tr('UI_MINUTES', Math.round(cfg.adSeconds / 60))}`,
+      fontSize: 40,
+      onTap: async () => {
+        if (!(await watchAd('rv_speed'))) return;
+        Speed.addAd(save, eco);
+        rewardGranted('rv_speed');
+        grant();
+      },
+    });
+    at(ad.node, 0, y);
+    fx.breathe(ad.node, 0.03, 1.2);
+    y -= 116;
+  }
+  const buy = button(p.body, {
+    color: 'green',
+    w: 420,
+    h: 92,
+    icon: 'icon/coin',
+    label: `${cfg.coinPrice} · +${tr('UI_MINUTES', Math.round(cfg.coinSeconds / 60))}`,
+    fontSize: 32,
+    onTap: () => {
+      if (!spend(cfg.coinPrice)) return;
+      Speed.buy(save, eco);
+      App.platform.track('spend_virtual_currency', { item_name: 'speed', virtual_currency_name: 'coins', value: cfg.coinPrice });
+      grant();
+    },
+  });
+  at(buy.node, 0, y);
+}
