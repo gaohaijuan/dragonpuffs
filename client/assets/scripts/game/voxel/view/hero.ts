@@ -5,10 +5,12 @@ import * as Meta from '../../../core/meta/meta';
 import { App } from '../../../services/app';
 import * as fx from '../../../ui/fx';
 import { at, box, img, opacity } from '../../../ui/kit';
+import { hasFrame } from '../../../ui/res';
 import { gridOf } from '../rules/rules';
 import { COLOR_CHARS, type VoxelLevel } from '../rules/types';
 import { pieceRgb } from './field';
 import { VoxelModel } from './model3d';
+import { unitFrame } from './unit';
 
 /** 转一圈多少秒、往下看多少度 */
 const TURN_SECONDS = 14;
@@ -18,7 +20,7 @@ const PITCH = 22;
  * @param levelId 第几关（按关卡总数夹住）
  * @param fill 雕像（转起来最宽处、连同俯视看到的顶面）占 min(w, h) 的比例
  */
-export function statueHero(parent: Node, w: number, h: number, levelId: number, fill = 0.92): Node {
+export function statueHero(parent: Node, w: number, h: number, levelId: number, fill = 0.92, crew = false): Node {
   const root = box('statue', parent, w, h);
   const side = Math.min(w, h);
   const halo = img(root, 'kit/fx_glow', side * 1.5, side * 1.5, 'halo');
@@ -59,6 +61,41 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
       .repeatForever()
       .start();
     fx.bob(m.node, 6, 3.2, 0);
+    if (crew) crewFlyIn(root, level, side, -foot);
   });
   return root;
+}
+
+/**
+ * 结算页：这关出场的小龙飞进来（docs/01 第 3 节）。每种颜色一只（按出场顺序，最多 6 只），从下方沿弧线飞到雕像脚下，
+ * 排成一道微笑弧（两头略高），落地压扁一下，之后轻轻上下蹦。footY = 雕像脚下（相对 root）
+ */
+function crewFlyIn(root: Node, level: VoxelLevel, side: number, footY: number): void {
+  const colors: number[] = [];
+  for (const u of level.queue) if (!colors.includes(u.color)) colors.push(u.color);
+  const crew = colors.slice(0, 6).filter((c) => hasFrame(unitFrame(c)));
+  const n = crew.length;
+  if (n === 0) return;
+  const s = side * (n > 4 ? 0.19 : 0.22);
+  const gap = Math.min(s * 1.05, (side * 1.0) / Math.max(1, n - 1));
+  const baseY = footY - s * 0.15;
+  crew.forEach((c, i) => {
+    const d = i - (n - 1) / 2;
+    const x = d * gap;
+    const y = baseY + Math.abs(d) * s * 0.14;
+    const u = img(root, unitFrame(c), s, s, 'crew');
+    u.setPosition(x * 0.4, baseY - side * 0.55, 0);
+    u.setScale(0.5, 0.5, 1);
+    const op = opacity(u);
+    op.opacity = 0;
+    const delay = 0.35 + i * 0.07;
+    fx.delay(u, delay, () => {
+      op.opacity = 255;
+      fx.flyArc(u, x, y, 0.4, s * 1.1, 'quadOut', () => {
+        if (!u.isValid) return;
+        fx.squash(u, 0.84);
+        fx.delay(u, 0.25, () => u.isValid && fx.bob(u, s * 0.05, 1.4, i * 0.35));
+      }, 1);
+    });
+  });
 }
