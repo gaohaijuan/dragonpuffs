@@ -68,6 +68,9 @@ export function pieceRgb(i: number): number {
   return parseInt(hex.replace('#', ''), 16);
 }
 
+/** 卡到只剩 1 个空位时，按这个顺序提示能救场的道具（docs/11 第 3 节） */
+const RESCUE = ['bay', 'pick', 'shuffle'];
+
 export class VoxelField implements GameView {
   readonly node: Node;
   private s: VoxelState;
@@ -444,6 +447,8 @@ export class VoxelField implements GameView {
     if (at0 === this.warned) return;
     this.stopWarn();
     this.warned = at0;
+    // 救场道具发光、小手指第一个（竞品 Hungry Birds 的 nudge；外壳只亮已解锁的）：加栖位 → 点名 → 洗牌
+    this.host.skillsChanged(at0 >= 0 ? RESCUE.filter((id) => !this.skillOff(id)) : null);
     if (at0 < 0 || !this.pads[at0]) return;
     this.padState(at0, 'warn');
     const op = opacity(this.pads[at0]);
