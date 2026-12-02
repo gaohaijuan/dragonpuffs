@@ -129,5 +129,5 @@ node client/tools/i18n.mjs     # strings.csv → strings.json
 - **Windows（win-orca）网页构建 + Orca 浏览器点测**：代码走 git（Windows 那边把 252 当远程 fetch），`CocosCreator.exe --project <仓库>\client --build "configPath=<仓库>\client\build-config\web-mobile.json"`（退出码 36 = 成功，用真实盘符路径，不走联接），构建完 `git checkout -- client`；`node tools\windows\static-server.cjs <web 目录> <端口>` 隐藏窗口起服务，`orca tab create --environment win-orca …` 打开、`orca mouse` / `orca screenshot` / `orca eval` 点测，测完关标签、停服务（`docs/10` 第 4 节）。不抢主人桌面：能命令行就不开编辑器，窗口最小化或放后台，用完关掉。
 - **Mac（Mac-Image-Worker）**：iOS 打包、`./run.sh` 试玩；除 git 同步、`./run.sh`、`./package.sh` 外不改文件、不装软件。
 - **252 上的重活限量**（2026-12-01 定）：win-orca 和 252 是同一台机器（WSL），整台同一时间只跑 1 个重活（game-tuner 体检 / 调关 `--parallel` 最多 4、无窗口浏览器批量截图或试玩、Cocos 网页导出、大批量出图后处理）；开跑前看可用内存（`awk '/MemAvailable/{print $2/1048576}' /proc/meminfo`），低于 8GB 就等；跑完马上关浏览器、node 服务等子进程。内存每分钟记在 `/home/dev/memlog/`。
-- **测试**：关卡难度交给 game-tuner，功能靠 `./run.sh check`；不让 AI 一关关点着玩、不长时间跑浏览器或模拟器。真玩只在红米上抽样（新手引导、第 1–3 关、每种新机制第一关、一个难关、中后期各一关），用前确认没人在用，测完卸载 QA 包。
+- **测试**：关卡难度交给 game-tuner，功能靠 `./run.sh check`；不让 AI 一关关点着玩、不长时间跑浏览器或模拟器。真玩只在红米上抽样（新手引导、第 1–3 关、每种新机制第一关、一个难关、中后期各一关），用前确认没人在用，测完卸载 QA 包；但用户不在旁边时不卸手机上的应用（小米重装要人点同意，用户 2026-12-03）。
 - **汇报**（2026-12-02 起，大总管通知）：项目由用户本人跟进，进度、结果、要拍板的事（选图、花钱、身份、送审、用红米）都在本会话里直接报给用户，不再给「狗腿子」发消息；每段工作结束时最后一条回复写清做了什么、结论、下一步。
