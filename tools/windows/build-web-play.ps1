@@ -49,7 +49,7 @@ foreach ($f in 'index.html', 'index.js', 'application.js') { if ((Get-Item -Lite
 # 网页标题换成游戏名（Cocos 模板默认是「Cocos Creator | 工程名」）
 $index = Join-Path $build 'index.html'
 $html = [IO.File]::ReadAllText($index, [Text.Encoding]::UTF8)
-$html = [Regex]::Replace($html, '<title>[^<]*</title>', "<title>$zhName $version</title>")
+$html = [Regex]::Replace($html, '<title>[^<]*</title>', "<title>$zhName $name $version</title>")
 [IO.File]::WriteAllText($index, $html, [Text.UTF8Encoding]::new($false))
 
 Step '3 放进试玩目录（旧版本挪进 archive，不删）'
@@ -63,7 +63,7 @@ foreach ($f in 'launch.ps1', 'start.bat', 'static-server.cjs', 'app.ico') { Copy
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'app.ico') -Destination (Join-Path $web 'favicon.ico') -Force
 Set-Content -LiteralPath (Join-Path $PlayRoot 'VERSION.txt') -Value "$version $commit $stamp" -Encoding UTF8
 
-Step '4 桌面快捷方式（旧的先备份再改名，只动本游戏的；用户 2026-11-29 定只要一个「试玩」，真实进度在网址加 ?real=1 或 start.bat --real）'
+Step '4 桌面快捷方式「中文名 英文名 版本号」（旧的先备份再删，只动本游戏的；用户 2026-11-29 定只要一个试玩入口、12-02 定名字后面跟版本号；真实进度在网址加 ?real=1 或 start.bat --real）'
 if (!$NoShortcut) {
 $desktop = [Environment]::GetFolderPath('Desktop')
 $shell = New-Object -ComObject WScript.Shell
@@ -73,10 +73,10 @@ New-Item -ItemType Directory -Force -Path $backup | Out-Null
 foreach ($o in @(Get-ChildItem -LiteralPath $desktop -Filter "$zhName * 真实进度.lnk" -ErrorAction SilentlyContinue)) {
     Copy-Item -LiteralPath $o.FullName -Destination (Join-Path $backup "$($o.BaseName)_$stamp.lnk"); Remove-Item -LiteralPath $o.FullName
 }
-foreach ($kind in @(@{ Label = '试玩'; Arg = '' })) {
-    $old = Get-ChildItem -LiteralPath $desktop -Filter "$zhName * $($kind.Label).lnk" -ErrorAction SilentlyContinue
+foreach ($kind in @(@{ Arg = '' })) {
+    $old = Get-ChildItem -LiteralPath $desktop -Filter "$zhName *.lnk" -ErrorAction SilentlyContinue
     foreach ($o in $old) { Copy-Item -LiteralPath $o.FullName -Destination (Join-Path $backup "$($o.BaseName)_$stamp.lnk"); Remove-Item -LiteralPath $o.FullName }
-    $lnk = $shell.CreateShortcut((Join-Path $desktop "$zhName $version $($kind.Label).lnk"))
+    $lnk = $shell.CreateShortcut((Join-Path $desktop "$zhName $name $version.lnk"))
     $lnk.TargetPath = Join-Path $PlayRoot 'start.bat'
     $lnk.Arguments = $kind.Arg.Trim()
     $lnk.WorkingDirectory = $PlayRoot
