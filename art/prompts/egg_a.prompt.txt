@@ -1,0 +1,15 @@
+DRAGON EGG SHEET, colors 0-5. Six game pieces for our casual puzzle game. The attached images are, in order: our approved game screen revision 4 (copy the dragon eggs in its reserve area exactly) and the matching baby dragon sheet (the egg colors must match these dragons).
+
+Egg, identical in all six cells: exactly the dragon egg from the attached revision 4 screen: a plump upright egg shape, glossy soft-3D jelly material, one clear hue per egg with a few slightly lighter scale-shaped patches near the top, one small white highlight at the top left, a slightly darker rim of the same hue at the bottom for depth. Keep the area where the number sits on the screen exactly as designed there, but leave it empty: NO numbers, no digits, no text on the eggs. Same size, same shape, same lighting in every cell; only the color changes.
+
+Egg colors by cell, left to right, top to bottom (the same hues as the dragons in the attached sheet):
+row 1 column 1: ruby red #E62739
+row 1 column 2: royal blue #2E86F5 (clearly bluer and deeper than turquoise)
+row 1 column 3: sunny yellow #FFD62B
+row 2 column 1: emerald green #22B14C (clearly darker and bluer than lime)
+row 2 column 2: violet #8A3FE6
+row 2 column 3: tangerine orange #FF8A1C
+
+Style: the same rendering as the attached screen: smooth glossy soft-3D cartoon shading like a vinyl toy, bright saturated colors, light from the top-left, no black outlines, simple chunky shape.
+
+Layout: a landscape sheet 1536 by 1024 split into an invisible grid of 3 columns and 2 rows of equal cells. One egg centered in each cell, standing upright, filling about 78 percent of the cell height, with clear empty space between eggs: no two eggs touch each other or the image edges. Background: one flat pure magenta #FF00FF everywhere, no gradient, no floor, no cast shadows, no glow, no sparkles. No text, no numbers, no letters, no grid lines, no labels, no watermark, no UI. Original artwork.
