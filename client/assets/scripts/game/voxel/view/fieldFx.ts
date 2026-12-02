@@ -107,8 +107,9 @@ export function hatchShell(layer: Node, x: number, y: number, rgb: number, s: nu
   if (!layer.isValid) return;
   fx.sparkle(layer, x, y + s * 0.05, 7, s * 0.8, tintOf(rgb, 0.5), s * 0.28);
   const pieces: [string, number, number, number][] = [
-    ['game/vx_eggshell_top', -s * 0.55, s * 0.75, -70],
-    ['game/vx_eggshell_bottom', s * 0.25, -s * 0.55, 35],
+    // 角度正 = 逆时针：上半往左上顶出去，壳顶跟着朝左歪（用户 2026-12-02：原来顺时针转，壳顶朝右，不对）
+    ['game/vx_eggshell_top', -s * 0.55, s * 0.75, 70],
+    ['game/vx_eggshell_bottom', s * 0.25, -s * 0.55, -35],
   ];
   for (const [path, dx, dy, spin] of pieces) {
     if (!hasFrame(path)) continue;
