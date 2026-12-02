@@ -34,7 +34,7 @@ import {
 } from '../rules/types';
 import { collectBack, fingerAt, flyAway, hatchShell, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
 import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
-import { UnitSprite, type EggLook } from './unit';
+import { UnitSprite, setBackArt, type EggLook } from './unit';
 import { bayPad, paintPad, type PadState } from './stage';
 
 interface Shot {
@@ -130,6 +130,7 @@ export class VoxelField implements GameView {
   // ---------------------------------------------------------------- 搭场地
 
   private build(): void {
+    setBackArt(this.num('backArt', 0.9));
     // docs/11 第 2 节：雕像约 47%、栖位约 9%、备选区约 23%（道具栏、顶栏是外壳的）
     const a = this.host.area;
     const top = a.y + a.h / 2;

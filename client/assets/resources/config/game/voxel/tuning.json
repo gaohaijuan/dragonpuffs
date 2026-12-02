@@ -27,7 +27,8 @@
   "eggNumSize": 0.34,
   "hatch": 0.06,
   "hatchPop": 0.2,
-  "_tapComment": "pressScale = 按下时蛋压到多大；tapGap = 同一列两次点击至少隔几秒（竞品 Hungry Birds 0.94 / 0.25）",
+  "_tapComment": "backArt = 栖位上背面图的缩放（背面图比正面高约 17%，原样画转身时像变大）；pressScale = 按下时蛋压到多大；tapGap = 同一列两次点击至少隔几秒（竞品 Hungry Birds 0.94 / 0.25）",
+  "backArt": 0.9,
   "pressScale": 0.94,
   "tapGap": 0.25,
   "look": {

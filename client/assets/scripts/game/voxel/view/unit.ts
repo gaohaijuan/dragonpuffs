@@ -24,6 +24,22 @@ export function eggFrame(color: number): string {
   return `game/vx_egg_${color}`;
 }
 
+/** 12 种颜色的背面图都在才转身：缺几张时一律保持正面，免得栖位上有的朝前有的朝后（用户 2026-12-02 复测提出） */
+let allBacks: boolean | null = null;
+function backsReady(): boolean {
+  if (allBacks === null) {
+    allBacks = true;
+    for (let c = 0; c < 12; c++) if (!hasFrame(`${unitFrame(c)}_back`)) allBacks = false;
+  }
+  return allBacks;
+}
+
+/** 背面图比正面高一截（犄角翘得高），原样画转身那一下像突然变大：背面按这个比例缩、脚踩原位（tuning.json 的 backArt） */
+let backArt = 0.9;
+export function setBackArt(k: number): void {
+  backArt = k;
+}
+
 /** 蛋上数字的位置和大小（身体边长的倍数；tuning.json 的 eggNumY / eggNumSize，照 v4 效果图还原） */
 export interface EggLook {
   numY: number;
@@ -121,15 +137,18 @@ export class UnitSprite {
   setDocked(mirror: boolean, animate: boolean): void {
     const art = this.art;
     const back = `${unitFrame(this.color)}_back`;
-    if (!art || this.docked || !hasFrame(back)) return;
+    if (!art || this.docked || !backsReady() || !hasFrame(back)) return;
     this.docked = true;
-    const sx = mirror ? -1 : 1;
+    const k = backArt;
+    const sx = (mirror ? -1 : 1) * k;
     const swap = () => {
       if (!this.body.isValid || !art.isValid) return; // 转身半路离开了这一关
       setImg(art, back, this.s, this.s);
+      // 缩小后脚踩原位：图是贴底摆的，脚在 -0.46s；绕中心缩 k 后脚会上移，往下补回来
+      art.setPosition(0, -this.s * 0.46 * (1 - k), 0);
       // 栖位上的数字照 v4 效果图：比蛋上的小一号，贴在栖位下沿正中（不挡气流）
-      const k = this.sharpScale * DOCK_NUM;
-      this.label.node.setScale(k, k, 1);
+      const n = this.sharpScale * DOCK_NUM;
+      this.label.node.setScale(n, n, 1);
       // 字是 sharp 2 渲染的（fontSize 是显示字号的 2 倍、节点缩到一半）：牌子按显示字号算
       const fs = this.label.fontSize * Math.abs(this.label.node.scale.x);
       this.tag = rounded(this.body, Math.max(fs * 1.5, fs * 0.62 * this.label.string.length + fs * 0.7), fs * 1.12, fs * 0.56, NUM_EDGE, 220, 'tag');
@@ -139,13 +158,13 @@ export class UnitSprite {
     };
     if (!animate) {
       swap();
-      art.setScale(sx, 1, 1);
+      art.setScale(sx, k, 1);
       return;
     }
     tween(art)
       .to(0.07, { scale: new Vec3(0, 1, 1) })
       .call(swap)
-      .to(0.09, { scale: new Vec3(sx, 1, 1) })
+      .to(0.09, { scale: new Vec3(sx, k, 1) })
       .start();
   }
 
