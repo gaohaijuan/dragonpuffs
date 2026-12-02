@@ -4,6 +4,7 @@
 // 主页一直是活的：背景慢慢漂、logo 呼吸，光柱慢慢摆、彩色光点往上冒；「开始」呼吸；有红点的入口隔一会晃一下；进场依次弹出（≤ 0.8 秒）。
 import { Color, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
 import * as Album from '../core/meta/album';
+import * as Chapters from '../core/meta/chapters';
 import * as DailyChallenge from '../core/meta/dailyChallenge';
 import * as Decor from '../core/meta/decor';
 import * as Features from '../core/meta/features';
@@ -17,7 +18,7 @@ import { featureArt } from './lock';
 import * as Flow from './flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { Btn, CREAM_INK, at, box, button, fit, fxImg, hex, img, lazyImg, onTap, opacity, recycleFx, redDot, setInk, text } from '../ui/kit';
+import { Bar, Btn, CREAM_INK, at, box, button, fit, fxImg, hex, img, lazyImg, onTap, opacity, progressBar, recycleFx, redDot, setInk, text } from '../ui/kit';
 import { openPopup, popupCount } from '../ui/popup';
 import { agePopup, settingsPopup } from '../ui/popups';
 import { Screen } from '../ui/screen';
@@ -55,6 +56,11 @@ const LEVELS_W = 142;
 const START_GAP = 18;
 /** 顶栏占掉的高 */
 const TOP_H = 144;
+/** 「开始」上面的章节进度：章名 + 进度条（docs/11 第 5 节） */
+const CHAPTER_W = 420;
+const CHAPTER_H = 74;
+const CHAPTER_BAR_H = 30;
+const CHAPTER_GAP = 14;
 
 /** 一个入口是什么：feature 是按关开放的功能（一开始就有的为 null），name 是标签的文案键，open 是点了以后做什么 */
 interface EntryDef {
@@ -88,6 +94,9 @@ export class HomePage extends Page {
   private levelLabel!: ReturnType<typeof text>;
   private tag: Node | null = null;
   private startW = 0;
+  private chapterName!: ReturnType<typeof text>;
+  private chapterNum!: ReturnType<typeof text>;
+  private chapterProg!: Bar;
   /** 顶上的标题 logo */
   private logo!: Node;
   /** 每次进主页重新起一轮动画；上一轮还没到点的定时回调看到号变了就不再接着跑 */
@@ -136,27 +145,31 @@ export class HomePage extends Page {
     const x0 = Screen.W / 2 - ENTRY_MARGIN - LABEL_W / 2;
     // 中间（docs/ux/home.md）：顶上游戏 logo（宽 420）；两列入口挪到 logo 下面；中间放玩法块的主视觉
     // 定稿：Logo 约占屏高 14%–34%、宽约 2/3 屏宽，入口在 Logo 下面，所以 Logo 不受两列入口限宽
-    const logoW = Math.min(Screen.W * 0.68, 500);
+    // 2026-12-03 用户嫌首页单薄、分散：logo 小一点、贴着顶栏；「开始」上面一条章节进度；中间主视觉放大，撑满 logo 和进度条之间
+    const logoW = Math.min(Screen.W * 0.6, 440);
     const logoH = logoW * LOGO_ASPECT;
     this.logo = img(root, App.config.theme.images.logo ?? 'bg/title', logoW, logoH, 'logo');
-    at(this.logo, 0, zoneTop - 6 - logoH / 2);
-    const below = zoneTop - 6 - logoH - 16;
-    const heroMid = (below - 10 + btnY + START_H / 2 + 30) / 2;
+    at(this.logo, 0, zoneTop + 4 - logoH / 2);
+    const below = zoneTop + 4 - logoH;
+    const capY = btnY + START_H / 2 + CHAPTER_GAP + CHAPTER_H / 2;
+    this.chapterBar(root, capY);
+    const heroMid = (below + capY + CHAPTER_H / 2) / 2;
     // 入口竖向以主视觉中心为准（定稿：泡泡在屏高约 50%–60%，夹着宝箱两侧）；一列多了就从上往下排
     const rowsN = Math.max(left.length, right.length);
-    const row1 = Math.min(below - ENTRY_TILE / 2, heroMid + ((rowsN - 1) * (ENTRY_H + ENTRY_GAP)) / 2 + ENTRY_TILE * 0.1);
+    // 入口夹在主视觉下半截的两边（和小龙一个高度），不悬在半空
+    const row1 = Math.min(below - ENTRY_TILE / 2, heroMid - ENTRY_TILE * 0.05 + ((rowsN - 1) * (ENTRY_H + ENTRY_GAP)) / 2);
     // 一列多于 3 个（开了布置）时，短屏上把行距收一点，最下面一个不压「开始」
     const rows = Math.max(left.length, right.length);
     const lowest = btnY + START_H / 2 + 24 + (ENTRY_TILE + LABEL_H) / 2;
     const step = rows > 1 ? Math.min(ENTRY_H + ENTRY_GAP * 0.6, (row1 - lowest) / (rows - 1)) : ENTRY_H;
     left.forEach((d, i) => this.entry(root, d, -x0, row1 - i * step));
     right.forEach((d, i) => this.entry(root, d, x0, row1 - i * step));
-    // 主视觉：两列入口之间、logo 和「开始」之间
-    const heroTop = below - 10;
-    const heroBot = btnY + START_H / 2 + 30;
-    // 定稿：宝箱和小龙约占屏宽 52%，两侧泡泡压一点它的边
-    const heroW = Screen.W * 0.64;
-    this.heroBox = { x: 0, y: (heroTop + heroBot) / 2, w: heroW, h: Math.max(160, heroTop - heroBot) };
+    // 主视觉：logo 和章节进度条之间，比两列入口还宽一点（入口压在它两边）
+    const heroTop = below;
+    const heroBot = capY + CHAPTER_H / 2;
+    const heroW = Screen.W * 0.92;
+    // 整体往上提一点：雕像顶贴近 logo，小龙的脚离开章名
+    this.heroBox = { x: 0, y: (heroTop + heroBot) / 2 + 22, w: heroW, h: Math.max(160, heroTop - heroBot) };
     // 「开始」：全屏唯一的主按钮，平面绿色大按钮，两行字。
     // 「设置 · 开始 · 选关」三个对称排，开始窄一点（原来只有微信小游戏这样；2026-11-30 用户说主页底部不对称，App 也改成这样，顶栏不再放设置键）
     const startW = START_W_WITH_SETTINGS;
@@ -198,6 +211,19 @@ export class HomePage extends Page {
     // 没有底栏了，切页的「嘟嘟」声放在入口上
     onTap(n, () => this.tapEntry(def), { sound: 'tab' });
     this.entries.set(def.id, { def, labelW: LABEL_W, font: LABEL_FONT, node: n, icon: ic, lock, dot, label });
+  }
+
+  /** 章节进度（「开始」上面）：上一行章名，下一行金色进度条、条里写「已过 / 本章关数」；点了去选关 */
+  private chapterBar(root: Node, y: number): void {
+    const n = box('chapter', root, CHAPTER_W, CHAPTER_H);
+    at(n, 0, y);
+    this.chapterName = text(n, '', 30, { outline: hex('#3A1D7A') });
+    at(this.chapterName.node, 0, CHAPTER_H / 2 - 16);
+    this.chapterProg = progressBar(n, CHAPTER_W - 40, CHAPTER_BAR_H, 'yellow');
+    at(this.chapterProg.node, 0, -CHAPTER_H / 2 + CHAPTER_BAR_H / 2 + 2);
+    this.chapterNum = text(this.chapterProg.node, '', 22, { outline: hex('#3A1D7A') });
+    at(this.chapterNum.node, 0, 1);
+    onTap(n, () => this.tapEntry({ id: 'levelSelect', feature: 'levelSelect', icon: '', name: '', open: () => ui.go('map') }), { press: 0.97, sound: 'tab' });
   }
 
   /** 设置键（「开始」左边，和右边的选关键对称）：和选关键一样的蓝色高按钮，齿轮 + 小字 */
@@ -429,6 +455,17 @@ export class HomePage extends Page {
       at(t, this.startW / 2 - 22 - tw / 2, START_H / 2 - 6);
       this.tag = t;
     }
+    // 章节进度：这一章从第几关到第几关，已经过了几关
+    const total = App.config.levelCount;
+    const chs = Chapters.list(eco).filter((c) => c.levelFrom <= total);
+    const ci = Chapters.forLevel(eco, Meta.levelFile(lvl, total));
+    const from = chs[ci]?.levelFrom ?? 1;
+    const to = Math.min((chs[ci + 1]?.levelFrom ?? total + 1) - 1, total);
+    const done = cleared ? to - from + 1 : Math.max(0, Math.min(to - from + 1, lvl - from));
+    this.chapterName.string = tr(`CHAPTER_${ci + 1}`);
+    fit(this.chapterName, CHAPTER_W, 30, 22);
+    this.chapterNum.string = `${done}/${to - from + 1}`;
+    this.chapterProg.set(done / Math.max(1, to - from + 1));
     for (const e of this.entries.values()) {
       const f = e.def.feature;
       const open = f === null || App.featureOpen(f);

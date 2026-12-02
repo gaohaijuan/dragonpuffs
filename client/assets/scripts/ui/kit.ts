@@ -823,7 +823,8 @@ export function onTap(n: Node, fn: (e: EventTouch) => void, o: TapOpts = {}): vo
     o.onPress?.(true);
     if (press > 0) {
       Tween.stopAllByTag(TAP_TAG, n);
-      base = base.x === 0 ? new Vec3(1, 1, 1) : base;
+      // 注册时节点可能正在弹出（fx.popIn 从 0.01 起）：记到的不是正常大小，按 1 算，不然松手会缩回去看不见
+      base = Math.abs(base.x) < 0.05 ? new Vec3(1, 1, 1) : base;
       // 按下几乎瞬间（主题表 motion.pressIn，默认 0.06 秒，outQuad），手指一落就有回应
       tween(n).tag(TAP_TAG).to(MOTION.pressIn, { scale: new Vec3(base.x * press, base.y * press, 1) }, { easing: E.outQuad }).start();
     }

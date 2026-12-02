@@ -52,5 +52,8 @@
     "bevelLight": 1,
     "bevelDark": 0.8,
     "faceBase": 0.9
-  }
+  },
+  "_rigComment": "活的小龙（game/voxel/view/dragon.ts，docs/11 第 5 节）：breath 呼吸 [幅度, 周期秒]；wingIdle 翅膀平时轻轻收放 [收到几成, 角度]；blink 眨眼 [最短, 最长间隔秒, 连眨两下的概率]；flutter 扑翅 [最短, 最长间隔秒, 扑几下, 一下多少秒, 收到几成, 抬起角度]；lift 扑翅时身子离地多高（身高的倍数）；tilt 歪头 [最短, 最长间隔秒, 角度]；hop 小跳 [最短, 最长间隔秒, 多高]。rigParts 是 client/tools/art/dragon_rig.py 写的部件位置，别手改",
+  "rig": {"breath": [0.025, 2.6], "wingIdle": [0.9, 3], "blink": [2.2, 5.2, 0.25], "flutter": [3.5, 7.5, 3, 0.085, 0.5, 14], "lift": 0.06, "tilt": [5, 10, 5], "hop": [7, 13, 0.1]},
+  "rigParts": {"size": 384, "wl": {"x": -132.0, "y": -56.0, "w": 88, "h": 98, "rootX": -91.5}, "wr": {"x": 132.5, "y": -56.0, "w": 87, "h": 98, "rootX": 91.5}, "lid": {"x": 0.0, "y": 13.0, "w": 148, "h": 56}}
 }

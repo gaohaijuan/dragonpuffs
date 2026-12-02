@@ -4,7 +4,8 @@ import { Color, Node, Sprite, Tween, Vec3, tween } from 'cc';
 import * as Meta from '../../../core/meta/meta';
 import { App } from '../../../services/app';
 import * as fx from '../../../ui/fx';
-import { at, box, img, opacity } from '../../../ui/kit';
+import { at, box, img, onTap, opacity } from '../../../ui/kit';
+import { dragon } from './dragon';
 import { hasFrame } from '../../../ui/res';
 import { gridOf } from '../rules/rules';
 import { COLOR_CHARS, type VoxelLevel } from '../rules/types';
@@ -23,8 +24,14 @@ const PITCH = 22;
 export function statueHero(parent: Node, w: number, h: number, levelId: number, fill = 0.92, crew: boolean | 'duo' = false): Node {
   const root = box('statue', parent, w, h);
   const side = Math.min(w, h);
+  // 首页：雕像背后一圈很淡的光芒慢慢转（40 秒一圈），把中间撑满、不显空
+  if (crew === 'duo') {
+    const rays = img(root, 'kit/fx_rays', side * 1.9, side * 1.9, 'rays');
+    opacity(rays).opacity = 140;
+    tween(rays).repeatForever(tween(rays).by(40, { angle: 360 })).start();
+  }
   const halo = img(root, 'kit/fx_glow', side * 1.5, side * 1.5, 'halo');
-  opacity(halo).opacity = 80;
+  opacity(halo).opacity = crew === 'duo' ? 120 : 80;
   const spinner = { yaw: 0 };
   let model: VoxelModel | null = null;
   root.on(Node.EventType.NODE_DESTROYED, () => {
@@ -68,19 +75,20 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
 }
 
 /**
- * 首页（定稿 ui_page_home_launch.png）：下一关最先出场的两种颜色的小龙坐在雕像脚下，挡住雕像底边一点，轻轻上下晃、隔一会蹦一下
+ * 首页（定稿 ui_page_home_launch.png；2026-12-03 用户嫌单薄后放大）：下一关最先出场的两种颜色的小龙坐在雕像脚下，
+ * 压住雕像底边一截。小龙是活的（dragon.ts）：呼吸、眨眼、扑翅、歪头、小跳，点它会开心地扑翅蹦一下
  */
 function homeDuo(root: Node, level: VoxelLevel, side: number, footY: number): void {
   const colors: number[] = [];
   for (const u of level.queue) if (!colors.includes(u.color)) colors.push(u.color);
   const duo = colors.slice(0, 2).filter((c) => hasFrame(unitFrame(c)));
-  const s = side * 0.4;
+  const s = side * 0.48;
   duo.forEach((c, i) => {
-    const x = (duo.length === 1 ? 0 : i === 0 ? -1 : 1) * s * 0.56;
-    const u = img(root, unitFrame(c), s, s, 'duo');
-    at(u, x, footY + s * 0.12);
-    fx.popIn(u, 0.25 + i * 0.1, 0.4);
-    fx.delay(u, 0.7, () => u.isValid && fx.bob(u, s * 0.035, 2.2, i * 0.9));
+    const x = (duo.length === 1 ? 0 : i === 0 ? -1 : 1) * s * 0.6;
+    const d = dragon(root, c, s, 'duo');
+    at(d.node, x, footY + s * 0.26);
+    fx.popIn(d.node, 0.25 + i * 0.1, 0.4);
+    onTap(d.node, () => d.cheer(), { press: 0.94 });
   });
 }
 
