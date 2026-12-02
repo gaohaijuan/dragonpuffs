@@ -141,9 +141,10 @@ export function paintPad(n: Node, s: number, state: PadState): void {
   if (state === 'locked') {
     // 锁着的巢就是「看广告 +1」的入口（docs/01 1.6）：巢前沿压一块黄色小牌，牌上只放一个大号广告图标
     // （用户 2026-12-02：原来「▶ +1」图标和字都太小；只留图标、放大）。收在格子里，不出界
-    const pill = plate(n, 'a/btn_yellow', s * 0.6, s * 0.38, 'pill');
-    at(pill, 0, g.cy - s * 0.29);
-    const ic = img(pill, 'a/icon_video', s * 0.4, s * 0.31, 'video');
+    // 1.4.3 用户又嫌小：黄牌、图标各放大约三成，往上挪一点免得出格
+    const pill = plate(n, 'a/btn_yellow', s * 0.72, s * 0.46, 'pill');
+    at(pill, 0, g.cy - s * 0.27);
+    const ic = img(pill, 'a/icon_video', s * 0.52, s * 0.4, 'video');
     at(ic, 0, 2);
   }
 }

@@ -310,8 +310,9 @@ export class UnitSprite {
   }
 
 
-  /** 排在后面、点不了的：半透明（docs/11 第 1 节第 5 条），数字照样看得见 */
+  /** 排在后面、点不了的：半透明（docs/11 第 1 节第 5 条），不显示数字（用户 2026-12-02 加难度：只有第一排的蛋显示数字，docs/01 第 3 节） */
   setDim(dim: boolean): void {
     opacity(this.node).opacity = dim ? 128 : 255;
+    this.label.node.active = !dim;
   }
 }
