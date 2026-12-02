@@ -8,6 +8,7 @@
   花里面的白色高光不会被挖掉），边缘一圈按底色把颜色还原出来、做半透明，不用硬阈值抠图。
 - --size 输出的正方形边长；--fill 东西占多大（最长边 / 边长）。默认同一张图按同一个比例缩放；--each 每个单独缩放（花：外径完全一样）。
 - --width：不做成正方形，按宽 size 等比缩放（花盆用）。
+- --bottom：贴底摆（脚落在同一条线上，离底边留 (1 − fill) / 2）；正面、背面两张图换着用的角色（小龙）用，转身时脚不跳。
 - --holes：被东西包住的底色也挖掉（梯子格、绳圈中间）；--keep 0.02：去掉格子边上邻格的碎片。
 """
 import argparse
@@ -104,6 +105,7 @@ def main() -> None:
     ap.add_argument("--width", action="store_true")
     ap.add_argument("--each", action="store_true", help="每个单独缩放到占满 fill（花：外径完全一样）")
     ap.add_argument("--holes", action="store_true", help="被包住的底色也挖掉")
+    ap.add_argument("--bottom", action="store_true", help="贴底摆：脚在同一条线上")
     ap.add_argument("--keep", type=float, default=0, help="去掉面积小于最大一块这么多倍的碎片，如 0.02")
     a = ap.parse_args()
     src = np.asarray(Image.open(a.sheet).convert("RGB"), dtype=np.float32)
@@ -133,7 +135,8 @@ def main() -> None:
             canvas.alpha_composite(p, ((a.size - pw) // 2, 2))
         else:
             canvas = Image.new("RGBA", (a.size, a.size), (0, 0, 0, 0))
-            canvas.alpha_composite(p, ((a.size - pw) // 2, (a.size - ph) // 2))
+            y = a.size - ph - round(a.size * (1 - a.fill) / 2) if a.bottom else (a.size - ph) // 2
+            canvas.alpha_composite(p, ((a.size - pw) // 2, y))
         canvas.save(out / f"{name}.png")
         print(f"{name}.png {canvas.size}")
 
