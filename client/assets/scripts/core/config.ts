@@ -52,6 +52,8 @@ export interface ComboTier {
 }
 
 export interface ComboConfig {
+  /** false = 这个游戏不要连击（不计、不显示、不给金币；用户 2026-12-02 喷喷小龙：连击没什么用）；不给 = 开 */
+  enabled?: boolean;
   /** 两次命中相隔不超过这么多秒算连上 */
   windowSeconds: number;
   /**

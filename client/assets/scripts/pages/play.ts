@@ -630,6 +630,7 @@ export class PlayPage extends Page implements GameHost {
   }
 
   hit(world: Vec3, _size: number): void {
+    if (App.config.eco.combo.enabled === false) return;
     const r = this.combo.hit(this.clock, App.config.eco.combo, this.rng, App.featureOpen('album') && !this.arg.daily, this.steps, this.view?.comboSteps?.() ?? -1);
     if (r.card) Flow.comboCard(this);
     const p = toLocal(this.fly, world);

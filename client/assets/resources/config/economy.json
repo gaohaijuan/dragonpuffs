@@ -159,6 +159,7 @@
   "dailyEasyStarts": 0
  },
  "combo": {
+  "enabled": false,
   "windowSeconds": 15.0,
   "showSeconds": 2.5,
   "trigger": "either",
@@ -373,12 +374,6 @@
     "goal": 1,
     "points": 20,
     "cap": "ads"
-   },
-   {
-    "id": "combo",
-    "goal": 6,
-    "points": 20,
-    "mode": "max"
    },
    {
     "id": "play",
