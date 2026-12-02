@@ -42,4 +42,4 @@
 - 和名字对得上：Dragon（小龙）+ Loot（宝箱），一眼就是「小龙和宝藏」。
 - 宝箱是方块拼的，就是游戏里的体素雕像；飞出的方块提示「收方块」。
 
-定稿文件 `art/approved/logo/logo_1024.png`，`./run.sh native-icons` 生成 iOS、Android、商店（`store/images/icon/`）和 Windows 图标。**还差安卓 8+ 的自适应图标**（前景透明底的小龙 + 宝箱、背景蓝色两层，`icon_fg_1024.png` / `icon_bg_1024.png`），已排给 Codex；拿到前安卓用普通图标。
+定稿文件 `art/approved/logo/logo_1024.png`，`./run.sh native-icons` 生成 iOS、Android、商店（`store/images/icon/`）和 Windows 图标；安卓 8+ 自适应图标两层（`icon_fg_1024.png` 小龙 + 宝箱透明底、整体在中间 61% 圆里，`icon_bg_1024.png` 蓝底；Codex 出、品红底按和边连着的抠，宝箱的紫色不动）2026-12-02 补齐。
