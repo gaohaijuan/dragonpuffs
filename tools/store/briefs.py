@@ -1,9 +1,14 @@
-"""上架图出图需求：每个画面 × 每种语言写一份 store/briefs/posters/<画面>_<语言>.txt，给 store/gen.sh 交 Codex 整张画（docs/10 第 6 节）。
-
-用法：python3 tools/store/briefs.py
-画面和标题在下面 SCENES 里改；改完重跑这个脚本，再删掉 art/raw/store/posters/ 里要重画的图、跑 ./store/gen.sh。
-数字跟着配置：关卡数 levels.json 的 total（160）、收藏卡 cards.json（48 张）。
-"""
+"""生成商店画面的正式简报。Dragon Loot 的标题以 art/prompts/store_headlines.json 为准，其他项目沿用旧模板。"""
+import argparse
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -73,7 +78,7 @@ SCENES = {
 }
 
 
-def main() -> None:
+def legacy_briefs() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     n = 0
     for name, (scene, texts) in SCENES.items():
@@ -84,6 +89,223 @@ def main() -> None:
     # 置顶大图只有 logo，各语言共用英文那张（tools/store/export.py 找不到别的语言就用 feature_en）
     (OUT / 'feature_en.txt').write_text(FEATURE + '\n', encoding='utf-8')
     print(f'写了 {n + 1} 份到 {OUT}')
+
+
+PROMPTS = REPO / 'art/prompts'
+RAW = REPO / 'art/raw/store'
+SUBJECTS = (
+    'a hatchling emerges from a cracking egg and flies toward the puzzle',
+    'dragons and matching visible colored blocks form a single continuous collection action',
+    'a three-dimensional rotated sculpture reveals new blocks to the collector',
+    'an epic voxel-landscape journey through more than one hundred game levels',
+    'a dragon discovers the daily treasure gift',
+)
+SCRIPT_NOTES = {
+    'tr': 'In Turkish, carefully distinguish dotted i from dotless ı, and ğ from g.',
+    'ja': 'Use the supplied Japanese characters exactly, including punctuation.',
+    'ko': 'Use the supplied Hangul blocks exactly.',
+    'zh_CN': 'Use authentic Simplified Chinese stroke forms.',
+    'zh_TW': 'Use authentic Traditional Chinese stroke forms.',
+    'pt': 'Keep every tilde, cedilla and acute accent.',
+    'ru': 'Use correct Cyrillic letters and preserve the supplied punctuation.',
+}
+GAME_ART = 'client/assets/resources/ui/game'
+MASTER_REFS = {
+    1: (f'{GAME_ART}/vx_unit_0.png', f'{GAME_ART}/vx_egg_0.png', f'{GAME_ART}/vx_unit_7.png'),
+    2: (f'{GAME_ART}/vx_unit_7_back.png', f'{GAME_ART}/vx_unit_2_back.png'),
+    3: ('art/raw/tip_vox_rotate.png', 'art/raw/theme-baby-dragons-v4.png'),
+    4: ('art/raw/ui_page_levels_v2.png', 'art/raw/chapter_1.png'),
+    5: ('art/raw/ui_page_signin.png', 'art/raw/icon_c.png'),
+}
+
+
+def illustrated_project() -> bool:
+    game = REPO / 'game.json'
+    return ((PROMPTS / 'store_painted_1.prompt.txt').is_file()
+            or (game.is_file() and json.loads(game.read_text(encoding='utf-8')).get('codeName') == 'dragonpuffs'))
+
+
+def headlines() -> dict[str, list[str]]:
+    data = json.loads((PROMPTS / 'store_headlines.json').read_text(encoding='utf-8'))
+    if not isinstance(data, dict) or set(data) != set(LANG_NAMES):
+        raise ValueError('store_headlines.json 必须列出游戏支持的 12 种语言')
+    for lang, items in data.items():
+        if not isinstance(items, list) or len(items) != len(SUBJECTS):
+            raise ValueError(f'{lang} 缺少五张海报中的标题')
+        for index, title in enumerate(items, 1):
+            if not isinstance(title, str) or not re.fullmatch(r'[^|\n]+\|[^|\n]+', title):
+                raise ValueError(f'shot_{index}_{lang} 标题需要用 | 标注一次断行')
+    return data
+
+
+def approved_headline(title: str, lang: str) -> tuple[str, str, str]:
+    first, second = title.split('|')
+    joiner = '' if lang in ('ja', 'zh_CN', 'zh_TW') else ' '
+    return first + joiner + second, first, second
+
+
+def read_approved(path: Path, title: str, lang: str) -> str:
+    headline, first, second = approved_headline(title, lang)
+    approved = path.read_text(encoding='utf-8')
+    if f'headline is "{headline}"' not in approved or f'between "{first}" and "{second}"' not in approved:
+        raise ValueError(f'{path} 与 store_headlines.json 的标题或断行不一致，请核对获批文案')
+    return approved
+
+
+def illustrated_briefs() -> None:
+    titles = headlines()
+    template = (PROMPTS / 'store_illustrated_localization.template.txt').read_text(encoding='utf-8')
+    missing = {}
+    for lang, lines in titles.items():
+        for number, title in enumerate(lines, 1):
+            if not (PROMPTS / f'store_painted_{number}.prompt.txt').is_file():
+                raise ValueError(f'缺少英文母图提示词 store_painted_{number}.prompt.txt')
+            path = OUT / f'shot_{number}_{lang}.txt'
+            if path.is_file():
+                read_approved(path, title, lang)
+            else:
+                headline, first, second = approved_headline(title, lang)
+                missing[path] = template.format(
+                    language=LANG_NAMES[lang], subject=SUBJECTS[number - 1], headline=headline, first=first, second=second,
+                    script_note=SCRIPT_NOTES.get(lang, 'Retain any diacritics in the exact phrase.'))
+    OUT.mkdir(parents=True, exist_ok=True)
+    for path, content in missing.items():
+        with path.open('x', encoding='utf-8') as brief:
+            brief.write(content)
+    print(f'正式简报 {len(titles)*len(SUBJECTS)} 份，本次补写 {len(missing)} 份')
+
+
+def png_size(path: Path) -> tuple[int, int]:
+    with path.open('rb') as f:
+        header = f.read(24)
+        f.seek(-12, os.SEEK_END)
+        end = f.read(12)
+    if header[:16] != bytes.fromhex('89504e470d0a1a0a0000000d49484452') or end != bytes.fromhex('0000000049454e44ae426082'):
+        raise ValueError(f'PNG 不完整或格式不符：{path}')
+    return struct.unpack('>II', header[16:24])
+
+
+def generated_file(work: Path) -> Path:
+    message = work / 'result.txt'
+    if message.is_file():
+        for line in reversed(message.read_text(encoding='utf-8').splitlines()):
+            line = line.strip().strip('`')
+            link = re.fullmatch(r'!?\[[^\]]*\]\(<?(.+?\.png)>?\)', line)
+            path = Path(link.group(1) if link else line).expanduser()
+            if path.is_absolute() and path.suffix.lower() == '.png' and path.is_file():
+                return path
+    # 部分 Codex 版本仅返回会话号。只到本次会话找，避免并行出图串图。
+    with (work / 'events.jsonl').open(encoding='utf-8') as events:
+        for line in events:
+            try:
+                item = json.loads(line)
+            except ValueError:
+                continue
+            session = item.get('thread_id') if isinstance(item, dict) and item.get('type') == 'thread.started' else None
+            if isinstance(session, str) and re.fullmatch('[a-fA-F0-9-]{32,36}', session):
+                home = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex'))
+                candidates = list((home / 'generated_images' / session).glob('*.png'))
+                if candidates:
+                    return max(candidates, key=lambda p: p.stat().st_mtime_ns)
+    raise ValueError('Codex 未返回可读取的 PNG')
+
+
+def generate_poster(item: tuple[str, int, str, str]) -> None:
+    name, number, lang, title = item
+    feature = number == 0
+    folder = RAW / ('posters' if feature else 'illustrated')
+    target = folder / f'{name}.png'
+    if target.is_file():
+        png_size(target)
+        print(f'skip {name}', flush=True)
+        return
+    if feature:
+        prompt_file = 'store_feature' if lang == 'en' else f'store_feature_{lang}'
+        prompt = (PROMPTS / f'{prompt_file}.prompt.txt').read_text(encoding='utf-8')
+        references = ([REPO / 'art/raw' / f'{p}.png' for p in ('logo', 'icon_c', 'theme-baby-dragons-v4')]
+                      if lang == 'en' else [folder / 'feature_en.png'])
+    else:
+        prompt = read_approved(OUT / f'{name}.txt', title, lang)
+        if lang == 'en':
+            painting = (PROMPTS / f'store_painted_{number}.prompt.txt').read_text(encoding='utf-8')
+            prompt = painting + '\n\nApproved headline and typography brief:\n' + prompt
+            references = [REPO / p for p in MASTER_REFS[number]]
+        else:
+            references = [target.with_name(f'shot_{number}_en.png')]
+    for reference in references:
+        if not reference.is_file():
+            raise ValueError(f'{name} 缺少参考图：{reference}')
+        png_size(reference)
+
+    codex = shutil.which('codex')
+    if not codex:
+        raise ValueError('缺少 codex 可执行文件，无法生成新图')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='store-poster-') as tmp:
+        work = Path(tmp)
+        message = work / 'result.txt'
+        args = [codex, 'exec', '--json', '--skip-git-repo-check', '--sandbox', 'workspace-write', '--output-last-message', str(message)]
+        for reference in references:
+            args.extend(['--image', str(reference)])
+        prompt += '\nUse your image generation tool once. Reply with only the absolute path of the saved PNG.'
+        with (work / 'events.jsonl').open('w', encoding='utf-8') as events:
+            subprocess.run([*args, '--', '-'], input=prompt, text=True, cwd=work, stdout=events, check=True)
+        source = generated_file(work)
+        w, h = png_size(source)
+        low, high = (1.85, 2.15) if feature else (0.43, 0.50)
+        if not w or not h or not low <= w / h <= high:
+            raise ValueError(f'{name} 的 {w}×{h} 与要求比例不符，原图保留在 {source}')
+        # 同文件系统的硬链原子发布。另一个生成进程已经发布时保留它的成品。
+        with tempfile.NamedTemporaryFile(dir=target.parent, prefix=f'.{name}-', suffix='.png') as staging:
+            with source.open('rb') as generated:
+                shutil.copyfileobj(generated, staging)
+            staging.flush()
+            os.chmod(staging.name, 0o644)
+            try:
+                os.link(staging.name, target)
+            except FileExistsError:
+                png_size(target)
+    print(f'done {name}', flush=True)
+
+
+def generate(names: list[str]) -> None:
+    titles = headlines()
+    jobs = {f'shot_{i}_{lang}': (f'shot_{i}_{lang}', i, lang, titles[lang][i - 1])
+            for i in range(1, len(SUBJECTS) + 1) for lang in titles}
+    requested = list(dict.fromkeys(names or jobs))
+    for lang in ('en', 'zh_CN', 'zh_TW'):
+        name = f'feature_{lang}'
+        jobs[name] = (name, 0, lang, '')
+    invalid = set(names) - jobs.keys()
+    if invalid:
+        raise ValueError('未识别的海报名：' + ', '.join(sorted(invalid)))
+    chosen = [jobs[name] for name in requested]
+    # 先完成本次包含的英文母图，本地化才可以附上对应的母图。
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for is_master in (True, False):
+            list(pool.map(generate_poster, [item for item in chosen if (item[2] == 'en') == is_master]))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument('--mode', action='store_true', help='显示使用的商店美术流程')
+    group.add_argument('--generate', nargs='*', metavar='shot_N_LANG', help='生成缺失的插画')
+    args = parser.parse_args()
+    try:
+        illustrated = illustrated_project()
+        if args.mode:
+            print('illustrated' if illustrated else 'legacy')
+        elif args.generate is not None:
+            if not illustrated:
+                raise ValueError('旧项目请通过 store/gen.sh 生成')
+            generate(args.generate)
+        elif illustrated:
+            illustrated_briefs()
+        else:
+            legacy_briefs()
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        parser.exit(1, f'{exc}\n')
 
 
 if __name__ == '__main__':

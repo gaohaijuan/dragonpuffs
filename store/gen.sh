@@ -1,15 +1,22 @@
 #!/bin/bash
-# 上架图：每张都由 Codex 整张画出来，文字也画在图里（全部用 AI 直接生成，不要自己拼）。
-# 需求在 store/briefs/posters/*.txt（每个画面 × 语言一份），风格参照是我们自己的图（art/raw/store/ref_style.png 等）。
-# 出到 art/raw/store/posters/（原图，不进仓库），定稿另存 JPEG 到 store/posters/（进仓库）；再用 tools/store/export.py 等比缩放、裁两边成各商店的尺寸放进 store/images/（不进仓库）。
-# 已出过的跳过；要重画某张就删掉 art/raw/store/posters/<名字>.png 再跑。用法：./store/gen.sh [名字…]
-cd "$(dirname "$0")/.."
+# 用法：./store/gen.sh [shot_N_语言 …]。默认补齐全部海报，已批准的 PNG 跳过。
+# Dragon Loot 使用完整插画：英文优先读取 art/prompts/store_painted_N.prompt.txt；
+# 本地化附对应英文母图，使用 store/briefs/posters/ 正式简报，输出 art/raw/store/illustrated/。
+cd "$(dirname "$0")/.." || exit 1
+mode=$(python3 tools/store/briefs.py --mode) || exit 1
+if [[ "$mode" == illustrated ]]; then
+  exec python3 tools/store/briefs.py --generate "$@"
+fi
+
+# 旧项目保留原来的参考图、PNG 和 JPEG 定稿流程。
 RAW=art/raw/store
 OUT=$RAW/posters
 mkdir -p "$OUT" store/posters
 run() {
   k="$1"
   [ -s "$OUT/$k.png" ] && { echo "skip $k"; return; }
+  command -v codex >/dev/null || { echo "缺少 codex" >&2; return 1; }
+  python3 -c 'from PIL import Image' || { echo "旧工程导出 JPEG 需要 Pillow" >&2; return 1; }
   # 参照：风格表 + 同一画面的旧插画（构图参考，都是我们自己的图）
   base=$(echo "$k" | sed -E 's/_(en|zh_CN|zh_TW|ja|ko|de|fr|es|pt|it|ru|tr)$//')
   refs="--image=$RAW/ref_style.png"
@@ -34,10 +41,22 @@ sys.exit(0 if ('$k'.startswith('feature') and w / h > 1.8) or (not '$k'.startswi
     [ $tries -le 2 ] && { tries=$tries run "$k"; return; }
   fi
   # 定稿另存一份 JPEG 进仓库（store/posters/，导出各商店尺寸从这里读；原图 PNG 太大不进仓库）
-  [ -s "$OUT/$k.png" ] && python3 -c "from PIL import Image; Image.open('$OUT/$k.png').convert('RGB').save('store/posters/$k.jpg', quality=90, optimize=True)"
-  echo "done $k $([ -s $OUT/$k.png ] && echo ok || echo FAIL)"
+  [ -s "$OUT/$k.png" ] || { echo "未生成 $k" >&2; return 1; }
+  python3 -c "from PIL import Image; Image.open('$OUT/$k.png').convert('RGB').save('store/posters/$k.jpg', quality=90, optimize=True)" || return 1
+  echo "done $k ok"
 }
 export -f run
 export RAW OUT
-if [ $# -gt 0 ]; then names="$*"; else names=$(ls store/briefs/posters/*.txt | xargs -n1 basename | sed 's/\.txt$//'); fi
-echo $names | tr ' ' '\n' | xargs -P 6 -I{} bash -c 'run {}'
+if [[ $# -gt 0 ]]; then
+  names=("$@")
+else
+  names=()
+  for file in store/briefs/posters/*.txt; do
+    name=${file##*/}
+    names+=("${name%.txt}")
+  done
+fi
+for name in "${names[@]}"; do
+  [[ "$name" =~ ^[a-zA-Z0-9_]+$ && -s "store/briefs/posters/$name.txt" ]] || { echo "无效海报名或缺少简报：$name" >&2; exit 1; }
+done
+printf '%s\0' "${names[@]}" | xargs -0 -P 6 -n 1 bash -c 'run "$1"' _

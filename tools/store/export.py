@@ -2,12 +2,14 @@
 
 用法：python3 tools/store/export.py（Linux 上用 Pillow；Mac 没装 Pillow 时自动改用系统自带的 sips）
 导出的 store/images/<商店>/ 不进仓库（一套近百兆），要传商店时在本机跑一遍。
-只做等比缩放和居中裁切，不往图上加任何东西（每张图都直接用 AI 生成，不要自己拼）。
-出图时要求文字和主体都在中间 64% 宽里，所以裁掉两边不会切到字；Codex 画出来的图常比商店的比例更瘦长，这时主要从下面裁（标题在最上面）。
+有 store/posters/illustrated.json 时，按其中的 master_directories 原样导出各平台定稿，保留完整插画和底部标题。
+早期项目只有一张通用母图时，沿用等比缩放和居中裁切。
 输出 store/images/<商店>/<语言>/<序号>.jpg（JPEG 质量 92）：
   app_store_6.9  1320×2868、app_store_6.5  1284×2778、google_play  1080×1920、wechat  1080×1920（只有中文）；
   google_play/<语言>/feature.jpg  1024×500（没有这种语言的置顶大图就用英文那张）。
 """
+import json
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -30,6 +32,16 @@ SIZES = {
 }
 # App 的语言（docs/10 第 8 节）；置顶大图只有标题不同，标题和英文一样的语言（比如欧洲语言都用英文名）用英文那张
 LANGS = ['en', 'zh_CN', 'zh_TW', 'ja', 'ko', 'de', 'fr', 'es', 'pt', 'it', 'ru', 'tr']
+
+
+def copy_master(src: Path, dst: Path) -> None:
+    if dst.exists() and src.samefile(dst):
+        return
+    with tempfile.TemporaryDirectory(dir=dst.parent) as folder:
+        output = Path(folder) / dst.name
+        shutil.copyfile(src, output)
+        output.chmod(0o644)
+        output.replace(dst)
 
 
 def export(src: Path, dst: Path, w: int, h: int) -> None:
@@ -59,7 +71,11 @@ def export(src: Path, dst: Path, w: int, h: int) -> None:
 
 
 def main() -> None:
+    manifest = SRC / 'illustrated.json'
+    masters = json.loads(manifest.read_text(encoding='utf-8'))['master_directories'] if manifest.is_file() else None
     for store, (w, h) in SIZES.items():
+        if masters is not None and store not in masters:
+            continue
         for lang in LANGS:
             if store == 'wechat' and lang != 'zh_CN':
                 continue
@@ -67,11 +83,18 @@ def main() -> None:
             folder.mkdir(parents=True, exist_ok=True)
             n = 0
             for i in range(1, 6):
-                src = SRC / f'shot_{i}_{lang}.jpg'
+                filename = f'shot_{i}_{lang}.jpg'
+                src = SRC / masters[store] / filename if masters is not None else SRC / filename
                 if not src.exists():
+                    if masters is not None:
+                        raise FileNotFoundError(src)
                     print('缺', src)
                     continue
-                export(src, folder / f'{i}.jpg', w, h)
+                dst = folder / f'{i}.jpg'
+                if masters is None:
+                    export(src, dst, w, h)
+                else:
+                    copy_master(src, dst)
                 n += 1
             print(store, lang, n)
     for lang in LANGS:
@@ -81,7 +104,11 @@ def main() -> None:
         if src.exists():
             folder = OUT / 'google_play' / lang
             folder.mkdir(parents=True, exist_ok=True)
-            export(src, folder / 'feature.jpg', 1024, 500)
+            dst = folder / 'feature.jpg'
+            if masters is None:
+                export(src, dst, 1024, 500)
+            else:
+                copy_master(src, dst)
             print('feature', lang)
 
 
