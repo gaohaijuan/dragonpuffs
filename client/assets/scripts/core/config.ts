@@ -288,6 +288,8 @@ export interface DecorConfig {
 }
 
 export interface EconomyConfig {
+  /** 加栖位用金币买的价格：这一关第 1 次、第 2 次……（喷喷小龙 docs/01 1.6）；不给 = toolPrice */
+  slotCoins?: number[];
   /** 2 倍速（docs/01 4.24）：第 unlock 关开放，第 freeUntil 关以前免费；之后看广告 +adSeconds 秒、金币 coinPrice 买 coinSeconds 秒。不给 = 没有 2 倍 */
   speed?: { unlock: number; freeUntil: number; adSeconds: number; coinPrice: number; coinSeconds: number };
   /** 每收一盆给几个金币：过关金币 = 目标盆数 × coinsPerPot（排序玩法；难关同样按盆计算）；不给就按 levelCoins / challengeCoins / bossCoins */
@@ -369,6 +371,12 @@ export interface EconomyConfig {
     freeAllUntil?: number;
     /** 第一次过了第 after 关送礼包：已解锁的每种技能各 count 个，告诉玩家「从下一关起要用库存或金币了」 */
     gift?: { after: number; count: number };
+    /**
+     * 不吃免费的技能（喷喷小龙的加栖位，docs/01 1.6）：前几关全免费、每关第一次免费、每日免费次都不算它，
+     * 没库存就弹它自己的窗（看广告为主）；解锁时照样送 grantOnUnlockById[id] 个（不管是不是在全免费的那几关）
+     */
+    paidOnly?: string[];
+    grantOnUnlockById?: Record<string, number>;
   };
   chapters?: Chapter[];
   album: { books: Book[]; final: Reward };

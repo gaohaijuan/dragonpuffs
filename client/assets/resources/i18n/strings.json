@@ -379,7 +379,9 @@
   "SPEED_LINE": "只有开着的时候才扣时间",
   "SPEED_TITLE": "2 倍速",
   "UI_SPEED_KEY": "2x",
-  "UI_SPEED_OUT": "2 倍时间用完了"
+  "UI_SPEED_OUT": "2 倍时间用完了",
+  "SLOT_BUY_TITLE": "多开一个栖位",
+  "SLOT_AD": "+1 栖位"
  },
  "en": {
   "AGE_TITLE": "Your Age",
@@ -761,7 +763,9 @@
   "SPEED_LINE": "Time only runs while it’s on",
   "SPEED_TITLE": "2x Speed",
   "UI_SPEED_KEY": "2x",
-  "UI_SPEED_OUT": "2x time is up"
+  "UI_SPEED_OUT": "2x time is up",
+  "SLOT_BUY_TITLE": "One More Perch",
+  "SLOT_AD": "+1 Perch"
  },
  "zh_TW": {
   "AGE_TITLE": "你的年齡",
@@ -1143,7 +1147,9 @@
   "SPEED_LINE": "開著的時候才扣時間",
   "SPEED_TITLE": "2 倍速",
   "UI_SPEED_KEY": "2x",
-  "UI_SPEED_OUT": "2 倍時間用完了"
+  "UI_SPEED_OUT": "2 倍時間用完了",
+  "SLOT_BUY_TITLE": "多開一個棲位",
+  "SLOT_AD": "+1 棲位"
  },
  "ja": {
   "AGE_TITLE": "あなたの年齢",
@@ -1525,7 +1531,9 @@
   "SPEED_LINE": "ONのときだけ時間がへるよ",
   "SPEED_TITLE": "2倍速",
   "UI_SPEED_KEY": "2x",
-  "UI_SPEED_OUT": "2倍速の時間が終わった"
+  "UI_SPEED_OUT": "2倍速の時間が終わった",
+  "SLOT_BUY_TITLE": "とまり木をもう1つ",
+  "SLOT_AD": "とまり木+1"
  },
  "ko": {
   "AGE_TITLE": "나이 선택",
@@ -1907,7 +1915,9 @@
   "SPEED_LINE": "켜져 있을 때만 시간이 줄어요",
   "SPEED_TITLE": "2배속",
   "UI_SPEED_KEY": "2x",
-  "UI_SPEED_OUT": "2배속 시간이 끝났어요"
+  "UI_SPEED_OUT": "2배속 시간이 끝났어요",
+  "SLOT_BUY_TITLE": "횃대 하나 더",
+  "SLOT_AD": "횃대 +1"
  },
  "de": {
   "AGE_TITLE": "Dein Alter",
@@ -2289,7 +2299,9 @@
   "SPEED_LINE": "Läuft nur ab, wenn es an ist",
   "SPEED_TITLE": "2x Tempo",
   "UI_SPEED_KEY": "2x",
-  "UI_SPEED_OUT": "2x-Zeit ist um"
+  "UI_SPEED_OUT": "2x-Zeit ist um",
+  "SLOT_BUY_TITLE": "Noch eine Stange",
+  "SLOT_AD": "Stange +1"
  },
  "fr": {
   "AGE_TITLE": "Ton âge",
@@ -2671,7 +2683,9 @@
   "SPEED_LINE": "Décompté seulement si activé",
   "SPEED_TITLE": "Vitesse x2",
   "UI_SPEED_KEY": "x2",
-  "UI_SPEED_OUT": "Temps x2 écoulé"
+  "UI_SPEED_OUT": "Temps x2 écoulé",
+  "SLOT_BUY_TITLE": "Un perchoir de plus",
+  "SLOT_AD": "Perchoir +1"
  },
  "es": {
   "AGE_TITLE": "Tu edad",
@@ -3053,7 +3067,9 @@
   "SPEED_LINE": "Solo cuenta cuando está activo",
   "SPEED_TITLE": "Velocidad x2",
   "UI_SPEED_KEY": "x2",
-  "UI_SPEED_OUT": "Se acabó el x2"
+  "UI_SPEED_OUT": "Se acabó el x2",
+  "SLOT_BUY_TITLE": "Una percha más",
+  "SLOT_AD": "Percha +1"
  },
  "pt": {
   "AGE_TITLE": "Sua idade",
@@ -3435,7 +3451,9 @@
   "SPEED_LINE": "Só conta quando está ligado",
   "SPEED_TITLE": "Velocidade x2",
   "UI_SPEED_KEY": "x2",
-  "UI_SPEED_OUT": "O x2 acabou"
+  "UI_SPEED_OUT": "O x2 acabou",
+  "SLOT_BUY_TITLE": "Mais um poleiro",
+  "SLOT_AD": "Poleiro +1"
  },
  "it": {
   "AGE_TITLE": "La tua età",
@@ -3817,7 +3835,9 @@
   "SPEED_LINE": "Si consuma solo se attivo",
   "SPEED_TITLE": "Velocità x2",
   "UI_SPEED_KEY": "x2",
-  "UI_SPEED_OUT": "Tempo x2 finito"
+  "UI_SPEED_OUT": "Tempo x2 finito",
+  "SLOT_BUY_TITLE": "Un trespolo in più",
+  "SLOT_AD": "Trespolo +1"
  },
  "ru": {
   "AGE_TITLE": "Ваш возраст",
@@ -4199,7 +4219,9 @@
   "SPEED_LINE": "Тратится, только когда включено",
   "SPEED_TITLE": "Скорость x2",
   "UI_SPEED_KEY": "x2",
-  "UI_SPEED_OUT": "Время x2 вышло"
+  "UI_SPEED_OUT": "Время x2 вышло",
+  "SLOT_BUY_TITLE": "Ещё одна жёрдочка",
+  "SLOT_AD": "Жёрдочка +1"
  },
  "tr": {
   "AGE_TITLE": "Yaşın",
@@ -4581,6 +4603,8 @@
   "SPEED_LINE": "Süre yalnızca açıkken işler",
   "SPEED_TITLE": "2x Hız",
   "UI_SPEED_KEY": "2x",
-  "UI_SPEED_OUT": "2x süresi bitti"
+  "UI_SPEED_OUT": "2x süresi bitti",
+  "SLOT_BUY_TITLE": "Bir tünek daha",
+  "SLOT_AD": "Tünek +1"
  }
 }

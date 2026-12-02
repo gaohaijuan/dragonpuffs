@@ -20,6 +20,11 @@
   "shuffle": 300,
   "bay": 900
  },
+ "_slotCoinsComment": "加栖位（docs/01 1.6）：不吃免费（skills.paidOnly），没库存弹它自己的窗：主按钮看广告 +1（rv_slot），次按钮金币，这一关第 1 次 300、第 2 次 600；第 3 关解锁时送 1 个当教学",
+ "slotCoins": [
+  300,
+  600
+ ],
  "toolMaxFree": 2,
  "toolMaxFreeById": {},
  "stars": {
@@ -78,7 +83,10 @@
   "_comment": "主题轮换（docs/01 4.18）：第 from 关起每 every 关（12、22……），花换成 list 里的主题造型轮着来（ui/game/theme_<主题>_<颜色号>；底座默认关：from 设得很大）；special = 特殊挑战也换",
   "from": 99999,
   "every": 10,
-  "list": ["cat", "bird"],
+  "list": [
+   "cat",
+   "bird"
+  ],
   "special": false
  },
  "endless": {
@@ -243,6 +251,12 @@
   "gift": {
    "after": 14,
    "count": 1
+  },
+  "paidOnly": [
+   "bay"
+  ],
+  "grantOnUnlockById": {
+   "bay": 1
   }
  },
  "album": {
@@ -467,7 +481,7 @@
   "signin": 3,
   "skill_pick": 6,
   "skill_shuffle": 9,
-  "skill_bay": 12,
+  "skill_bay": 3,
   "levelSelect": 5,
   "album": 99999,
   "wheel": 99999,

@@ -380,3 +380,5 @@ SPEED_LINE,只有开着的时候才扣时间,Time only runs while it’s on,開�
 SPEED_TITLE,2 倍速,2x Speed,2 倍速,2倍速,2배속,2x Tempo,Vitesse x2,Velocidad x2,Velocidade x2,Velocità x2,Скорость x2,2x Hız
 UI_SPEED_KEY,2x,2x,2x,2x,2x,2x,x2,x2,x2,x2,x2,2x
 UI_SPEED_OUT,2 倍时间用完了,2x time is up,2 倍時間用完了,2倍速の時間が終わった,2배속 시간이 끝났어요,2x-Zeit ist um,Temps x2 écoulé,Se acabó el x2,O x2 acabou,Tempo x2 finito,Время x2 вышло,2x süresi bitti
+SLOT_BUY_TITLE,多开一个栖位,One More Perch,多開一個棲位,とまり木をもう1つ,횃대 하나 더,Noch eine Stange,Un perchoir de plus,Una percha más,Mais um poleiro,Un trespolo in più,Ещё одна жёрдочка,Bir tünek daha
+SLOT_AD,+1 栖位,+1 Perch,+1 棲位,とまり木+1,횃대 +1,Stange +1,Perchoir +1,Percha +1,Poleiro +1,Trespolo +1,Жёрдочка +1,Tünek +1

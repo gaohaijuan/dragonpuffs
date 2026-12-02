@@ -63,3 +63,27 @@ describe('2 倍速（docs/01 4.24）', () => {
     assert.equal(Speed.factor(s, none, 99), 1);
   });
 });
+
+import * as Skills from '../assets/scripts/core/meta/skills';
+
+describe('加栖位不吃免费（docs/01 1.6，skills.paidOnly）', () => {
+  it('第 3 关解锁送 1 个；前几关全免费、每关第一次免费、每日免费都不算它，没库存就是 empty；别的道具照旧免费', () => {
+    const s = fresh(ECO, 3);
+    assert.equal(Skills.paidOnly(ECO, 'bay'), true);
+    assert.deepEqual(Skills.syncUnlocks(s, ECO), ['bay']);
+    assert.equal(s.tools.bay, 1, '解锁送 1 个当教学');
+    assert.equal(Skills.canUse(s, ECO, 'bay', 0, 3, 0), '');
+    const r = Skills.tryUse(s, ECO, 'bay', 0, 1, 3, 0);
+    assert.deepEqual([r.ok, r.free, s.tools.bay], [true, false, 0], '扣的是库存，不是免费');
+    assert.equal(Skills.canUse(s, ECO, 'bay', 1, 3, 1), 'empty', '第 3 关在全免费期里，加栖位照样要库存');
+    assert.equal(Skills.freeAvailable(s, 'bay', ECO), false);
+    assert.equal(Skills.maxPerLevel(ECO, 3, 'bay'), Infinity, '不受免费期每关次数限制（6 个栖位封顶）');
+    const t = fresh(ECO, 9);
+    assert.equal(Skills.canUse(t, ECO, 'shuffle', 0, 9, 0), '', '洗牌在全免费期照旧免费');
+  });
+
+  it('加栖位金币价按这一关第几次：300、600', () => {
+    assert.deepEqual(ECO.slotCoins, [300, 600]);
+    assert.equal(ECO.features.skill_bay, 3);
+  });
+});

@@ -51,7 +51,8 @@ export function syncUnlocks(save: SaveData, eco: EconomyConfig): string[] {
   for (const id of ids(eco)) {
     if (isUnlocked(eco, id, save.level) && !(id in granted)) {
       granted[id] = true;
-      if (unlockLevel(eco, id) > (eco.skills.freeAllUntil ?? 0)) add(save, id, eco.skills.grantOnUnlock);
+      if (paidOnly(eco, id)) add(save, id, eco.skills.grantOnUnlockById?.[id] ?? eco.skills.grantOnUnlock);
+      else if (unlockLevel(eco, id) > (eco.skills.freeAllUntil ?? 0)) add(save, id, eco.skills.grantOnUnlock);
       out.push(id);
     }
   }
@@ -64,7 +65,13 @@ export function syncUnlocks(save: SaveData, eco: EconomyConfig): string[] {
  *   玩家一天要用的道具基本不用花金币（docs/01）
  * - 没配：每种每天各一次
  */
+/** 不吃免费的技能（economy.json 的 skills.paidOnly，docs/01 1.6） */
+export function paidOnly(eco: EconomyConfig | undefined, id: string): boolean {
+  return !!eco?.skills.paidOnly?.includes(id);
+}
+
 export function freeAvailable(save: SaveData, id: string, eco?: EconomyConfig): boolean {
+  if (paidOnly(eco, id)) return false;
   const total = eco?.skills.freeDaily;
   if (total === undefined) return !(id in save.daily.toolFree);
   return Object.keys(save.daily.toolFree).length < total;
@@ -107,6 +114,7 @@ export interface UseResult {
  * （skills.freeAllUntil 以前）限次数，不然能无限白用：每种 toolMaxFree 次，toolMaxFreeById 单独配的按它的（撤销 3 次）
  */
 export function maxPerLevel(eco: EconomyConfig, levelId: number, id = ''): number {
+  if (paidOnly(eco, id)) return Infinity;
   if (levelId <= 0 || levelId > (eco.skills.freeAllUntil ?? 0)) return Infinity;
   return eco.toolMaxFreeById?.[id] ?? eco.toolMaxFree;
 }
@@ -115,7 +123,7 @@ export function maxPerLevel(eco: EconomyConfig, levelId: number, id = ''): numbe
 export function canUse(save: SaveData, eco: EconomyConfig, id: string, usedThisLevel: number, levelId = 0, usedAllThisLevel = -1): UseResult['reason'] {
   if (!isUnlocked(eco, id, save.level)) return 'locked';
   if (usedThisLevel >= maxPerLevel(eco, levelId, id)) return 'limit';
-  if (levelFree(eco, levelId, usedAllThisLevel)) return '';
+  if (!paidOnly(eco, id) && levelFree(eco, levelId, usedAllThisLevel)) return '';
   if (!freeAvailable(save, id, eco) && count(save, id) <= 0) return 'empty';
   return '';
 }
@@ -124,7 +132,7 @@ export function tryUse(save: SaveData, eco: EconomyConfig, id: string, usedThisL
   Daily.roll(save, day);
   if (!isUnlocked(eco, id, save.level)) return { ok: false, free: false, reason: 'locked' };
   if (usedThisLevel >= maxPerLevel(eco, levelId, id)) return { ok: false, free: false, reason: 'limit' };
-  if (levelFree(eco, levelId, usedAllThisLevel)) {
+  if (!paidOnly(eco, id) && levelFree(eco, levelId, usedAllThisLevel)) {
     Tasks.add(save, eco, day, 'skill');
     return { ok: true, free: true, reason: '' };
   }

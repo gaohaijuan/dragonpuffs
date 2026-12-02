@@ -278,7 +278,10 @@ export function useSkill(g: PlayPage, id: string, tutorial = false): boolean {
   Daily.roll(s, today());
   const why = Skills.canUse(s, eco, id, g.used[id] ?? 0, g.freeLevelId, g.usedAll);
   if (why === 'limit') ui.toast(tr('UI_TOOL_LIMIT'));
-  else if (why === 'empty') buySkill(g, id);
+  else if (why === 'empty') {
+    if (Skills.paidOnly(eco, id)) slotPopup(g, id);
+    else buySkill(g, id);
+  }
   if (why) return false;
   const pay = payFor(g, id, tutorial);
   const r = v.useSkill(id, pay);
@@ -294,6 +297,62 @@ export function useSkill(g: PlayPage, id: string, tutorial = false): boolean {
     return false;
   }
   return true;
+}
+
+/**
+ * 加栖位没库存（docs/01 1.6，喷喷小龙的主要广告收入）：主按钮看广告直接加一个（rv_slot，不限次数），
+ * 次按钮金币，价格按这一关第几次加（economy.json 的 slotCoins：第 5 个栖位 300、第 6 个 600）。付完马上用上
+ */
+function slotPopup(g: PlayPage, id: string): void {
+  const eco = App.config.eco;
+  const hasAds = offerAd('rv_slot');
+  const p = openPopup({ w: 600, h: hasAds ? 580 : 460, title: tr('SLOT_BUY_TITLE') });
+  const icon = img(p.body, `icon/skill_${id}`, 180, 180, 'icon');
+  at(icon, 0, hasAds ? 110 : 60);
+  fx.breathe(icon, 0.05, 1.3);
+  const prices = eco.slotCoins ?? [Skills.price(eco, id)];
+  const price = prices[Math.min(prices.length - 1, g.used[id] ?? 0)];
+  const take = (): void => {
+    Skills.add(App.save.data, id, 1);
+    App.save.write();
+    p.close();
+    g.refreshSkills();
+    useSkill(g, id);
+  };
+  let y = -40;
+  if (hasAds) {
+    const ad = button(p.body, {
+      color: 'yellow',
+      w: 440,
+      h: 104,
+      icon: 'kit/ic_video',
+      label: tr('SLOT_AD'),
+      fontSize: 40,
+      onTap: async () => {
+        if (!(await watchAd('rv_slot'))) return;
+        rewardGranted('rv_slot');
+        take();
+      },
+    });
+    at(ad.node, 0, y);
+    fx.breathe(ad.node, 0.03, 1.2);
+    y -= 122;
+  }
+  const buy = button(p.body, {
+    color: 'green',
+    w: 400,
+    h: 90,
+    icon: 'icon/coin',
+    label: String(price),
+    fontSize: 34,
+    onTap: () => {
+      if (!spend(price)) return;
+      App.platform.track('spend_virtual_currency', { item_name: id, virtual_currency_name: 'coins', value: price });
+      sfx('coin');
+      take();
+    },
+  });
+  at(buy.node, 0, y);
 }
 
 /** 数量为 0：金币买，金币不够则看广告得 1 个（docs/01）；这一版没有广告时只有金币买，弹窗矮一截 */

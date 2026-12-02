@@ -2,7 +2,7 @@
 // 全部程序画：竖向渐变用运行时生成的一张小贴图拉伸（不占包体）。
 import { Color, Node, Sprite, SpriteFrame, Texture2D } from 'cc';
 import type { LevelKind } from '../../../core/gameplay';
-import { at, box, img, lazyImg, opacity, rounded } from '../../../ui/kit';
+import { at, box, img, lazyImg, opacity, rounded, text } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 
 /** 三种关卡的背景色（上、下）：普通深紫灰，难关偏红，超难偏紫（docs/11 第 2 节） */
@@ -117,7 +117,12 @@ export function paintPad(n: Node, s: number, state: PadState): void {
   rounded(n, s - 8, s - 8, r - 3, new Color(14, 11, 28, 255), state === 'locked' ? 120 : 190, 'well');
   rounded(n, s - 14, (s - 8) * 0.28, (s - 8) * 0.14, new Color(0, 0, 0, 255), 70, 'inner').setPosition(0, (s - 8) / 2 - (s - 8) * 0.14 - 2, 0);
   if (state === 'locked') {
-    const plus = img(n, 'kit/ic_plus', s * 0.34, s * 0.34, 'plus');
-    opacity(plus).opacity = 150;
+    // 锁着的位就是「看广告 +1」的入口（docs/01 1.6）：一颗黄色小药丸，视频图标 + 「+1」
+    const pill = rounded(n, s * 0.78, s * 0.36, s * 0.18, new Color(255, 200, 40, 255), 235, 'pill');
+    pill.setPosition(0, -s * 0.02, 0);
+    const ic = img(pill, 'kit/ic_video', s * 0.2, s * 0.2, 'video');
+    at(ic, -s * 0.17, 0);
+    const l = text(pill, '+1', Math.round(s * 0.2), { color: new Color(255, 255, 255, 255), outline: new Color(150, 80, 0, 255), outlineWidth: 3 });
+    at(l.node, s * 0.1, 0);
   }
 }

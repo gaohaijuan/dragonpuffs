@@ -41,6 +41,8 @@ export interface GameHost {
   skillsChanged(nudge?: string[] | null): void;
   /** 玩法块请外壳用一个道具（比如点了锁着的栖位 = 加栖位）：和点道具栏那个键一样（有货就用，没货去买 / 看广告） */
   requestSkill(id: string): void;
+  /** 这个道具到了解锁关没有（按进度关，试玩模式全开；玩法块据此决定画不画「+1」这类入口） */
+  skillOpen(id: string): boolean;
   /** 这一关第几关（每日挑战 0）；教学、开局说明用 */
   levelId(): number;
 }

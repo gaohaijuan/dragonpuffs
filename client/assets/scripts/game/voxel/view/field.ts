@@ -212,7 +212,9 @@ export class VoxelField implements GameView {
     this.stopWarn();
     for (const p of this.pads) p.destroy();
     this.pads = [];
-    for (let b = 0; b < MAX_BAYS; b++) {
+    // 锁着的「+1」位只在加栖位解锁以后画（第 1、2 关点了没反应，干脆不画，docs/01 1.6）
+    const shown = this.host.skillOpen('bay') ? MAX_BAYS : n;
+    for (let b = 0; b < shown; b++) {
       const p = this.bayPos(b);
       const pad = bayPad(this.padLayer, this.baySize, b < n ? 'open' : 'locked');
       at(pad, p.x, p.y);
@@ -448,8 +450,14 @@ export class VoxelField implements GameView {
     if (at0 === this.warned) return;
     this.stopWarn();
     this.warned = at0;
-    // 救场道具发光、小手指第一个（竞品 Hungry Birds 的 nudge；外壳只亮已解锁的）：加栖位 → 点名 → 洗牌
-    this.host.skillsChanged(at0 >= 0 ? RESCUE.filter((id) => !this.skillOff(id)) : null);
+    // 救场道具发光、小手指第一个（竞品 Hungry Birds 的 nudge；外壳只亮已解锁的）：加栖位 → 点名 → 洗牌。
+    // 还能加栖位时，小手直接指场地里那个「+1」位（docs/01 1.6：玩家想要的那一刻就在眼前），道具栏只亮点名、洗牌
+    const slot = at0 >= 0 && this.host.skillOpen('bay') && !this.skillOff('bay') && this.pads[this.s.bays.length];
+    if (slot) {
+      const q = slot.position;
+      this.padFinger = fingerAt(this.tipLayer, q.x, q.y);
+    }
+    this.host.skillsChanged(at0 >= 0 ? RESCUE.filter((id) => !this.skillOff(id) && !(slot && id === 'bay')) : null);
     if (at0 < 0 || !this.pads[at0]) return;
     this.padState(at0, 'warn');
     const op = opacity(this.pads[at0]);
@@ -464,8 +472,13 @@ export class VoxelField implements GameView {
     return this.s.bays.some((u) => !!u && sight.byColor[u.color].length > 0);
   }
 
+  /** 快满时指着「+1」位的小手 */
+  private padFinger: Node | null = null;
+
   /** 停掉红闪，那个栖位还原成普通空位 */
   private stopWarn(): void {
+    if (this.padFinger?.isValid) this.padFinger.destroy();
+    this.padFinger = null;
     const b = this.warned;
     this.warned = -1;
     const pad = this.pads[b];

@@ -181,6 +181,7 @@ export class PlayPage extends Page implements GameHost {
 
   skillFree(id: string): boolean {
     const eco = App.config.eco;
+    if (Skills.paidOnly(eco, id)) return false;
     return Skills.levelFree(eco, this.freeLevelId, this.usedAll) || Skills.freeAvailable(App.save.data, id, eco);
   }
 
@@ -730,6 +731,11 @@ export class PlayPage extends Page implements GameHost {
       if (Array.from(this.nudged).join(',') !== was) this.pointSkill(nudge?.find((id) => this.nudged.has(id) && !(this.view?.skillOff?.(id) ?? false)) ?? null);
     }
     this.refreshSkills();
+  }
+
+  skillOpen(id: string): boolean {
+    const s = App.save.data;
+    return Skills.isUnlocked(App.config.eco, id, App.unlockLevel(this.arg.daily ? s.level : Math.max(s.level, this.arg.level)));
   }
 
   requestSkill(id: string): void {

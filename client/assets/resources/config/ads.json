@@ -35,6 +35,9 @@
   },
   "bn_result": {
    "type": "banner"
+  },
+  "rv_slot": {
+   "type": "rewarded"
   }
  },
  "quietUntilLevel": 10,
