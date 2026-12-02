@@ -319,6 +319,8 @@ function buySkill(g: PlayPage, id: string): void {
       sfx('coin');
       p.close();
       g.refreshSkills();
+      // 买了就是要用：直接用上，不用再点一次道具键
+      useSkill(g, id);
     },
   });
   at(buy.node, 0, -60 + dy);
@@ -336,6 +338,7 @@ function buySkill(g: PlayPage, id: string): void {
       rewardGranted('rv_tool');
       p.close();
       g.refreshSkills();
+      useSkill(g, id);
     },
   });
   at(ad.node, 0, -170);

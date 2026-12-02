@@ -11,6 +11,7 @@ import * as Odds from '../core/meta/odds';
 import * as Skills from '../core/meta/skills';
 import * as Tasks from '../core/meta/tasks';
 import { App } from '../services/app';
+import * as Store from '../services/store';
 import { buzz, applySettings, sfx } from '../services/audio';
 import { adNow, now, today } from '../services/clock';
 import * as fx from './fx';
@@ -233,14 +234,47 @@ export function rewardPopup(
 /** 还差多少金币；主按钮「看广告领 N 金币」，次数用完或广告不可用时只给一行提示（docs/01） */
 export function needCoins(short: number, after?: () => void): void {
   const eco = App.config.eco;
-  const p = openPopup({ w: 600, h: 520, title: tr('H_NEED_COINS'), mascot: null });
+  // 金币包在卖：就地买最便宜的够用的那档（没有够用的就最大那档），不跳商城（局内复活时跳走会丢这一局）
+  const packs = Store.visible('coins').sort((a, b) => (a.coins ?? 0) - (b.coins ?? 0));
+  const pack = packs.find((o) => (o.coins ?? 0) >= short) ?? packs[packs.length - 1];
+  const left = Meta.freeCoinLeft(App.save.data, eco, today());
+  const adOn = left > 0 && offerAd('rv_free_coin');
+  const p = openPopup({ w: 600, h: adOn && pack ? 640 : 520, title: tr('H_NEED_COINS'), mascot: null });
   const coins = img(p.body, 'icon/coin', 180, 180, 'coins');
   at(coins, 0, 90);
   fx.rays(p.body, 300).setSiblingIndex(0);
   const l = text(p.body, tr('H_NEED_COINS_LINE', short), 40);
   at(l.node, 0, -40);
-  const left = Meta.freeCoinLeft(App.save.data, eco, today());
-  if (left > 0 && offerAd('rv_free_coin')) {
+  if (pack) {
+    const buy = button(p.body, {
+      color: 'green',
+      w: 480,
+      h: 100,
+      icon: 'icon/coin',
+      label: `+${pack.coins ?? 0}  ${Store.priceOf(pack)}`,
+      fontSize: 36,
+      onTap: async () => {
+        ui.busy(true);
+        let r: Store.BuyOutcome;
+        try {
+          r = await Store.buy(pack, 'need_coins');
+        } finally {
+          ui.busy(false);
+        }
+        if (r.status === 'ok') {
+          sfx('coins');
+          ui.toast(tr('IAP_THANKS'));
+          p.close();
+          ui.refresh();
+          after?.();
+        } else if (r.status === 'cancel') ui.toast(tr('IAP_CANCELLED'));
+        else if (r.status === 'pending') ui.toast(tr('IAP_PENDING'));
+        else if (r.status === 'error') ui.toast(tr('IAP_FAILED'));
+      },
+    });
+    at(buy.node, 0, adOn ? -280 : -160);
+  }
+  if (adOn) {
     const b = button(p.body, {
       color: 'yellow',
       w: 480,
@@ -259,7 +293,7 @@ export function needCoins(short: number, after?: () => void): void {
       },
     });
     at(b.node, 0, -160);
-  } else {
+  } else if (!pack) {
     const t = text(p.body, tr('UI_NO_COINS'), 32);
     at(t.node, 0, -160);
   }
