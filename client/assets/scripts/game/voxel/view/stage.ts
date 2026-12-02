@@ -109,7 +109,8 @@ const LIP = { w: 369, h: 187, cx: 185, cy: 72 };
 
 /** 栖位边长 s 时：巢显示多宽、巢心离栖位中心多远（往下为负） */
 export function nestGeom(s: number): { w: number; cy: number } {
-  return { w: s * 1.14, cy: -s * 0.2 };
+  // 巢心放低一点：龙露出大半个身子，巢前沿只挡住肚子和腿（定稿坐巢近景）
+  return { w: s * 1.14, cy: -s * 0.33 };
 }
 
 /** 龙坐进巢时叠在龙身前面的巢前沿（parent 的原点是栖位中心）；数字要另放在它上面 */

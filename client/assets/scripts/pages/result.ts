@@ -550,7 +550,9 @@ export class ResultPage extends Page {
         });
       });
     });
-    fx.delay(c, buttonsAt + 0.45, () => {
+    // 收尾要等「下一关」也出来了再做：原来固定 0.45 秒，有看广告 ×2 时「下一关」晚 nextLag（1 秒）才出，
+    // 到点时 live() 已经是 false，它就一直不出来（1.3.1 实机截图发现）
+    fx.delay(c, buttonsAt + Math.max(0.45, (adBtn ? T('nextLag') : 0) + 0.35), () => {
       if (!live()) return;
       this.skipTo = null;
       settleIdle();

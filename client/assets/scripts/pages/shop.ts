@@ -14,7 +14,8 @@ import { now, today } from '../services/clock';
 import * as Store from '../services/store';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { Btn, COLOR, Capsule, at, box, button, fit, fmt, fmtCoins, img, opacity, rounded, text } from '../ui/kit';
+import { Btn, COLOR, Capsule, at, box, button, fit, fmt, fmtCoins, img, opacity, plate, rounded, slice, text } from '../ui/kit';
+import { hasFrame } from '../ui/res';
 import { coinsFly, prizeItems, rewardGranted, rewardPopup, skillName, spend, watchAd } from '../ui/popups';
 import { Scroller } from '../ui/scroll';
 import { Screen } from '../ui/screen';
@@ -25,7 +26,9 @@ import { gameplay } from '../ui/gameHost';
 const M = 20;
 const G = 16;
 /** 卡片上的小字：比正文淡一档 */
-const SOFT = new Color(110, 100, 150, 255);
+/** 界面 A 定稿 ui_page_shop_launch.png：紫色果冻卡上白字深紫描边、小字浅紫 */
+const SOFT = new Color(214, 204, 255, 255);
+const CARD_EDGE = new Color(40, 22, 110, 255);
 const INK = new Color(52, 44, 96, 255);
 const BADGE_RED = new Color(255, 78, 104, 255);
 
@@ -154,12 +157,10 @@ export class ShopPage extends Page {
 
   /** 浅色卡底（主题的面板色）：软影子 + 下沿 + 面 + 顶部亮线 */
   private panel(parent: Node, w: number, h: number, name: string, face = new Color(247, 245, 255, 255), edge = new Color(91, 84, 201, 255)): Node {
-    const n = box(name, parent, w, h);
-    rounded(n, w, h, 26, new Color(0, 0, 0, 255), 70, 'shadow').setPosition(0, -6, 0);
-    rounded(n, w, h, 26, edge, 255, 'edge');
-    rounded(n, w - 8, h - 12, 22, face, 255, 'face').setPosition(0, 2, 0);
-    rounded(n, w - 40, 3, 2, new Color(255, 255, 255, 255), 160, 'gloss').setPosition(0, h / 2 - 9, 0);
-    return n;
+    // 界面 A 定稿：紫色果冻卡（a/shop_card 九宫格）；face / edge 参数留给礼包卡等暖色卡以后用
+    void face;
+    void edge;
+    return slice(parent, 'a/shop_card', w, h, name);
   }
 
   /** 角标：红色小牌子压在卡的左上角 */
@@ -218,10 +219,10 @@ export class ShopPage extends Page {
     const tx = -w / 2 + 30 + 110 + 22;
     const btnW = 210;
     const room = w - (tx + w / 2) - btnW - 40;
-    const title = text(n, tr(o.name), 38, { color: INK, align: 'left', shadow: false });
+    const title = text(n, tr(o.name), 38, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 3, align: 'left', shadow: false });
     at(title.node, tx, 24);
     fit(title, room, 38, 24);
-    const desc = text(n, tr('OFFER_NO_ADS_DESC'), 24, { color: SOFT, align: 'left', shadow: false });
+    const desc = text(n, tr('OFFER_NO_ADS_DESC'), 24, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, align: 'left', shadow: false });
     at(desc.node, tx, -24);
     fit(desc, room, 24, 16);
     const b = this.priceBtn(n, o, btnW, 88);
@@ -255,15 +256,16 @@ export class ShopPage extends Page {
   private skillCard(parent: Node, id: string, w: number, h: number): Node {
     const eco = App.config.eco;
     const n = this.panel(parent, w, h, `skill_${id}`);
-    const name = text(n, skillName(id), 28, { color: INK, shadow: false });
+    const name = text(n, skillName(id), 28, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 3, shadow: false });
     at(name.node, 0, h / 2 - 34);
     fit(name, w - 24, 28, 18);
     const glow = img(n, 'kit/fx_glow', 150, 150, 'glow');
     at(glow, 0, 22);
     opacity(glow).opacity = 90;
-    const icon = img(n, `icon/skill_${id}`, 104, 104, 'icon');
+    // 定稿：道具卡上是和局内一样的彩色果冻键（点名蓝、洗牌紫、加栖位绿）
+    const icon = img(n, hasFrame(`a/power_${id}`) ? `a/power_${id}` : `icon/skill_${id}`, 118, 118, 'icon');
     at(icon, 0, 22);
-    const owned = text(n, '', 22, { color: SOFT, shadow: false });
+    const owned = text(n, '', 22, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, shadow: false });
     at(owned.node, 0, -46);
     const bw = w - 28;
     const buy = button(n, { color: 'green', w: bw, h: 72, icon: 'icon/coin', iconSize: 42, label: fmt(Skills.price(eco, id)), fontSize: 32, onTap: () => this.buySkill(id) });
@@ -286,10 +288,10 @@ export class ShopPage extends Page {
     const pile = coinPile(n, 3);
     at(pile, -w / 2 + 64, -4);
     pile.setScale(0.7, 0.7, 1);
-    const title = text(n, tr('SHOP_FREE_COINS'), 28, { color: INK, align: 'left', shadow: false });
+    const title = text(n, tr('SHOP_FREE_COINS'), 28, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 3, align: 'left', shadow: false });
     at(title.node, -w / 2 + 120, 52);
     fit(title, w - 150, 28, 18);
-    this.adLeft = text(n, '', 22, { color: SOFT, align: 'left', shadow: false });
+    this.adLeft = text(n, '', 22, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, align: 'left', shadow: false });
     at(this.adLeft.node, -w / 2 + 120, 20);
     const bw = Math.min(200, w - 140);
     this.adBtn = button(n, { color: 'yellow', w: bw, h: 70, icon: 'kit/ic_video', iconSize: 38, label: `+${eco.freeCoin.amount}`, fontSize: 30, onTap: () => void this.freeCoins() });
@@ -302,9 +304,9 @@ export class ShopPage extends Page {
     const n = this.panel(parent, w, h, 'lives');
     this.heart = img(n, 'icon/heart', 84, 84, 'heart');
     at(this.heart, -w / 2 + 64, -4);
-    const title = text(n, tr('H_LIVES_TITLE'), 28, { color: INK, align: 'left', shadow: false });
+    const title = text(n, tr('H_LIVES_TITLE'), 28, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 3, align: 'left', shadow: false });
     at(title.node, -w / 2 + 120, 52);
-    this.lifeCount = text(n, '', 22, { color: SOFT, align: 'left', shadow: false });
+    this.lifeCount = text(n, '', 22, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, align: 'left', shadow: false });
     at(this.lifeCount.node, -w / 2 + 120, 20);
     const bw = Math.min(200, w - 140);
     this.lifeBtn = button(n, { color: 'green', w: bw, h: 70, icon: 'icon/coin', iconSize: 38, label: fmt(App.config.eco.lives.buyOneCoins), fontSize: 30, onTap: () => this.buyLife() });
@@ -313,9 +315,12 @@ export class ShopPage extends Page {
   }
 
   private sectionTitle(parent: Node, s: string, w: number): Node {
+    // 定稿：分区标题是一条居中的紫色果冻牌
     const n = box('section', parent, w, 50);
-    const t = text(n, s, 34, { align: 'left', outline: new Color(36, 30, 72, 255), outlineWidth: 4 });
-    at(t.node, -w / 2 + 8, 0);
+    const bar = plate(n, 'a/level_violet', Math.min(w * 0.66, 460), 62, 'bar');
+    const t = text(bar, s, 34, { outline: CARD_EDGE, outlineWidth: 4 });
+    at(t.node, 0, 2);
+    fit(t, Math.min(w * 0.66, 460) - 80, 34, 22);
     return n;
   }
 

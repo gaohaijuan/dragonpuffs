@@ -4,6 +4,7 @@
 // 小龙朝向（docs/01 第 3 节）：备选区用正面图、数字在肚子上；上了栖位换背面图 game/vx_unit_<颜色>_back（朝雕像），
 // 半路左右翻一下，数字挪到栖位下沿的小牌子上（气流从头顶出去，不被数字挡）。没有背面图就一直用正面。
 import { Color, Label, Node, Sprite, Tween, Vec3, tween } from 'cc';
+import * as fx from '../../../ui/fx';
 import { at, box, img, opacity, rounded, setImg, text } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 import { intCol } from '../../../ui/theme';
@@ -166,6 +167,9 @@ export class UnitSprite {
       t.setParent(this.node);
       t.setPosition(p.x, p.y, 0);
     }
+    // 底牌可能比数字晚挪上来（转身换图时才建）：数字永远在最上面
+    this.tag?.setSiblingIndex(this.node.children.length - 1);
+    this.label.node.setSiblingIndex(this.node.children.length - 1);
   }
 
   setDocked(mirror: boolean, animate: boolean): void {
@@ -223,6 +227,49 @@ export class UnitSprite {
   private mood: Mood = 'busy';
   /** 摇头的进度（补间这个对象，art 跟着转） */
   private readonly jolt = { u: 0 };
+
+  /** 悬停吐息（docs/11 7.1 第二步）：在收方块时蹬巢起飞、悬在巢口上方轻轻起伏，停了就落回巢里。只动身体（数字、巢前沿不动） */
+  private readonly hov = { y: 0 };
+  hovering = false;
+  /** 到这个时刻还没再喷就落回去（field 每口喷息往后推） */
+  hoverUntil = 0;
+
+  get nested(): boolean {
+    return this.lip !== null;
+  }
+
+  /** 身体现在被抬起多高（喷息的出口跟着它） */
+  get lifted(): number {
+    return this.hov.y;
+  }
+
+  hover(on: boolean, lift: number): void {
+    if (on === this.hovering || !this.node.isValid) return;
+    this.hovering = on;
+    Tween.stopAllByTarget(this.hov);
+    const set = (): void => {
+      if (this.body.isValid) this.body.setPosition(0, this.hov.y, 0);
+    };
+    if (on) {
+      // 蹬巢：先往下一沉，再弹起来，悬住后慢慢上下飘
+      tween(this.hov)
+        .to(0.07, { y: -lift * 0.08 }, { onUpdate: set })
+        .to(0.16, { y: lift }, { easing: 'quadOut', onUpdate: set })
+        .call(() => {
+          if (!this.hovering) return;
+          tween(this.hov)
+            .repeatForever(tween(this.hov).to(0.45, { y: lift * 0.86 }, { easing: 'sineInOut', onUpdate: set }).to(0.45, { y: lift }, { easing: 'sineInOut', onUpdate: set }))
+            .start();
+        })
+        .start();
+    } else {
+      // 回落：落进巢里压扁一下
+      tween(this.hov)
+        .to(0.16, { y: 0 }, { easing: 'quadIn', onUpdate: set })
+        .call(() => this.body.isValid && fx.squash(this.body, 0.88))
+        .start();
+    }
+  }
 
   /** 栖位上的状态：等转的每 1.8 秒摇一下头（前 0.9 秒左右摆、越摆越小），没活的变暗 */
   setMood(m: Mood): void {

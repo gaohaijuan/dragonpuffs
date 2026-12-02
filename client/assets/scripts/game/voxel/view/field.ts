@@ -210,7 +210,7 @@ export class VoxelField implements GameView {
     const l1 = this.bayPos(MAX_BAYS - 1);
     const ledgeH = this.baySize * 0.36;
     const ledge = plate(this.padLayer, 'a/nest_ledge', l1.x - l0.x + this.baySize * 1.3, ledgeH, 'ledge');
-    at(ledge, this.host.area.x, this.baysY - this.baySize * 0.5);
+    at(ledge, this.host.area.x, this.baysY - this.baySize * 0.62);
     this.unitLayer = box('units', this.node);
     this.shotLayer = box('shots', this.node);
     this.tipLayer = box('tips', this.node);
@@ -741,8 +741,13 @@ export class VoxelField implements GameView {
     if (!u.node.isValid) return this.impact(sh.cell, sh.color);
     u.setAmmo(sh.ammo);
     fx.punch(u.body, 1.09, 0.12);
+    // 坐巢的龙收方块时蹬巢起飞、悬在巢口上方吐息（docs/11 7.1；tuning hoverBreath，0 = 关）
+    if (u.nested && this.num('hoverBreath', 1) > 0) {
+      u.hoverUntil = this.clock + this.num('hoverHold', 0.5) / this.speed;
+      u.hover(true, u.side * this.num('hoverLift', 0.26));
+    }
     const x0 = u.node.position.x;
-    const y0 = u.node.position.y + u.side * 0.34 * u.node.scale.y;
+    const y0 = u.node.position.y + (u.side * 0.34 + u.lifted) * u.node.scale.y;
     const end = this.model.placeCell(sh.cell);
     const d = Math.hypot(end.x - x0, end.y - y0);
     const dur = Math.max(this.num('shotMin', 0.08), Math.min(this.num('shotMax', 0.2), d / this.num('shotSpeed', 3200))) / this.speed;
@@ -841,6 +846,7 @@ export class VoxelField implements GameView {
     let exp: number[] | null = null;
     for (const [b, unit] of fielded(this.s)) {
       const v = this.unitAt(b);
+      if (v?.hovering && this.clock > v.hoverUntil) v.hover(false, 0);
       if (!v || this.clock < v.readyAt) continue;
       let m: Mood = 'busy';
       if (sight.byColor[unit.color].length === 0) {
