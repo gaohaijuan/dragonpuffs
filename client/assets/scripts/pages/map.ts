@@ -112,9 +112,9 @@ export class MapPage extends Page {
     } else {
       const lk = text(low, tr('H_UNLOCKS_AT', from), 26);
       at(lk.node, 18, -22);
-      at(img(low, 'kit/ic_lock', 32, 32, 'lock'), -textWidth(lk) / 2 - 4, -22);
+      at(img(low, 'a/lock', 36, 36, 'lock'), -textWidth(lk) / 2 - 6, -22);
       // 画面中间一把大锁
-      at(img(n, 'kit/ic_lock', 84, 84, 'bigLock'), 0, 30);
+      at(img(n, 'a/lock', 120, 120, 'bigLock'), 0, 30);
     }
     if (current) {
       // 现在所在的章节：画面上贴一面「当前」、整张卡轻轻呼吸

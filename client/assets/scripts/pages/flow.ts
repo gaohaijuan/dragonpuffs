@@ -31,7 +31,7 @@ import { levelKind, potsOf } from '../ui/levelKind';
 import { fadeTo } from '../ui/motion';
 import * as fx from '../ui/fx';
 import { closeAllPopups, openPopup, popupCount } from '../ui/popup';
-import { agePopup, confirmLeave, giftPopup, livesPopup, needCoins, offerAd, revealCards, rewardGranted, settingsPopup, skillName, spend, watchAd } from '../ui/popups';
+import { agePopup, confirmLeave, giftPopup, livesPopup, needCoins, offerAd, revealCards, rewardGranted, settingsPopup, skillKey, skillName, spend, watchAd } from '../ui/popups';
 import { ui } from '../ui/shell';
 import type { PlayPage } from './play';
 
@@ -316,8 +316,10 @@ function slotPopup(g: PlayPage, id: string): void {
   const eco = App.config.eco;
   const hasAds = offerAd('rv_slot');
   const p = openPopup({ w: 600, h: hasAds ? 580 : 460, title: tr('SLOT_BUY_TITLE') });
-  const icon = img(p.body, `icon/skill_${id}`, 180, 180, 'icon');
-  at(icon, 0, hasAds ? 110 : 60);
+  // 加栖位的绿色果冻键 + 光芒（效果图 ui_page_slot：看广告是黄色主键，金币是薄荷次键）
+  fx.rays(p.body, 340).setSiblingIndex(1);
+  const icon = img(p.body, skillKey(id), 200, 200, 'icon');
+  at(icon, 0, hasAds ? 116 : 66);
   fx.breathe(icon, 0.05, 1.3);
   const prices = eco.slotCoins ?? [Skills.price(eco, id)];
   const price = prices[Math.min(prices.length - 1, g.used[id] ?? 0)];
@@ -348,12 +350,12 @@ function slotPopup(g: PlayPage, id: string): void {
     y -= 122;
   }
   const buy = button(p.body, {
-    color: 'green',
+    color: hasAds ? 'mint' : 'green',
     w: 400,
     h: 90,
     icon: 'icon/coin',
     label: String(price),
-    fontSize: 34,
+    fontSize: 36,
     onTap: () => {
       if (!spend(price)) return;
       App.platform.track('spend_virtual_currency', { item_name: id, virtual_currency_name: 'coins', value: price });
@@ -370,8 +372,10 @@ function buySkill(g: PlayPage, id: string): void {
   const hasAds = offerAd('rv_tool');
   const dy = hasAds ? 0 : -55;
   const p = openPopup({ w: 600, h: hasAds ? 560 : 450, title: tr('SKILL_BUY_TITLE', skillName(id)) });
-  const icon = img(p.body, `icon/skill_${id}`, 180, 180, 'icon');
-  at(icon, 0, 100 + dy);
+  // 道具果冻键 + 光芒（效果图 ui_page_booster_buy：金币绿键在上、看广告黄键在下）
+  fx.rays(p.body, 320).setSiblingIndex(1);
+  const icon = img(p.body, skillKey(id), 200, 200, 'icon');
+  at(icon, 0, 104 + dy);
   fx.breathe(icon, 0.05, 1.3);
   const price = Skills.price(eco, id);
   const buy = button(p.body, {

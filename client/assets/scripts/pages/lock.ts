@@ -6,8 +6,8 @@ import * as Features from '../core/meta/features';
 import { App } from '../services/app';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, box, fmt, img, slice, text } from '../ui/kit';
-import { PrizeItem, prizeCell } from '../ui/popups';
+import { at, box, fmt, img, plate, slice, text } from '../ui/kit';
+import { PrizeItem } from '../ui/popups';
 import { Screen } from '../ui/screen';
 import { Page, PAGE_BOTTOM, pageHead } from '../ui/shell';
 import { tierPreview } from './tasks';
@@ -91,23 +91,31 @@ function lockView(parent: Node, feature: string): void {
   const art = img(parent, ART[feature] ?? 'icon/gift', 380, 380, 'art');
   at(art, 0, artY);
   fx.bob(art, 10, 2.4);
-  const pill = slice(parent, 'kit/btn_blue', 520, 110, 'unlockAt');
+  const pill = slice(parent, 'kit/btn_blue', 400, 110, 'unlockAt');
   at(pill, 0, artY - 260);
   const lock = img(pill, 'icon/lock', 90, 90, 'lock');
-  at(lock, -180, 6);
+  at(lock, -130, 6);
   text(pill, tr('H_UNLOCKS_AT', Features.unlockLevel(eco, feature)), 48).node.setPosition(40, 4, 0);
   const items = lockPrizes(feature);
   if (items.length) {
     const panelY = artY - 450;
-    const panel = slice(parent, 'kit/panel_glass', 620, 220, 'prizes');
+    // 深紫果冻面板 + 紫色标题牌，每样奖励一张小卡、数量写在浅紫牌上（效果图 ui_page_feature_lock）
+    const cw = 230;
+    const pw = Math.max(420, items.length * (cw + 20) + 40);
+    const panel = slice(parent, 'a/shop_card', pw, 280, 'prizes');
     at(panel, 0, panelY);
-    const head = slice(parent, 'kit/title_plate', 320, 70, 'head');
-    at(head, 0, panelY + 110);
-    text(head, tr('LOCK_PREVIEW'), 32).node.setPosition(0, 4, 0);
+    const head = slice(parent, 'kit/title_plate', 340, 76, 'head');
+    at(head, 0, panelY + 140);
+    text(head, tr('LOCK_PREVIEW'), 34).node.setPosition(0, 4, 0);
     items.forEach((it, i) => {
-      const c = prizeCell(panel, it, 120);
-      at(c, (i - (items.length - 1) / 2) * 150, -6);
-      fx.popIn(c, 0.15 + i * 0.08, 0.25);
+      const card = slice(panel, 'a/shop_card', cw, 200, `prize${i}`);
+      at(card, (i - (items.length - 1) / 2) * (cw + 20), -14);
+      const ic = img(card, it.icon, 120, 120, 'icon');
+      at(ic, 0, 26);
+      const pill = plate(card, 'a/tab_inactive', cw - 30, 52, 'amount');
+      at(pill, 0, -62);
+      text(pill, it.amount, 32).node.setPosition(0, 3, 0);
+      fx.popIn(card, 0.15 + i * 0.08, 0.25);
     });
   }
 }

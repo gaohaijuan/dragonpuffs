@@ -8,7 +8,7 @@ import * as Lives from '../core/meta/lives';
 import { App } from '../services/app';
 import { now } from '../services/clock';
 import { fadeIn, popIn } from './fx';
-import { COINS_SHOWN_MAX, COLOR, Capsule, at, fmtCoins, hex, blockInput, box, capsule, fit, img, keyButton, onTap, opacity, pageTitle, plate, setImg, size, slice, text, tint, resizePlate, textWidth } from './kit';
+import { COINS_SHOWN_MAX, COLOR, Capsule, artKey, at, fmtCoins, hex, blockInput, box, capsule, fit, img, keyButton, onTap, opacity, pageTitle, plate, setImg, size, slice, text, tint, resizePlate, textWidth } from './kit';
 import { backPopup, closeAllPopups, initPopups, relayoutPopups } from './popup';
 import { Screen } from './screen';
 
@@ -51,7 +51,8 @@ export function pageHead(parent: Node, title: string, o: { onBack?: () => void; 
   const onBack = o.onBack ?? (() => ui.back());
   // 微信版返回键 76（原来和胶囊一样高 61，太小）
   const key = Screen.cap ? HEAD_KEY_CAP : HEAD_KEY;
-  const back = keyButton(parent, 'blue', 'kit/ic_back', key, onBack);
+  // 返回：奶白果冻圆键 + 紫色箭头（效果图 ui_page_chapters、ui_page_feature_lock）
+  const back = artKey(parent, 'a/back', key, onBack);
   at(back, -Screen.W / 2 + 24 + key / 2, y);
   back.name = 'back';
   if (Screen.cap) {

@@ -17,7 +17,7 @@ import { adNow, now, today } from '../services/clock';
 import * as fx from './fx';
 import { LANGUAGE_NAMES, language, setLanguage, tr } from './i18n';
 import type { Btn } from './kit';
-import { at, box, button, COLOR, DARK_INK, fit, fmt, hex, img, INK, keyButton, onTap, opacity, setImg, setInk, slice, text, textWidth, twoLines } from './kit';
+import { at, box, button, COLOR, DARK_INK, fit, fmt, hex, img, INK, keyButton, onTap, opacity, plate, setImg, setInk, slice, text, textWidth, twoLines } from './kit';
 
 /** 语言选择里没选中那一段的字色 */
 const SEG_DIM = hex('#A07A55');
@@ -95,6 +95,11 @@ export function cardName(id: string): string {
 
 export function skillName(id: string): string {
   return tr(`H_SKILL_${id.toUpperCase()}`);
+}
+
+/** 道具的大果冻键图（界面 A：a/power_<id>，蓝紫绿底座已经叠好；补购、礼包、加栖位弹窗用） */
+export function skillKey(id: string): string {
+  return `a/power_${id}`;
 }
 
 export function skillIcon(id: string): string {
@@ -314,10 +319,14 @@ export function spend(cost: number): boolean {
 
 export function confirmLeave(onLeave: () => void): void {
   const p = openPopup({ w: 600, h: 528, title: tr('H_LEAVE_TITLE') });
-  const heart = img(p.body, 'icon/heart', 140, 140, 'heart');
-  at(heart, -50, 120);
-  const minus = text(p.body, '-1', 80, { color: hex('#E8473A') });
-  at(minus.node, 80, 120);
+  // 大红心 −1 压在浅紫牌上（效果图 ui_page_leave）
+  const card = plate(p.body, 'a/tab_inactive', 460, 150, 'cost');
+  at(card, 0, 124);
+  const heart = img(card, 'icon/heart', 130, 130, 'heart');
+  at(heart, -70, 4);
+  const minus = text(card, '-1', 84, { color: hex('#E8473A'), outline: COLOR.white, outlineWidth: 5 });
+  at(minus.node, 80, 4);
+  fx.breathe(heart, 0.05, 1.1);
   const line = text(p.body, tr('H_LEAVE_LINE'), 32);
   at(line.node, 0, 10);
   const keep = button(p.body, { color: 'green', w: 440, h: 100, label: tr('H_KEEP_PLAYING'), fontSize: 40, onTap: () => p.close() });
@@ -376,19 +385,19 @@ export function livesPopup(onChange?: () => void): void {
   const rows = adOn ? 2 : 1;
   const ROW_H = 112;
   const ROW_G = 16;
-  const popH = 402 + (rows - 1) * (ROW_H + ROW_G);
+  const popH = 470 + (rows - 1) * (ROW_H + ROW_G);
   const top = popH / 2;
   const p = openPopup({ w: 620, h: popH, title: tr('H_LIVES_TITLE') });
-  const hearts: Node[] = [];
-  for (let i = 0; i < eco.lives.max; i++) {
-    const h = img(p.body, 'icon/heart', 92, 92, 'heart');
-    at(h, (i - (eco.lives.max - 1) / 2) * 102, top - 89);
-    hearts.push(h);
-  }
-  const pill = slice(p.body, 'kit/row', 380, 68, 'timer');
-  at(pill, 0, top - 183);
-  const tIcon = img(pill, 'kit/ic_timer', 40, 40, 'icon');
-  const tLabel = text(pill, '', 32);
+  // 一颗大红心写着现有几条（效果图 ui_page_lives），无限生命换成带无限号的心
+  const heart = img(p.body, 'icon/heart', 200, 200, 'heart');
+  at(heart, 0, top - 122);
+  fx.breathe(heart, 0.04, 1.4);
+  const countL = text(heart, '', 78, { outline: hex('#8a0d1e'), outlineWidth: 6 });
+  at(countL.node, 0, 8);
+  const pill = box('timer', p.body, 480, 56);
+  at(pill, 0, top - 254);
+  const tIcon = img(pill, 'kit/ic_timer', 44, 44, 'icon');
+  const tLabel = text(pill, '', 34);
   // 补满的价钱随缺几条变（Lives.refillPrice）：回了一条命、买了一条，键上的数跟着改
   let refillBtn: Btn | null = null;
   let refillShown = -1;
@@ -404,11 +413,13 @@ export function livesPopup(onChange?: () => void): void {
       twoLines(refillBtn, tr('H_REFILL'), fmt(price), 'icon/coin');
     }
     const n = Lives.count(s, eco, t);
-    hearts.forEach((h, i) => ((h.getComponent(Sprite) as Sprite).grayscale = i >= n));
     const inf = Lives.isUnlimited(s, t);
+    setImg(heart, inf ? 'icon/heart_inf' : 'icon/heart', 200, 200);
+    countL.node.active = !inf;
+    countL.string = String(n);
     const full = !inf && n >= eco.lives.max;
     tLabel.string = inf ? tr('H_INF_LEFT', mmss(Lives.unlimitedLeft(s, t))) : full ? tr('H_LIVES_FULL') : tr('H_NEXT_LIFE', mmss(Lives.secondsToNext(s, eco, t)));
-    fit(tLabel, 380 - 100, 32, 20);
+    fit(tLabel, 480 - 70, 34, 22);
     // 图标 + 字一起居中；满了就只有字
     tIcon.active = !full;
     const w = textWidth(tLabel);
@@ -428,7 +439,7 @@ export function livesPopup(onChange?: () => void): void {
   };
   const isFull = () => Lives.count(s, eco, now()) >= eco.lives.max;
   // [颜色, 主文字, 主文字前的图标, 小字, 小字前的图标, 能不能点, 点了做什么]
-  type Opt = { color: 'yellow' | 'blue' | 'green'; main: string; mainIcon: string | null; sub: string; subIcon: string | null; on: boolean; tap: () => void; refill?: boolean };
+  type Opt = { color: 'yellow' | 'mint'; main: string; mainIcon: string | null; sub: string; subIcon: string | null; on: boolean; tap: () => void; refill?: boolean };
   const opts: Opt[] = [];
   if (adOn) {
     opts.push({
@@ -451,8 +462,9 @@ export function livesPopup(onChange?: () => void): void {
       },
     });
   }
+  // 金币买：薄荷键（效果图 ui_page_lives 的「补满」；看广告是黄色主键）
   opts.push({
-    color: 'blue',
+    color: 'mint',
     main: '+1',
     mainIcon: 'icon/heart',
     sub: fmt(eco.lives.buyOneCoins),
@@ -466,7 +478,7 @@ export function livesPopup(onChange?: () => void): void {
     },
   });
   opts.push({
-    color: 'green',
+    color: 'mint',
     main: tr('H_REFILL'),
     mainIcon: null,
     sub: fmt(refillPrice() || eco.lives.refillCoins),
@@ -484,7 +496,7 @@ export function livesPopup(onChange?: () => void): void {
   const W = 270;
   const H = ROW_H;
   const G = ROW_G;
-  let y = top - 293;
+  let y = top - 360;
   let i = 0;
   while (i < opts.length) {
     const wide = (opts.length - i) % 2 === 1;
@@ -509,13 +521,18 @@ export function livesPopup(onChange?: () => void): void {
 /** 第一次过了礼包关：每种道具各送几个，并告诉玩家从下一关起道具要用库存或金币了。关掉后接着 onDone */
 export function giftPopup(ids: string[], count: number, onDone: () => void): void {
   const p = openPopup({ w: 620, h: 470, title: tr('GIFT_TITLE'), onClose: onDone });
+  // 三枚道具果冻键 + 下面浅紫数量牌（效果图 ui_page_booster_pack）
   ids.forEach((id, i) => {
-    const icon = img(p.body, `icon/skill_${id}`, 110, 110, 'icon');
-    at(icon, (i - (ids.length - 1) / 2) * 130, 100);
-    at(text(icon, `×${count}`, 32).node, 34, -44);
+    const x = (i - (ids.length - 1) / 2) * 170;
+    const icon = img(p.body, skillKey(id), 140, 140, 'icon');
+    at(icon, x, 116);
+    fx.popIn(icon, 0.1 + i * 0.08, 0.3);
+    const pill = plate(p.body, 'a/tab_inactive', 104, 50, 'count');
+    at(pill, x, 30);
+    at(text(pill, `×${count}`, 30).node, 0, 3);
   });
   const line = text(p.body, tr('GIFT_LINE'), 30, { width: 540 });
-  at(line.node, 0, -30);
+  at(line.node, 0, -50);
   const ok = button(p.body, { color: 'green', w: 300, h: 100, label: tr('GOT_IT'), onTap: () => p.close() });
   at(ok.node, 0, -150);
   sfx('coin');
@@ -589,7 +606,7 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
   const test = mode === 'home' && TestMode.isOn();
   const adTest = test && App.platform.hasCapability('ad_test');
   const legal = hasLegal();
-  const extra = 112 + (adTest ? 112 : 0) + (legal ? 112 : 0);
+  const extra = 112 + (adTest ? 112 : 0) + (legal ? 112 : 0) + (App.version ? 44 : 0);
   const h = mode === 'pause' ? 528 : 512 + extra;
   const p = openPopup({ w: 620, h, title: tr(mode === 'pause' ? 'PAUSE_TITLE' : 'UI_SETTINGS'), onClose: o.onClose });
   // 测试构建支持在设置标题上连点 10 下开关测试模式。
@@ -614,20 +631,21 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
   ];
   let y = h / 2 - 32 - 48;
   for (const [icon, key, field] of rows) {
-    const row = slice(p.body, 'kit/row', 556, 96, 'row');
+    // 紫色果冻行 + 彩色图标 + 果冻开关（效果图 ui_page_settings / pause）
+    const row = plate(p.body, 'a/tab_active', 556, 96, 'row');
     at(row, 0, y);
-    const ic = img(row, icon, 48, 48, 'icon');
-    at(ic, -556 / 2 + 24 + 24, 0);
-    const l = text(row, tr(key), 32, { align: 'left' });
-    at(l.node, -556 / 2 + 96, 0);
-    const tg = img(row, s.settings[field] ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 116, 55, 'toggle');
-    at(tg, 196, 0);
+    const ic = img(row, icon, 60, 60, 'icon');
+    at(ic, -556 / 2 + 58, 2);
+    const l = text(row, tr(key), 34, { align: 'left' });
+    at(l.node, -556 / 2 + 104, 4);
+    const tg = img(row, s.settings[field] ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 120, 69, 'toggle');
+    at(tg, 196, 2);
     onTap(
       row,
       () => {
         (s.settings as unknown as Record<string, boolean>)[field] = !s.settings[field];
         const on = s.settings[field];
-        setImg(tg, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 116, 55);
+        setImg(tg, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 120, 69);
         // 开 = 两个音往上，关 = 两个音往下；开关把手顿一下；打开震动时震一下让人知道是什么手感
         sfx(on ? 'toggleOn' : 'toggleOff');
         fx.squash(tg, 0.88);
@@ -640,12 +658,13 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
     y -= 96 + 16;
   }
   if (mode === 'home') {
-    const row = slice(p.body, 'kit/row', 556, 96, 'lang');
+    // 语言：薄荷果冻行（效果图 ui_page_settings）
+    const row = plate(p.body, 'a/btn_mint', 556, 96, 'lang');
     at(row, 0, y);
-    const ic = img(row, 'kit/ic_globe', 48, 48, 'icon');
-    at(ic, -556 / 2 + 48, 0);
-    const l = text(row, tr('H_LANGUAGE'), 32, { align: 'left' });
-    at(l.node, -556 / 2 + 96, 0);
+    const ic = img(row, 'kit/ic_globe', 58, 58, 'icon');
+    at(ic, -556 / 2 + 58, 4);
+    const l = text(row, tr('H_LANGUAGE'), 34, { align: 'left' });
+    at(l.node, -556 / 2 + 104, 6);
     const langs = App.platform.languages;
     if (langs.length === 2) {
       // 只有两种语言（微信：简体、英文）：一个两段的切换键
@@ -669,22 +688,23 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
     } else {
       // 语言多（App）：右边写当前语言，点了弹语言列表
       const cur = text(row, `${LANGUAGE_NAMES[language()] ?? language()}  ›`, 30, { align: 'right' });
-      at(cur.node, 556 / 2 - 28, 0);
+      at(cur.node, 556 / 2 - 36, 6);
       onTap(row, () => languagePopup());
     }
     y -= 96 + 16;
     // 玩法说明 + 给个好评（有商店页的端才有，没有时玩法说明占整行）
     const rate = App.platform.hasCapability('rate');
-    const help = button(p.body, { color: 'green', w: rate ? 270 : 556, h: 88, label: tr('UI_HELP'), fontSize: 32, onTap: () => helpPopup() });
+    // 次一级的入口用蓝键（一屏只有一个绿色主键，docs/09；效果图的隐私、条款也是蓝键）
+    const help = button(p.body, { color: 'blue', w: rate ? 270 : 556, h: 88, label: tr('UI_HELP'), fontSize: 32, onTap: () => helpPopup() });
     at(help.node, rate ? -143 : 0, y - 8);
     if (rate) {
-      const r = button(p.body, { color: 'green', w: 270, h: 88, label: tr('UI_RATE'), fontSize: 32, onTap: () => App.platform.openRating() });
+      const r = button(p.body, { color: 'blue', w: 270, h: 88, label: tr('UI_RATE'), fontSize: 32, onTap: () => App.platform.openRating() });
       at(r.node, 143, y - 8);
     }
     y -= 112;
     // 隐私与条款：隐私政策、用户协议、广告的隐私选项、数据统计开关、联系方式收在一个弹窗里（privacyPopup；工作室基线第 25、27、33 条）
     if (legal) {
-      const b = button(p.body, { color: 'green', w: 556, h: 88, label: tr('UI_PRIVACY_LEGAL'), fontSize: 32, onTap: () => privacyPopup() });
+      const b = button(p.body, { color: 'blue', w: 556, h: 88, label: tr('UI_PRIVACY_LEGAL'), icon: 'kit/ic_privacy', iconSize: 52, fontSize: 32, onTap: () => privacyPopup() });
       at(b.node, 0, y - 8);
       y -= 112;
     }
@@ -694,6 +714,8 @@ export function settingsPopup(mode: 'home' | 'pause', o: { onHome?: () => void; 
       y -= 112;
     }
     // 难度调试页（测试模式才有，devtools/；挑题、看路线、机器人代打、作弊键；调试用，字直接写）
+    // 版本号（效果图 ui_page_settings 底下一行小字；反馈问题时报给客服）
+    if (App.version) at(text(p.body, `${tr('UI_VERSION')} ${App.version}`, 24).node, 0, -h / 2 + 34);
   } else {
     const home = button(p.body, { color: 'blue', w: 270, h: 112, label: tr('H_TO_HOME'), fontSize: 40, onTap: () => (p.close(), o.onHome?.()) });
     at(home.node, -143, y - 24);
@@ -756,21 +778,21 @@ export function privacyPopup(): void {
   };
   if (st.eligible) {
     let on = st.on;
-    const row = slice(p.body, 'kit/row', 556, 96, 'row');
+    const row = plate(p.body, 'a/tab_active', 556, 96, 'row');
     at(row, 0, y);
-    const ic = img(row, 'kit/ic_globe', 48, 48, 'icon');
-    at(ic, -556 / 2 + 48, 0);
-    const l = text(row, tr('H_ANALYTICS'), 32, { align: 'left' });
-    at(l.node, -556 / 2 + 96, 0);
-    const tg = img(row, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 116, 55, 'toggle');
-    at(tg, 196, 0);
+    const ic = img(row, 'kit/ic_privacy', 60, 60, 'icon');
+    at(ic, -556 / 2 + 58, 2);
+    const l = text(row, tr('H_ANALYTICS'), 34, { align: 'left' });
+    at(l.node, -556 / 2 + 104, 4);
+    const tg = img(row, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 120, 69, 'toggle');
+    at(tg, 196, 2);
     onTap(
       row,
       () => {
         on = !on;
         pf.setAnalyticsOptIn(on);
         showId(on);
-        setImg(tg, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 116, 55);
+        setImg(tg, on ? 'skin/f_toggle_on' : 'skin/f_toggle_off', 120, 69);
         sfx(on ? 'toggleOn' : 'toggleOff');
         fx.squash(tg, 0.88);
       },

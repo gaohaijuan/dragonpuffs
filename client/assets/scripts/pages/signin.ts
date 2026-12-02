@@ -8,7 +8,7 @@ import { App } from '../services/app';
 import { now, today } from '../services/clock';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { at, button, fmt, img, slice, text } from '../ui/kit';
+import { at, button, fit, fmt, img, plate, slice, text } from '../ui/kit';
 import { openPopup } from '../ui/popup';
 import { PrizeItem, cardItem, offerAd, rewardGranted, rewardPopup, watchAd } from '../ui/popups';
 
@@ -62,18 +62,29 @@ export function signInPopup(changed: () => void): void {
     const col = i % 4;
     const row = Math.floor(i / 4);
     const w = big ? 300 : 140;
-    const cell = slice(p.body, i === next && can ? 'kit/cell_gold' : 'kit/row', w, 180, `day${i}`);
+    // 紫色果冻卡 + 顶上浅紫「第 N 天」牌 + 底下浅紫数量牌（效果图 ui_page_signin）；今天能领的是金色卡
+    const today_ = i === next && can;
+    const cell = slice(p.body, today_ ? 'kit/cell_gold' : 'a/shop_card', w, 180, `day${i}`);
     // 上排 4 格；下排 3 格，第 7 天占两格宽。两排上下留的空一样
     at(cell, big ? 152 : row === 0 ? (col - 1.5) * 152 : -228 + col * 152, row === 0 ? 185 : -11);
-    const lbl = text(cell, tr('UI_SIGNIN_DAY', i + 1), 26);
-    at(lbl.node, 0, 64);
+    const dayPill = plate(cell, 'a/tab_inactive', Math.min(w - 20, 130), 42, 'dayPill');
+    at(dayPill, 0, 62);
+    const lbl = text(dayPill, tr('UI_SIGNIN_DAY', i + 1), 24);
+    at(lbl.node, 0, 3);
+    fit(lbl, Math.min(w - 20, 130) - 20, 24, 18);
     const [icon, amount] = dayIcon(d);
     // 第 7 天的大宝箱往下放一点、小一号：原来 120 顶到了上面的「第 7 天」
     const ic = img(cell, icon, big ? 104 : 84, big ? 104 : 84, 'icon');
     at(ic, 0, big ? -4 : 4);
-    if (amount) at(text(cell, amount, 26).node, 0, -62);
+    if (amount) {
+      const pill = plate(cell, 'a/tab_inactive', Math.min(w - 20, 130), 40, 'amountPill');
+      at(pill, 0, -62);
+      const al = text(pill, amount, 24);
+      at(al.node, 0, 3);
+      fit(al, Math.min(w - 20, 130) - 20, 24, 16);
+    }
     if (i < claimedThisRound) {
-      const ok = img(cell, 'kit/ic_check', 70, 70, 'check');
+      const ok = img(cell, 'a/check', 70, 70, 'check');
       at(ok, 0, 0);
       fx.popIn(ok, 0.1 + i * 0.04, 0.2);
     }

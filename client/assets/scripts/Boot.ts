@@ -110,6 +110,7 @@ export class Boot extends Component {
           view.setLanguage(lang, App.platform.hasCapability('health_notice'));
           const c = await loadPlatformConfig();
           view.setVersion(c.version);
+          App.version = c.version ?? '';
           App.decorOn = c.decor !== false;
           if (c.storeRelease) return;
           TestMode.init(App.platform);

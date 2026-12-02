@@ -60,6 +60,8 @@ export class App {
 
   /** 布置小空间的总开关（game.json 的 decor → platform.json；Boot 读完平台配置后设）：关着时主页没有入口、过关不提示 */
   static decorOn = true;
+  /** 版本号（platform.json，Boot 读到后写进来；设置页底下显示） */
+  static version = '';
 
   /** 布置小空间有没有（总开关开着 + 配了空间）；开没开放另看 featureOpen('decor') */
   static hasDecor(): boolean {

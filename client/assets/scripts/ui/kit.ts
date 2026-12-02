@@ -151,6 +151,12 @@ export function applyTheme(t: Theme, skin: { pieces: typeof SKIN_META }): void {
     'a/btn_red': artInk('#9a0f22'),
     'a/btn_gray': artInk('#5d6280'),
     'a/btn_violet': artInk('#4a1a9c'),
+    // 薄荷键（次一级的金币键、语言行）：浅底深青字、不描边（效果图 ui_page_lives / slot / speed / settings）
+    'a/btn_mint': { text: hex('#164a52'), accent: hex('#164a52'), glyph: null, outline: null },
+    // 紫色行底（设置、隐私的开关行）：白字深紫描边
+    'a/tab_active': artInk('#2c1280'),
+    // 浅紫小牌（数量、天数、状态）：深紫字
+    'a/tab_inactive': { text: hex('#3b2a8a'), accent: hex('#3b2a8a'), glyph: null, outline: null },
     'a/ribbon_red': artInk('#8a0d1e'),
     'a/ribbon_violet': artInk('#3e1590'),
     'a/popup_frame': ON_DARK,
@@ -440,11 +446,16 @@ const IMG_ALIAS: Record<string, string> = {
   'kit/ic_gear': 'skin/f_g_gear',
   'kit/ic_video': 'a/icon_video',
   'kit/ic_check': 'skin/f_check',
-  'kit/ic_music': 'skin/f_g_music',
-  'kit/ic_sound': 'skin/f_g_sound',
-  'kit/ic_vibrate': 'skin/f_g_vibrate',
-  'kit/ic_globe': 'skin/f_g_globe',
-  'kit/ic_timer': 'skin/f_g_timer',
+  // 设置、隐私行上的图标：界面 A 的彩色图标
+  'kit/ic_music': 'a/icon_music_on',
+  'kit/ic_sound': 'a/icon_sound_on',
+  'kit/ic_vibrate': 'a/icon_vibration',
+  'kit/ic_globe': 'a/icon_language',
+  'kit/ic_timer': 'a/icon_hourglass',
+  'kit/ic_privacy': 'a/icon_privacy',
+  'kit/ic_terms': 'a/icon_terms',
+  'skin/f_toggle_on': 'a/toggle_on',
+  'skin/f_toggle_off': 'a/toggle_off',
 };
 const plates = new WeakSet<Node>();
 
@@ -729,7 +740,8 @@ export const PLATE_TEXT_LIFT = 0.03;
 
 /** 页面标题牌：宽度随字（两边各留 padK/2 个牌高），最窄 minW、最宽 maxW（字太长就缩小） */
 export function pageTitle(parent: Node, s: string, h = 80, maxW = 630, minW = 220, padK = 1.4): Node {
-  const n = plate(parent, 'skin/f_plate_blue', 240, h, 'title');
+  // 页标题：紫色果冻牌（效果图 ui_page_chapters、ui_page_feature_lock）
+  const n = plate(parent, 'a/level_violet', 240, h, 'title');
   const l = text(n, s, Math.round(h * 0.56));
   l.node.setPosition(0, h * PLATE_TEXT_LIFT, 0);
   const pad = Math.round(h * padK);
@@ -842,7 +854,7 @@ export function onTap(n: Node, fn: (e: EventTouch) => void, o: TapOpts = {}): vo
  * 按钮颜色按语义固定（docs/09）：green 主行动 · blue 次行动（白底蓝字）· yellow 奖励 / 广告（琥珀）·
  * red 危险 · gray 不可用。一屏只有一个主按钮
  */
-export type BtnColor = 'green' | 'blue' | 'yellow' | 'red' | 'gray' | 'purple';
+export type BtnColor = 'green' | 'blue' | 'yellow' | 'red' | 'gray' | 'purple' | 'mint';
 
 
 const BTN_SKIN: Record<BtnColor, string> = {
@@ -852,6 +864,7 @@ const BTN_SKIN: Record<BtnColor, string> = {
   red: 'a/btn_red',
   gray: 'a/btn_gray',
   purple: 'a/btn_violet',
+  mint: 'a/btn_mint',
 };
 /** 按下时皮压暗到这个颜色 */
 const PRESSED = new Color(205, 205, 205, 255);
@@ -1025,6 +1038,14 @@ export function keyButton(parent: Node, color: 'blue' | 'green' | 'red', glyph: 
   g.setPosition(0, s * 0.055, 0);
   const sp = n.getComponent(Sprite) as Sprite;
   if (fn) onTap(n, () => fn(), { press: 0.92, onPress: (down) => (sp.color = down ? PRESSED : COLOR.white) });
+  return n;
+}
+
+/** 整张画好的圆键（界面 A 的返回 a/back、关闭 a/close）：按下压暗、缩一点 */
+export function artKey(parent: Node, path: string, s: number, fn: () => void): Node {
+  const n = img(parent, path, s, s, 'key');
+  const sp = n.getComponent(Sprite) as Sprite;
+  onTap(n, () => fn(), { press: 0.92, onPress: (down) => (sp.color = down ? PRESSED : COLOR.white) });
   return n;
 }
 

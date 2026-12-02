@@ -2,7 +2,7 @@
 // 有标题时底板往上长 HEAD，丝带标题骑在上沿正中（奶油字、深色描边）；右上角关闭键压在板角上。标题区加在 h 之外，内容坐标不受影响。
 import { Color, Node, Vec3, tween } from 'cc';
 import { popOut } from './fx';
-import { COLOR, blockInput, box, DARK_INK, fit, keyButton, MOTION, onTap, opacity, plate, resizePlate, setInk, size, slice, text, textWidth, tint } from './kit';
+import { COLOR, artKey, blockInput, box, DARK_INK, fit, MOTION, onTap, opacity, plate, resizePlate, setInk, size, slice, text, textWidth, tint } from './kit';
 
 /** 标题区高度 */
 export const HEAD = 64;
@@ -99,17 +99,18 @@ export function openPopup(o: PopupOpts): Popup {
     },
   };
   if (o.title !== undefined) {
-    // 丝带标题按字宽撑开，骑在框的上沿（糖果屋：奶油字 + 深色描边）
-    const bar = plate(body, 'a/ribbon_red', 300, 96, 'title');
+    // 标题：紫色果冻牌按字宽撑开，骑在框的上沿（效果图 ui_page_pause / leave / settings 等：白字深紫描边）。
+    // 结算页的「过关」红丝带在 result.ts 自己画
+    const bar = plate(body, 'a/level_violet', 300, 92, 'title');
     bar.setPosition(0, o.h / 2 + head - 4, 0);
-    const l = text(bar, o.title, 44, { color: COLOR.white, outline: new Color(138, 13, 30, 255), outlineWidth: 5 });
-    l.node.setPosition(0, 6, 0);
+    const l = text(bar, o.title, 44, { color: COLOR.white, outline: new Color(54, 18, 126, 255), outlineWidth: 5 });
+    l.node.setPosition(0, 4, 0);
     fit(l, o.w - 150 - 120, 44, 28);
-    resizePlate(bar, Math.min(o.w - 110, Math.max(300, textWidth(l) + 150)), 96);
+    resizePlate(bar, Math.min(o.w - 130, Math.max(280, textWidth(l) + 110)), 92);
   }
   if (!o.noClose) {
     // 关闭键：红色图标键 + 白叉，压在底板的右上角
-    const x = keyButton(body, 'red', 'kit/ic_x', 72, () => p.close(), 0.5);
+    const x = artKey(body, 'a/close', 76, () => p.close());
     x.setPosition(o.w / 2 - 18, o.h / 2 + head - 18, 0);
     x.name = 'close';
   } else sticky.add(p);

@@ -52,6 +52,19 @@ def out_name(rel: str) -> str:
     return stem
 
 
+def mint(path: Path) -> None:
+    """按亮度把绿色键映射到薄荷色（暗边 → 青绿、主体 → 薄荷、高光 → 近白），透明度不动"""
+    import numpy as np
+    im = Image.open(path).convert('RGBA')
+    a = np.asarray(im).astype(np.float32) / 255
+    lum = 0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]
+    xs = [0.0, 0.25, 0.5, 0.62, 0.85, 1.0]
+    cols = np.array([[0.05, 0.35, 0.32], [0.16, 0.58, 0.52], [0.40, 0.82, 0.70], [0.55, 0.90, 0.79], [0.85, 0.98, 0.93], [1, 1, 1]])
+    rgb = np.stack([np.interp(lum, xs, cols[:, i]) for i in range(3)], -1)
+    out = np.concatenate([rgb, a[..., 3:]], -1)
+    Image.fromarray((out * 255 + 0.5).astype(np.uint8), 'RGBA').save(path)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     slices: dict[str, list[int]] = {}
@@ -119,6 +132,13 @@ def main() -> None:
             put(nd / f'{f}.png', f)
         led = next(a for a in nm['assets'] if a['file'] == 'ledge.png')
         put(nd / 'ledge.png', 'nest_ledge', 'plate', led['cap_insets_ltrb_px'])
+
+    # 薄荷色按钮（效果图里次一级的金币键、语言行：补满生命、加栖位 300、2 倍速 150）：部件表没有这一色，
+    # 从绿色键按亮度重新上色（高光、下沿、圆角都是原图的），边距同绿色键
+    green = next(a for a in kit['assets'] if a['path'] == 'buttons/wide_green.png')
+    mint_src = RAW / 'ui_kit_ready/buttons/wide_green.png'
+    put(mint_src, 'btn_mint', 'plate', green['cap_insets_ltrb_px'])
+    mint(OUT / 'btn_mint.png')
 
     SLICES.write_text(json.dumps(slices, indent=2) + '\n', encoding='utf-8')
     META.write_text(json.dumps({
