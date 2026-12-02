@@ -20,7 +20,7 @@
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove"/>
     <!-- 应用内购买（docs/01 4.22）：tools/native/apply.mjs 按 game.json 的 iap.enabled 改写。开着时保留（Play 结算库要它）；
          关掉时删掉（Cocos 的 libservice 等依赖库会合并进来），免得 Google Play 把游戏标成「含应用内购买」，和后台填的不一致 -->
-    <uses-permission android:name="com.android.vending.BILLING"/>
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>
 
     <!-- appCategory="game"：Android 16（API 36）起大屏上会忽略「只能竖屏」，游戏不受这条约束（Google Play 2026-08-31 起要求 target 36） -->
     <application

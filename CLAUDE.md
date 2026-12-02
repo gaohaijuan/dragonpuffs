@@ -3,7 +3,7 @@
 > 腾达游戏（郑州腾达游戏科技有限公司 / Tengda Games）的 Cocos 手游底座第 3 版。新游戏从这里开：步骤见 `docs/new-game.md`。
 >
 > - 来历：2026-12-01 从果园集市（Orchard Bazaar，`/home/dev/orca/projects/claude-work/star-ring-mobile`）抽出来。**代码、系统、特效**照果园（规则层、出题器、连击、庆祝、结算原样搬，参数不动）；**界面部件和手感**照糖果屋（Sweet Candy House / Sweet Triple）实测的参数，做成主题表默认值（`docs/theme.md` 第 5 节）
-> - 身份（2026-12-02）：代号 `dragonpuffs`、名字「喷喷小龙 / Dragon Puffs」是**工作名**；**题材 2026-12-02 定为小龙宝宝**（用户让项目负责人从猫咪咖啡馆、小龙宝宝、海洋水族馆三张效果图里选；小龙呼出同色泡泡收走雕像方块，雕像是宝箱等宝物，效果图 `art/raw/theme-baby-dragons*.png`、提示词 `art/prompts/theme-baby-dragons-v2.prompt.txt`）；包名 `com.tengdagames.placeholder`、AdMob 测试值、法律网址 PLACEHOLDER 仍是占位，建 Play 应用时再定（`docs/new-game.md` 第 1 步）
+> - 身份（2026-12-02）：代号 `dragonpuffs`（包名、存档前缀用它，不再改）；**名字 2026-12-02 定为 Dragon Loot（中文喷喷小龙），版本从 1.0.0 起、每处理一个问题末位 +1**（`docs/store/naming.md`、`docs/10` 第 3 节）；**题材 2026-12-02 定为小龙宝宝**（用户让项目负责人从猫咪咖啡馆、小龙宝宝、海洋水族馆三张效果图里选；小龙呼出同色泡泡收走雕像方块，雕像是宝箱等宝物，效果图 `art/raw/theme-baby-dragons*.png`、提示词 `art/prompts/theme-baby-dragons-v2.prompt.txt`）；**首版只做广告收益**（用户 2026-12-02：内购商品全部不上架，新手礼包等后续更新；去广告做成「免广告特权」也放后续）；包名 `com.tengdagames.placeholder`、AdMob 测试值、法律网址 PLACEHOLDER 仍是占位，建 Play 应用时再定（`docs/new-game.md` 第 1 步）
 > - **本作的玩法块是 voxel**（喷喷消雕像：把单位点上栖位，自动收走雕像上看得见的同色方块，转雕像露出被挡的；照参考项目 `voxel-puzzle-reference`），规则在 `docs/01` 第 1–3 节，`Boot.ts` import `game/voxel`。底座的 **sort**（排序，规则搬到 `docs/gameplay-sort.md`）和 **tapclear**（点消，最小模板）留在仓库里当模板
 > - 开发流程照用户层技能 game-studio-pipeline；本文件的规矩优先
 
@@ -52,7 +52,7 @@
 8. **文案不进代码**：玩家可见的文字都走 `tr('KEY')`；翻译在 `i18n/strings.csv`（每种语言一列），`node client/tools/i18n.mjs` 生成 `strings.json`；改了文案跑 `./run.sh font-subset`。
 9. **关卡必须可解**：进包的关卡都要过 `./run.sh level-verify`。
 10. **无自建服务器**：存档本地 + 平台云存档，排行榜用平台能力。
-11. **变现 = 内购 + 广告**（用户 2026-12-01：工作室现在的游戏都是内购 + 广告，底座「不做内购」的写法已过时）：首版先接广告和「去广告」，留存达标再上金币包、失败礼包、新手礼包；经济、卡死 / 复活弹窗从现在起按带内购来设计（礼包位置预留），商品 ID 一经上线不改。支付走 `platform/`（Android Play Billing、iOS StoreKit，iOS 必须有「恢复购买」），还没接。广告：总开关 `game.json` 的 `ads.enabled`。iOS、Android 接 AdMob（真实广告位只有上架包 IPA、AAB 用，其它包用 Google 测试广告位）。界面按 `hasCapability('ads')` 决定入口在不在、按 `adsAvailable()` 决定能不能点。金币按「不看广告不够用，看广告加倍」设计。
+11. **变现 = 内购 + 广告**（用户 2026-12-01：工作室现在的游戏都是内购 + 广告，底座「不做内购」的写法已过时）：**本作首版只做广告收益**（用户 2026-12-02：`game.json` 的 `iap.enabled` 关掉、商品全部不上架；第一次更新上「免广告特权」（买了看广告领的奖励直接领）和新手礼包，留存达标再上金币包、失败礼包，docs/01 4.23）；经济、卡死 / 复活弹窗从现在起按带内购来设计（礼包位置预留），商品 ID 一经上线不改。支付走 `platform/`（Android Play Billing、iOS StoreKit，iOS 必须有「恢复购买」），还没接。广告：总开关 `game.json` 的 `ads.enabled`。iOS、Android 接 AdMob（真实广告位只有上架包 IPA、AAB 用，其它包用 Google 测试广告位）。界面按 `hasCapability('ads')` 决定入口在不在、按 `adsAvailable()` 决定能不能点。金币按「不看广告不够用，看广告加倍」设计。
 12. **语言**：App 带 12 种（英、简中、繁中、日、韩、德、法、西、葡（巴西）、意、俄、土耳其），见 `game.json` 的 `languages.app`。**每种语言按当地休闲游戏的说法写，不直译**；字号不缩，放不下就改短（`docs/10` 第 8 节）。
 13. **界面按 `docs/11-界面与美术标准.md` 做**（用户 2026-12-01：底座布局太普通，本作参照优秀竞品重定布局、质感和流程）：局内、首页、商城、结算、失败弹窗的版式以 docs/11 为准，和 docs/09 冲突时听 docs/11；docs/11 以外的大改版仍先问用户。
 14. **测试与 CI 从简**：只给 `core/` 的规则、关卡生成、外围系统、玩法块的规则层、导入工具和配置对齐写测试（`client/tests/`）；界面、服务、平台层不写单测。CI 只有一条 PR 流水线，三分钟内。

@@ -41,10 +41,10 @@ describe('内购商品表', () => {
     }
   });
 
-  it('首版只卖去广告（CLAUDE.md 第 11 条）', () => {
+  it('首版只做广告收益，一件都不卖（用户 2026-12-02，docs/01 4.23）', () => {
     assert.deepEqual(
-      CFG.offers.filter((o) => o.live).map((o) => o.kind),
-      ['noads'],
+      CFG.offers.filter((o) => o.live).map((o) => o.id),
+      [],
     );
   });
 });

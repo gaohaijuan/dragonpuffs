@@ -31,7 +31,7 @@ export class PlatformDebug extends PlatformBase {
    */
   private cloud: '' | 'on' | 'fail' = '';
   /**
-   * 模拟商店：开发版默认有（看商城、礼包的版式，买了直接成功、不花钱）；地址栏 ?iap=0 关掉（看没有内购的版本），
+   * 模拟商店：开发版默认有（看商城、礼包的版式，买了直接成功、不花钱），game.json 关了内购就没有；地址栏 ?iap=0 关掉、?iap=1 强开，
    * ?iap=cancel / ?iap=fail 模拟玩家取消、付款失败。网页正式包没有内购
    */
   private iap: '' | 'on' | 'cancel' | 'fail' = '';
@@ -49,7 +49,9 @@ export class PlatformDebug extends PlatformBase {
     this.email = cfg.contactEmail ?? '';
     this.storeUrl = cfg.store?.android || cfg.store?.ios || '';
     const iq = this.launchQuery().iap;
-    this.iap = !this.isDevBuild() || iq === '0' ? '' : iq === 'cancel' ? 'cancel' : iq === 'fail' ? 'fail' : 'on';
+    // game.json 的 iap.enabled = false（首版只做广告）时开发版也照它不卖东西，?iap=1 强开看版式
+    const off = !this.isDevBuild() || iq === '0' || (cfg.iap === false && !iq);
+    this.iap = off ? '' : iq === 'cancel' ? 'cancel' : iq === 'fail' ? 'fail' : 'on';
     const c = this.launchQuery().cloud;
     this.cloud = !this.isDevBuild() ? '' : c === '1' ? 'on' : c === 'fail' ? 'fail' : '';
   }

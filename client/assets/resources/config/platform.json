@@ -1,19 +1,19 @@
 {
   "name": {
-    "en": "Dragon Puffs",
+    "en": "Dragon Loot",
     "zh_CN": "喷喷小龙",
     "zh_TW": "噴噴小龍",
-    "ja": "ドラゴンパフ",
-    "ko": "드래곤 퍼프",
-    "de": "Dragon Puffs",
-    "fr": "Dragon Puffs",
-    "es": "Dragon Puffs",
-    "pt": "Dragon Puffs",
-    "it": "Dragon Puffs",
-    "ru": "Dragon Puffs",
-    "tr": "Dragon Puffs"
+    "ja": "Dragon Loot",
+    "ko": "Dragon Loot",
+    "de": "Dragon Loot",
+    "fr": "Dragon Loot",
+    "es": "Dragon Loot",
+    "pt": "Dragon Loot",
+    "it": "Dragon Loot",
+    "ru": "Dragon Loot",
+    "tr": "Dragon Loot"
   },
-  "version": "3.0.0",
+  "version": "1.0.0",
   "languages": {
     "app": [
       "en",
@@ -67,5 +67,5 @@
     "android": false,
     "wechat": ""
   },
-  "iap": true
+  "iap": false
 }

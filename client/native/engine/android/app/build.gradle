@@ -30,7 +30,7 @@ def GAME_ADS = true
 def GAME_CLOUD = false
 // 带不带 Play 结算库（内购，docs/01 4.22）：tools/native/apply.mjs 按 game.json 的 iap.enabled 改写。
 // 关掉时不依赖结算库，GameBilling 用 iap/off 里的空实现
-def GAME_IAP = true
+def GAME_IAP = false
 // Windows 候选包在构建后单独签名；即使本机或 Cocos 配了发布签名，也跳过它。
 def gameReleaseSigning = !providers.gradleProperty("gameUnsigned").getOrElse("false").toBoolean() && project.hasProperty("RELEASE_STORE_FILE")
 
@@ -54,7 +54,7 @@ android {
         minSdkVersion PROP_MIN_SDK_VERSION
         targetSdkVersion PROP_TARGET_SDK_VERSION
         versionCode 1
-        versionName "3.0.0"
+        versionName "1.0.0"
 
         externalNativeBuild {
             cmake {

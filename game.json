@@ -1,19 +1,19 @@
 {
-  "_comment": "游戏的身份信息（docs/10-开发底座.md 第 3 节、docs/new-game.md 第 1 步）。代号和名字已经换成本作的（喷喷小龙 / Dragon Puffs，暂定名，改名时连存档前缀一起改）；包名、广告位、法律网址还是底座的占位，上架准备时再定。改了这里跑 ./run.sh native-apply。打包前 tools/native/apply.mjs 按它改写各平台的构建配置和原生工程",
+  "_comment": "游戏的身份信息（docs/10-开发底座.md 第 3 节、docs/new-game.md 第 1 步）。名字 2026-12-02 定：英文品牌 Dragon Loot（中文喷喷小龙，docs/store/naming.md）；代号 dragonpuffs 不跟名字走（包名、存档前缀用代号，不再改）。version 从 1.0.0 起，每处理一个问题末位 +1（x.y.9 之后是 x.(y+1).0，docs/10 第 3 节）；包名、广告位、法律网址还是底座的占位，上架准备时再定。改了这里跑 ./run.sh native-apply。打包前 tools/native/apply.mjs 按它改写各平台的构建配置和原生工程",
   "codeName": "dragonpuffs",
   "name": {
-    "en": "Dragon Puffs",
+    "en": "Dragon Loot",
     "zh_CN": "喷喷小龙",
     "zh_TW": "噴噴小龍",
-    "ja": "ドラゴンパフ",
-    "ko": "드래곤 퍼프",
-    "de": "Dragon Puffs",
-    "fr": "Dragon Puffs",
-    "es": "Dragon Puffs",
-    "pt": "Dragon Puffs",
-    "it": "Dragon Puffs",
-    "ru": "Dragon Puffs",
-    "tr": "Dragon Puffs"
+    "ja": "Dragon Loot",
+    "ko": "Dragon Loot",
+    "de": "Dragon Loot",
+    "fr": "Dragon Loot",
+    "es": "Dragon Loot",
+    "pt": "Dragon Loot",
+    "it": "Dragon Loot",
+    "ru": "Dragon Loot",
+    "tr": "Dragon Loot"
   },
   "languages": {
     "_comment": "各端带哪些语言；第一个是认不出系统语言时的默认语言。加语言见 docs/10 第 8 节",
@@ -36,7 +36,7 @@
       "en"
     ]
   },
-  "version": "3.0.0",
+  "version": "1.0.0",
   "build": 1,
   "ios": {
     "bundleId": "com.tengdagames.placeholder",
@@ -92,8 +92,8 @@
   "levelLab": false,
   "_levelLabComment": "旧的难度调试页已去掉（v3 用 ./run.sh level-pick 和 game-tuner），保留字段只为兼容打包脚本",
   "iap": {
-    "_comment": "内购总开关（docs/01 4.22、docs/06）：true = iOS（StoreKit）、Android（Play 结算库 8）能买商品（config/offers.json 里 live 的）；false = 不链结算库，商店只剩看广告领的。商品 ID 在两端商店后台建，和 offers.json 的 id 一致，一经上线不改",
-    "enabled": true
+    "_comment": "内购总开关（docs/01 4.22、docs/06）：true = iOS（StoreKit）、Android（Play 结算库 8）能买商品（config/offers.json 里 live 的）；false = 不链结算库，商店只剩看广告领的。商品 ID 在两端商店后台建，和 offers.json 的 id 一致，一经上线不改。首版只做广告收益（用户 2026-12-02），关掉；后续更新开「免广告特权」、新手礼包时再打开",
+    "enabled": false
   },
   "ads": {
     "_comment": "默认只用激励视频（基线第 31 条）。ios/android 是 AdMob 真实广告位，只有上架包（IPA、AAB）用；底座里是 Google 官方测试广告位（占位）",
