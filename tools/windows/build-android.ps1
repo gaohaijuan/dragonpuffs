@@ -217,7 +217,13 @@ try {
     [string[]]$target = if ($Mode -eq 'qa') { @('assembleDebug', '-PgameQa=true') } else { 'bundleRelease' }
     Push-Location -LiteralPath $proj
     try {
-        & .\gradlew.bat @target '-PgameUnsigned=true' '--console=plain' '--no-daemon' "--max-workers=$workers"
+        # Gradle / javac 会往 stderr 写警告（如「某些输入文件使用了已过时的 API」）。PowerShell 5 在 Stop 模式且输出被重定向时
+        # 会把每行 stderr 当成致命错误、整条命令直接中断（2026-12-03 1.4.3 实测；javac 有缓存时不出警告，所以以前没碰到）。
+        # 这里临时改成 Continue、把 stderr 并进普通输出，成败只看退出码
+        $prevEap = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try { & .\gradlew.bat @target '-PgameUnsigned=true' '--console=plain' '--no-daemon' "--max-workers=$workers" 2>&1 | ForEach-Object { "$_" } }
+        finally { $ErrorActionPreference = $prevEap }
         if ($LASTEXITCODE -ne 0) { throw "Gradle $target 失败，退出码 $LASTEXITCODE" }
     } finally { Pop-Location }
 
