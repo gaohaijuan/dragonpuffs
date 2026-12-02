@@ -604,6 +604,8 @@ function revivePopup(g: PlayPage): void {
         return;
       }
       if (!spend(price)) return;
+      // spend 只查够不够、不扣钱（道具、生命的扣款在 core 里），复活没有 core 函数，在这里扣
+      App.save.data.coins -= price;
       App.save.write();
       done('coins');
     },
