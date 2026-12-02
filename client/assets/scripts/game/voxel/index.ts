@@ -13,7 +13,7 @@ import { statueHero } from './view/hero';
 
 /** 首页主视觉（docs/11 第 5 节）：下一关的雕像在中间慢慢转；没给关卡号时退回几个单位排两排 */
 function homeHero(parent: Node, w: number, h: number, level?: number): Node {
-  if (level !== undefined) return statueHero(parent, w, h, level);
+  if (level !== undefined) return statueHero(parent, w, h, level, 0.9, 'duo');
   const root = box('hero', parent, w, h);
   const s = Math.min(w / 3.6, h / 2.6);
   const rows = [

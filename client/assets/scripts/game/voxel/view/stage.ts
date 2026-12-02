@@ -2,7 +2,7 @@
 // 全部程序画：竖向渐变用运行时生成的一张小贴图拉伸（不占包体）。
 import { Color, Node, Sprite, SpriteFrame, Texture2D } from 'cc';
 import type { LevelKind } from '../../../core/gameplay';
-import { at, box, img, lazyImg, opacity, rounded, text } from '../../../ui/kit';
+import { at, box, img, lazyImg, opacity, plate, text } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 
 /** 三种关卡的背景色（上、下）：普通深紫灰，难关偏红，超难偏紫（docs/11 第 2 节） */
@@ -116,12 +116,12 @@ export function paintPad(n: Node, s: number, state: PadState): void {
   const art = state === 'warn' ? 'a/perch_warning' : state === 'locked' ? 'a/perch_locked' : 'a/perch_open';
   img(n, art, s * 1.06, s * 0.95, 'rim');
   if (state === 'locked') {
-    // 锁着的位就是「看广告 +1」的入口（docs/01 1.6）：一颗黄色小药丸，视频图标 + 「+1」
-    const pill = rounded(n, s * 0.78, s * 0.36, s * 0.18, new Color(255, 200, 40, 255), 235, 'pill');
-    pill.setPosition(0, -s * 0.02, 0);
-    const ic = img(pill, 'kit/ic_video', s * 0.2, s * 0.2, 'video');
-    at(ic, -s * 0.17, 0);
-    const l = text(pill, '+1', Math.round(s * 0.2), { color: new Color(255, 255, 255, 255), outline: new Color(150, 80, 0, 255), outlineWidth: 3 });
-    at(l.node, s * 0.1, 0);
+    // 锁着的位就是「看广告 +1」的入口（docs/01 1.6）：凹槽里一个彩色视频图标，下沿压一块黄色「+1」小牌（都收在格子里，不出界）
+    const ic = img(n, 'a/icon_video', s * 0.46, s * 0.34, 'video');
+    at(ic, 0, s * 0.1);
+    const pill = plate(n, 'a/btn_yellow', s * 0.66, s * 0.3, 'pill');
+    at(pill, 0, -s * 0.27);
+    const l = text(pill, '+1', Math.round(s * 0.22), { color: new Color(255, 255, 255, 255), outline: new Color(180, 90, 0, 255), outlineWidth: 3 });
+    at(l.node, 0, 1);
   }
 }

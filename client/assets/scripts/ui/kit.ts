@@ -571,7 +571,8 @@ export function resizePlate(n: Node, w: number, h: number): void {
     let skinW = w / k + l + r;
     let skinH = f.originalSize.height;
     // 窄到放不下左右两个圆头（方形的图标键）：缩小到圆头刚好放下，竖向拉中间那段，变成圆角方块（要 .meta 有上下边距）
-    const need = f.insetLeft + f.insetRight + 6;
+    // 中间段留宽一点（太窄时左右两块圆头的接缝会露出一道竖线）
+    const need = (f.insetLeft + f.insetRight) * 1.35;
     if (skinW < need && f.insetTop + f.insetBottom > 0) {
       k = w / (need - l - r);
       skinW = need;

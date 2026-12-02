@@ -17,7 +17,7 @@ import { now } from '../services/clock';
 import * as fx from '../ui/fx';
 import { gameplay, type GameHost, type GameView } from '../ui/gameHost';
 import { language, tr } from '../ui/i18n';
-import { artNumber, at, blockInput, box, capsule, COLOR, fit, fmtCoins, fxImg, img, lazyImg, onTap, opacity, plate, recycleFx, resizePlate, rounded, text, textWidth, tint, keyButton, COINS_SHOWN_MAX, type Capsule } from '../ui/kit';
+import { artNumber, at, blockInput, box, capsule, COLOR, fit, fmtCoins, fxImg, img, lazyImg, onTap, opacity, plate, recycleFx, resizePlate, text, textWidth, tint, keyButton, COINS_SHOWN_MAX, type Capsule } from '../ui/kit';
 import { KIND_STYLE, kindBanner, kindTag, levelKind, potsOf } from '../ui/levelKind';
 import { onTick, slideIn, toLocal, worldOf } from '../ui/motion';
 import { popupCount } from '../ui/popup';
@@ -26,7 +26,7 @@ import { boardFrames, gameFrames, loadFrames, missingFrames } from '../ui/res';
 import { Screen } from '../ui/screen';
 import { Page, ui } from '../ui/shell';
 import { SPEED_H, SpeedKey, speedPopup } from '../ui/speedKey';
-import { btnColor, btnDepth, pal } from '../ui/theme';
+import { btnDepth, pal } from '../ui/theme';
 import type { ButtonColor } from '../core/theme';
 import * as Flow from './flow';
 
@@ -41,7 +41,7 @@ export interface PlayArg {
   resume?: boolean;
 }
 
-const SKILL_S = 120;
+const SKILL_S = 148;
 /** 道具键底座的颜色（art/briefs/ui_restore_standard.md：点名蓝、洗牌紫、加栖位绿） */
 const SKILL_BASE: Record<string, string> = { pick: 'blue', shuffle: 'purple', bay: 'green' };
 const SKILL_GAP = 30;
@@ -334,7 +334,7 @@ export class PlayPage extends Page implements GameHost {
     at(keyButton(this.hud, 'blue', 'kit/ic_gear', key, () => Flow.pause(this)), gearX, hudY);
     this.speedAt = { x: gearX, y: hudY - key / 2 - 22 - SPEED_H / 2 };
     const capH = Screen.cap ? Screen.headH : 62;
-    this.coinsCap = capsule(this.hud, Math.round((196 * capH) / 66), capH, 'icon/coin', fmtCoins(App.save.data.coins), Math.round((34 * capH) / 66), 'skin/f_hud', String(COINS_SHOWN_MAX));
+    this.coinsCap = capsule(this.hud, Math.round((196 * capH) / 66), capH, 'icon/coin', fmtCoins(App.save.data.coins), Math.round((34 * capH) / 66), 'a/hud_counter', String(COINS_SHOWN_MAX));
     const cw0 = (this.coinsCap.node.getComponent(UITransform) as UITransform).width;
     if (Screen.cap) {
       const coinsX0 = gearX + key / 2 + 10;
@@ -389,13 +389,14 @@ export class PlayPage extends Page implements GameHost {
 
     // ---- 道具栏（docs/11 第 2 节）：底部一条浅色带，圆形道具键半个压在带子上沿，不写道具名
     const bandH = Math.round(SKILL_S * 0.62) + (Screen.safeBottom > 0 ? Screen.safeBottom : 10);
-    const skillY = Screen.bottom + bandH - 8;
+    // 定稿：三个道具键中心约在屏高 89%
+    const skillY = Screen.bottom + Math.max(bandH - 8, Screen.H * 0.11);
     const ids = mod.skills.map((s) => s.id).filter((sid) => Skills.ids(App.config.eco).includes(sid));
     let tray: Node | null = null;
     if (ids.length > 0) {
-      tray = tint(this.hud, Screen.W, bandH, pal('panel'), 'tray');
+      // 定稿里道具键直接浮在背景上，不垫浅色带
+      tray = box('tray', this.hud, Screen.W, bandH);
       at(tray, 0, Screen.bottom + bandH / 2);
-      opacity(tray).opacity = 70;
       const gap = Math.min(SKILL_GAP + 16, (Screen.W - 40 - ids.length * SKILL_S) / Math.max(1, ids.length - 1));
       ids.forEach((sid, i) => this.buildSkill(sid, (i - (ids.length - 1) / 2) * (SKILL_S + gap), skillY));
     }
@@ -496,9 +497,8 @@ export class PlayPage extends Page implements GameHost {
     const h = 72;
     const pill = box('levelPill', this.hud, w, h);
     at(pill, 0, hudY);
-    rounded(pill, w, h, h * 0.42, btnDepth(color), 255, 'lip').setPosition(0, -5, 0);
-    rounded(pill, w, h - 8, (h - 8) * 0.42, btnColor(color), 255, 'face').setPosition(0, 1, 0);
-    rounded(pill, w - 28, (h - 8) * 0.4, (h - 8) * 0.2, COLOR.white, 70, 'shine').setPosition(0, h * 0.17, 0);
+    // 界面 A 定稿：深蓝果冻关号牌（困难红、超难紫）
+    plate(pill, color === 'purple' ? 'a/level_violet' : color === 'red' ? 'a/level_red' : 'a/level_blue', w, h, 'plate');
     const lv = text(pill, name, 34, { color: COLOR.white, outline: btnDepth(color), outlineWidth: 4 });
     at(lv.node, 0, 2);
     fit(lv, w - 30, 34, 22);

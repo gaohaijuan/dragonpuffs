@@ -154,7 +154,7 @@ export class HomePage extends Page {
     const heroTop = below - 10;
     const heroBot = btnY + START_H / 2 + 30;
     // 定稿：宝箱和小龙约占屏宽 52%，两侧泡泡压一点它的边
-    const heroW = Math.max(Screen.W - 2 * (ENTRY_MARGIN + LABEL_W) + 40, Screen.W * 0.52);
+    const heroW = Screen.W * 0.64;
     this.heroBox = { x: 0, y: (heroTop + heroBot) / 2, w: heroW, h: Math.max(160, heroTop - heroBot) };
     // 「开始」：全屏唯一的主按钮，平面绿色大按钮，两行字。
     // 「设置 · 开始 · 选关」三个对称排，开始窄一点（原来只有微信小游戏这样；2026-11-30 用户说主页底部不对称，App 也改成这样，顶栏不再放设置键）

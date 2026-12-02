@@ -3,7 +3,7 @@
 // 丝带标题落下 → 星星依次点亮 → 奖励条滑上来、金币滚动 → 按钮升起。点任意处跳到最终状态；常驻彩屑雨。
 // 换成通用的部分：花 → 玩法块给的图（WinData.items）；木牌 → 主题的丝带（skin/f_ribbon）；花环图 → icon/wreath（./run.sh theme 程序画）。
 // 三颗星按成绩亮（docs/01）：一个道具都没用三颗；没拿到的星位留着、是灰的。第一次三星在奖励条里多一格。
-import { Color, Label, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
+import { Color, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
 import * as Chapters from '../core/meta/chapters';
 import * as Meta from '../core/meta/meta';
 import * as Settle from '../core/meta/settle';
@@ -186,9 +186,9 @@ export class ResultPage extends Page {
     });
 
     // 木牌标题
-    const plaque = plate(c, 'skin/f_ribbon', plaqueW, plaqueH * 0.62, 'plaque');
+    const plaque = plate(c, 'a/ribbon_red', plaqueW, plaqueH * 0.62, 'plaque');
     at(plaque, 0, plaqueY);
-    const title = text(plaque, tr('WIN_TITLE'), 56, { color: COLOR.cream, outline: COLOR.navy, outlineWidth: 6 });
+    const title = text(plaque, tr('WIN_TITLE'), 56, { color: COLOR.white, outline: hex('#8A0D1E'), outlineWidth: 6 });
     at(title.node, 0, 6);
     fit(title, plaqueW * 0.66, 56, 34);
     const lv = text(plaque, tr('UI_LEVEL', d.level), 26, { color: COLOR.white, outline: COLOR.navy, outlineWidth: 4 });
@@ -216,11 +216,11 @@ export class ResultPage extends Page {
     opacity(note.node).opacity = 0;
 
     // 奖励条：金币、宝箱开出的、首次三星、卡（图标 + 数字）
-    const pill = slice(c, 'kit/round_white', 640, 140, 'rewards');
-    for (const sp of pill.getComponentsInChildren(Sprite)) sp.color = hex('#FFF8E8');
+    // 定稿 ui_page_result.png：深蓝紫果冻条、白字（字色跟着部件走）
+    const pill = plate(c, 'a/level_blue', 640, 130, 'rewards');
     at(pill, 0, pillY);
     const coinCell = box('coins', pill, 260, 130);
-    const coinLabel = text(coinCell, `+${r.coins + extraCoins}`, 48, { align: 'left', color: BROWN, outline: null });
+    const coinLabel = text(coinCell, `+${r.coins + extraCoins}`, 48, { align: 'left', color: COLOR.white, outline: hex('#14287A'), outlineWidth: 4 });
     const coinW = 84 + 12 + Math.max(60, textWidth(coinLabel)) + 12;
     coinLabel.string = '+0';
     (coinCell.getComponent(UITransform) as UITransform).setContentSize(coinW, 130);
@@ -262,20 +262,12 @@ export class ResultPage extends Page {
       coinCell.active = false;
       const noReward = box('note', pill, 10, 130);
       const maxW = extras.length > 0 ? 600 - extras.length * 116 : 580;
-      const l = text(noReward, tr('UI_REPLAY_NO_REWARD'), 30, { color: BROWN, outline: null });
+      const l = text(noReward, tr('UI_REPLAY_NO_REWARD'), 30, { color: COLOR.white, outline: hex('#14287A'), outlineWidth: 3 });
       fit(l, maxW, 30, 20);
       firstW = Math.min(maxW, textWidth(l)) + 20;
       first = noReward;
     }
-    // 奖励格里的数字：奶白底上用深棕字（prizeCell 默认是白字描边，看不清）；首次三星那行小金字保留
-    for (const e of extras) {
-      for (const l of e.getComponentsInChildren(Label)) {
-        if (l.color.equals(COLOR.yellow)) continue;
-        l.color = BROWN;
-        l.enableOutline = false;
-        l.enableShadow = false;
-      }
-    }
+    // 奖励格里的数字：深蓝紫条上用 prizeCell 默认的白字描边
     const cells = [first, ...extras];
     const widths = cells.map((_n, i) => (i === 0 ? firstW : 116));
     const total = widths.reduce((a, b) => a + b, 0);

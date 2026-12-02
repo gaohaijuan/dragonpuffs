@@ -69,7 +69,7 @@ export function pageHead(parent: Node, title: string, o: { onBack?: () => void; 
   }
   if (!o.coins) return null;
   // 宽度按「9999」定（宽度自适应，右边别空一大截；数字多少条都一样宽，不跳）
-  const c = capsule(parent, COINS_W, COINS_H, 'icon/coin', fmtCoins(App.save.data.coins), 30, 'skin/f_hud', String(COINS_SHOWN_MAX));
+  const c = capsule(parent, COINS_W, COINS_H, 'icon/coin', fmtCoins(App.save.data.coins), 30, 'a/hud_counter', String(COINS_SHOWN_MAX));
   const cw = (c.node.getComponent(UITransform) as UITransform).width;
   at(c.node, Screen.W / 2 - 24 - cw / 2, Screen.cap ? coinsRowY() : y);
   return c;

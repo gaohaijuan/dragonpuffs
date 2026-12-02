@@ -20,7 +20,7 @@ const PITCH = 22;
  * @param levelId 第几关（按关卡总数夹住）
  * @param fill 雕像（转起来最宽处、连同俯视看到的顶面）占 min(w, h) 的比例
  */
-export function statueHero(parent: Node, w: number, h: number, levelId: number, fill = 0.92, crew = false): Node {
+export function statueHero(parent: Node, w: number, h: number, levelId: number, fill = 0.92, crew: boolean | 'duo' = false): Node {
   const root = box('statue', parent, w, h);
   const side = Math.min(w, h);
   const halo = img(root, 'kit/fx_glow', side * 1.5, side * 1.5, 'halo');
@@ -61,9 +61,27 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
       .repeatForever()
       .start();
     fx.bob(m.node, 6, 3.2, 0);
-    if (crew) crewFlyIn(root, level, side, -foot);
+    if (crew === 'duo') homeDuo(root, level, side, -foot);
+    else if (crew) crewFlyIn(root, level, side, -foot);
   });
   return root;
+}
+
+/**
+ * 首页（定稿 ui_page_home_launch.png）：下一关最先出场的两种颜色的小龙坐在雕像脚下，挡住雕像底边一点，轻轻上下晃、隔一会蹦一下
+ */
+function homeDuo(root: Node, level: VoxelLevel, side: number, footY: number): void {
+  const colors: number[] = [];
+  for (const u of level.queue) if (!colors.includes(u.color)) colors.push(u.color);
+  const duo = colors.slice(0, 2).filter((c) => hasFrame(unitFrame(c)));
+  const s = side * 0.4;
+  duo.forEach((c, i) => {
+    const x = (duo.length === 1 ? 0 : i === 0 ? -1 : 1) * s * 0.56;
+    const u = img(root, unitFrame(c), s, s, 'duo');
+    at(u, x, footY + s * 0.12);
+    fx.popIn(u, 0.25 + i * 0.1, 0.4);
+    fx.delay(u, 0.7, () => u.isValid && fx.bob(u, s * 0.035, 2.2, i * 0.9));
+  });
 }
 
 /**
