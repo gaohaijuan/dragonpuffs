@@ -494,10 +494,7 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75,
-      "bury": 0.6,
-      "deal": 0,
-      "cap": 22
+      "pass": 0.75
     },
     {
       "id": 42,
@@ -530,10 +527,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4,
-      "cap": 19,
-      "bury": 0.9,
-      "deal": 1
+      "pass": 0.4
     },
     {
       "id": 45,
@@ -554,10 +548,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65,
-      "cap": 26,
-      "bury": 0.9,
-      "deal": 1
+      "pass": 0.65
     },
     {
       "id": 47,
@@ -578,10 +569,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4,
-      "bury": 0.9,
-      "deal": 0,
-      "cap": 22
+      "pass": 0.4
     },
     {
       "id": 49,
@@ -602,10 +590,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65,
-      "cap": 60,
-      "bury": 0.6,
-      "deal": 0
+      "pass": 0.65
     },
     {
       "id": 51,
@@ -626,10 +611,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4,
-      "bury": 0.9,
-      "deal": 2,
-      "cap": 54
+      "pass": 0.4
     },
     {
       "id": 53,
@@ -650,10 +632,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65,
-      "bury": 0.9,
-      "deal": 1,
-      "cap": 48
+      "pass": 0.65
     },
     {
       "id": 55,
@@ -674,10 +653,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4,
-      "bury": 0.6,
-      "deal": 1,
-      "cap": 60
+      "pass": 0.4
     },
     {
       "id": 57,
@@ -698,10 +674,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65,
-      "cap": 48,
-      "bury": 0.6,
-      "deal": 0
+      "pass": 0.65
     },
     {
       "id": 59,
@@ -722,10 +695,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.3,
-      "bury": 0.6,
-      "deal": 1,
-      "cap": 38
+      "pass": 0.3
     },
     {
       "id": 61,
@@ -758,10 +728,7 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75,
-      "bury": 0.6,
-      "deal": 4,
-      "cap": 48
+      "pass": 0.75
     },
     {
       "id": 64,
@@ -782,10 +749,7 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75,
-      "bury": 0,
-      "deal": 0,
-      "cap": 60
+      "pass": 0.75
     },
     {
       "id": 66,
@@ -818,10 +782,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4,
-      "cap": 32,
-      "bury": 0.9,
-      "deal": 1
+      "pass": 0.4
     },
     {
       "id": 69,
@@ -866,10 +827,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4,
-      "cap": 34,
-      "bury": 0.6,
-      "deal": 2
+      "pass": 0.4
     },
     {
       "id": 73,
@@ -926,10 +884,7 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75,
-      "bury": 0.6,
-      "deal": 1,
-      "cap": 48
+      "pass": 0.75
     },
     {
       "id": 78,
@@ -962,10 +917,7 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.3,
-      "bury": 0.6,
-      "deal": 1,
-      "cap": 60
+      "pass": 0.3
     },
     {
       "id": 81,
@@ -1398,6 +1350,123 @@
       "bury": 0.6,
       "deal": 0,
       "cap": 60
+    },
+    {
+      "id": 117,
+      "kind": "normal",
+      "cols": 4,
+      "bays": 4,
+      "merge": true,
+      "minAmmo": 6,
+      "pass": 0.75
+    },
+    {
+      "id": 118,
+      "kind": "normal",
+      "cols": 5,
+      "bays": 4,
+      "merge": false,
+      "minAmmo": 6,
+      "pass": 0.65
+    },
+    {
+      "id": 119,
+      "kind": "normal",
+      "cols": 4,
+      "bays": 4,
+      "merge": true,
+      "minAmmo": 6,
+      "pass": 0.75
+    },
+    {
+      "id": 120,
+      "kind": "boss",
+      "cols": 5,
+      "bays": 4,
+      "merge": false,
+      "minAmmo": 6,
+      "pass": 0.3
+    },
+    {
+      "id": 121,
+      "kind": "normal",
+      "cols": 4,
+      "bays": 4,
+      "merge": true,
+      "minAmmo": 6,
+      "pass": 0.75
+    },
+    {
+      "id": 122,
+      "kind": "normal",
+      "cols": 5,
+      "bays": 4,
+      "merge": false,
+      "minAmmo": 6,
+      "pass": 0.65
+    },
+    {
+      "id": 123,
+      "kind": "normal",
+      "cols": 4,
+      "bays": 4,
+      "merge": true,
+      "minAmmo": 6,
+      "pass": 0.75
+    },
+    {
+      "id": 124,
+      "kind": "hard",
+      "cols": 5,
+      "bays": 4,
+      "merge": false,
+      "minAmmo": 6,
+      "pass": 0.4
+    },
+    {
+      "id": 125,
+      "kind": "normal",
+      "cols": 4,
+      "bays": 4,
+      "merge": true,
+      "minAmmo": 6,
+      "pass": 0.75
+    },
+    {
+      "id": 126,
+      "kind": "normal",
+      "cols": 5,
+      "bays": 4,
+      "merge": false,
+      "minAmmo": 6,
+      "pass": 0.65
+    },
+    {
+      "id": 127,
+      "kind": "normal",
+      "cols": 4,
+      "bays": 4,
+      "merge": true,
+      "minAmmo": 6,
+      "pass": 0.75
+    },
+    {
+      "id": 128,
+      "kind": "hard",
+      "cols": 5,
+      "bays": 4,
+      "merge": false,
+      "minAmmo": 6,
+      "pass": 0.4
+    },
+    {
+      "id": 129,
+      "kind": "normal",
+      "cols": 4,
+      "bays": 4,
+      "merge": true,
+      "minAmmo": 6,
+      "pass": 0.75
     }
   ]
 }

@@ -823,18 +823,30 @@ const BASE: Record<number, () => ModelSpec> = {
   38: mushrooms,
   39: cottage,
   40: theme('spell_book', 16, '魔法书 Spell Book'),
-  41: hedgehog,
+  41: theme('gem_drop', 16, '紫水晶水滴 Amethyst Drop'),
   42: bee,
   43: taco,
-  44: cocoa,
+  44: theme('emerald_cushion', 16, '方形祖母绿 Emerald'),
   45: island,
-  46: koi,
+  46: theme('amulet', 16, '护身符 Amulet'),
   47: ufo,
-  48: unicorn,
+  48: theme('hourglass', 16, '沙漏 Hourglass'),
   49: bonsai,
-  50: train,
-  // 第 51–100 关在 models51.ts
+  50: theme('perfume_bottle', 16, '香水瓶 Perfume'),
+  // 第 51–100 关在 models51.ts；下面几关换成主题造型（第 02、03 批，2026-12-02）
   ...BASE51,
+  52: theme('treasure_map', 16, '藏宝图 Treasure Map'),
+  54: theme('gem_star', 16, '星形黄玉 Star Topaz'),
+  56: theme('crystal_lantern', 16, '水晶灯笼 Crystal Lantern'),
+  58: theme('wizard_hat', 16, '巫师帽 Wizard Hat'),
+  60: theme('rainbow_gem', 20, '彩虹宝石 Rainbow Gem'),
+  // 63 原来的铃铛、65 鸟窝（窝里三颗蛋，和局内点的龙蛋混）、77 皇冠（和第 12 关重复）直接换掉，不挪
+  63: theme('golden_bell', 16, '金铃铛 Golden Bell'),
+  65: theme('trophy_gold', 16, '金奖杯 Gold Trophy'),
+  68: theme('pearl_shell', 16, '珍珠贝 Pearl Shell'),
+  72: theme('magic_mirror', 16, '魔镜 Magic Mirror'),
+  77: theme('gold_bars', 16, '金条堆 Gold Bars'),
+  80: theme('jewelry_box', 20, '首饰盒 Jewelry Box'),
   // 主题造型第 01 批换下来的（原第 3–39 关），2026-12-02
   101: duckling,
   102: cupcake,
@@ -852,20 +864,34 @@ const BASE: Record<number, () => ModelSpec> = {
   114: ladybug,
   115: pineapple,
   116: parfait,
+  // 主题造型第 02、03 批换下来的（原第 41–72 关），2026-12-02；深的放难关号（120 超难、124、128 难）
+  117: hedgehog,
+  118: cocoa,
+  119: koi,
+  120: BASE51[60],
+  121: train,
+  122: BASE51[52],
+  123: BASE51[54],
+  124: unicorn,
+  125: BASE51[58],
+  126: BASE51[68],
+  127: BASE51[72],
+  128: BASE51[56],
+  129: BASE51[80],
 };
 
 /**
  * 每关雕像至少要有几成藏色（只在里面的颜色；docs/01 第 2.3 节：难度主要靠它）：第 8 关起普通关 35%、难关 50%、超难 55%；
  * 不够的按 deepen 把里面换成表面没有的颜色。难关 / 超难关号和 gen.json 一致（4 的倍数里的难关、20 的倍数超难）
  */
-const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48, 52, 56, 64, 68, 72, 76, 84, 88, 92, 96, 104, 108, 112, 116]);
+const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48, 52, 56, 64, 68, 72, 76, 84, 88, 92, 96, 104, 108, 112, 116, 124, 128]);
 /**
  * 浅雕像（最深只有 3 层，藏色一剥就露，怎么排队都 100% 过）放进第 41 关以后的普通关时加厚一圈（shapes.ts 的 thicken）。
  * 前面的浅雕像放在放松关（目标 ≥ 80%）不加厚；2026-12-02 换位：25↔27、33↔34、37↔42（深的进中等关、浅的进放松关）
  */
 // 第 101 关起挪过来的都是前期的浅雕像，一律加厚；2026-12-02 主题造型接进前 40 关后，挪到第 25、29、31、33、38 关的浅雕像（机器人、帆船、猫头鹰、金钥匙、蘑菇丛）随手玩 100%，也加厚
-const THICK = new Set([25, 29, 31, 33, 38, 43, 45, 46, 47, 49, 50, 80, ...Array.from({ length: 16 }, (_v, i) => 101 + i)]);
-const BOSS = new Set([20, 40, 60, 80, 100]);
+const THICK = new Set([25, 29, 31, 33, 38, 43, 45, 47, 49, 119, 121, 129, ...Array.from({ length: 16 }, (_v, i) => 101 + i)]);
+const BOSS = new Set([20, 40, 60, 80, 100, 120]);
 export function hiddenMin(id: number): number {
   if (id < 8) return 0;
   return BOSS.has(id) ? 0.55 : HARD.has(id) ? 0.5 : 0.35;
