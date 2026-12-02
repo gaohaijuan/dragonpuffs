@@ -5,7 +5,7 @@
 import { Color, EventTouch, Label, Node, Tween, UITransform, Vec3, tween } from 'cc';
 import type { BotSkill, GameEvent, RoundResult, RoundStatus } from '../../../core/gameplay';
 import * as E from '../../../core/fx/easing';
-import { feedback, sound } from '../../../ui/feedback';
+import { feedback, haptic, sound } from '../../../ui/feedback';
 import * as fx from '../../../ui/fx';
 import type { GameHost, GameView, GoalView } from '../../../ui/gameHost';
 import { at, box, img, onTap, opacity, rounded, text } from '../../../ui/kit';
@@ -206,6 +206,7 @@ export class VoxelField implements GameView {
   private buildBays(pop: boolean): void {
     const n = this.s.bays.length;
     const had = this.openPads;
+    this.stopWarn();
     for (const p of this.pads) p.destroy();
     this.pads = [];
     for (let b = 0; b < MAX_BAYS; b++) {
@@ -424,6 +425,48 @@ export class VoxelField implements GameView {
           break;
       }
     }
+    this.updateWarn();
+  }
+
+  /** 正在红闪的那个空栖位（-1 = 没有） */
+  private warned = -1;
+
+  /**
+   * 快满预警（docs/11 第 3 节）：只剩 1 个空栖位、栖位上的龙在这个角度都收不到时，那个空位红色呼吸（0.4 秒变淡、0.4 秒回来），
+   * 告诉玩家「再放错一个就卡住」。做法照竞品 Hungry Birds（slots.ts warn）
+   */
+  private updateWarn(): void {
+    const free: number[] = [];
+    this.s.bays.forEach((u, b) => {
+      if (!u) free.push(b);
+    });
+    const at0 = this.s.status === 'playing' && free.length === 1 && !this.anyInSight() ? free[0] : -1;
+    if (at0 === this.warned) return;
+    this.stopWarn();
+    this.warned = at0;
+    if (at0 < 0 || !this.pads[at0]) return;
+    this.padState(at0, 'warn');
+    const op = opacity(this.pads[at0]);
+    const half = this.num('warnPulse', 0.4);
+    tween(op).repeatForever(tween(op).to(half, { opacity: 150 }).to(half, { opacity: 255 })).start();
+    haptic(1);
+  }
+
+  /** 栖位上的龙在当前视角下还有没有收得到的方块（有就不算卡住，不闪） */
+  private anyInSight(): boolean {
+    const sight = sightOf(this.s);
+    return this.s.bays.some((u) => !!u && sight.byColor[u.color].length > 0);
+  }
+
+  /** 停掉红闪，那个栖位还原成普通空位 */
+  private stopWarn(): void {
+    const b = this.warned;
+    this.warned = -1;
+    const pad = this.pads[b];
+    if (b < 0 || !pad?.isValid) return;
+    Tween.stopAllByTarget(opacity(pad));
+    opacity(pad).opacity = 255;
+    if (b < this.openPads && this.s.status === 'playing') this.padState(b, 'open');
   }
 
   /** 蛋上数字的位置和大小（tuning.json，照 v4 效果图） */

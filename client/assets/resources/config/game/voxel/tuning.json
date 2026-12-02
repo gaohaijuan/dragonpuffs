@@ -31,6 +31,8 @@
   "backArt": 0.9,
   "pressScale": 0.94,
   "tapGap": 0.25,
+  "_warnComment": "快满预警（docs/11 第 3 节）：只剩 1 个空栖位且栖位上的龙在当前角度都收不到时，空位红色呼吸；warnPulse = 变淡（到 150）或回来各用几秒（竞品 Hungry Birds 0.4）",
+  "warnPulse": 0.4,
   "look": {
     "light": [-0.45, 0.8, 0.6],
     "ambient": 0.8,
