@@ -11,6 +11,10 @@ export const MAX_COLS = 5;
 /** 射击位：开局默认几个、加位道具和复活最多加到几个 */
 export const DEFAULT_BAYS = 4;
 export const MAX_BAYS = 6;
+/** 备用排（复活用，docs/01 1.7）：最多几格、一次复活挪几条龙上去；事件里备用排第 i 格写成 SPARE_SLOT + i */
+export const MAX_SPARE = 6;
+export const REVIVE_MOVE = 3;
+export const SPARE_SLOT = 100;
 /** 一台炮台最多带多少发 */
 export const MAX_AMMO = 240;
 
@@ -65,6 +69,8 @@ export interface Unit {
   ammo: number;
   /** 几台合成的（1 = 普通） */
   size: number;
+  /** 第几个上栖位的（复活挪「最后放上的」几条用；合并的取最大；老存档没有当 0） */
+  seq?: number;
 }
 
 export interface VoxelState {
@@ -78,6 +84,8 @@ export interface VoxelState {
   lanes: number[][];
   /** 射击位（null = 空着） */
   bays: (Unit | null)[];
+  /** 备用排（复活时从栖位挪上来的龙，照样收方块、收完飞走；null = 空格。开局是空的） */
+  spare: (Unit | null)[];
   /** 当前视角（格） */
   yaw: number;
   pitch: number;

@@ -600,7 +600,7 @@ function stuckPopup(g: PlayPage, why: string): void {
 
 /**
  * 复活（docs/11 第 4 节）：标题是失败原因 →「就差一点了」+ 已完成几成（进度条）→ 一句效果 →
- * 主按钮金币继续（价格逐次上涨，shell_ui.lose.reviveCoinsBy）→ 次按钮看广告继续（每关一次、拉得到才有）→「放弃」。
+ * 主按钮金币继续（价格逐次上涨，shell_ui.lose.reviveCoinsBy）→ 次按钮看广告继续（每局 lose.reviveAds 次、拉得到才有）→「放弃」。
  * 礼包位（失败礼包，docs/11 第 4 节）：有内购能力、到了 from 关时出现；金币不够时顶到主按钮上面
  */
 function revivePopup(g: PlayPage): void {
@@ -610,7 +610,7 @@ function revivePopup(g: PlayPage): void {
   const cfg = App.config.ui.lose;
   const list = cfg.reviveCoinsBy && cfg.reviveCoinsBy.length > 0 ? cfg.reviveCoinsBy : [cfg.reviveCoins];
   const price = list[Math.min(g.revives, list.length - 1)];
-  const byAd = !g.adRevived && offerAd('rv_revive');
+  const byAd = g.adRevived < (cfg.reviveAds ?? 1) && offerAd('rv_revive');
   // 失败礼包（docs/11 第 4 节第 3 条）：有内购、到了 from 关才有；金币不够时它顶到主按钮的位置
   const offer = g.arg.daily ? undefined : Store.visible('fail', g.arg.level)[0];
   const short = App.save.data.coins < price;
@@ -645,7 +645,7 @@ function revivePopup(g: PlayPage): void {
     g.paused = false;
     g.ending = false;
     g.revives++;
-    if (by === 'ad') g.adRevived = true;
+    if (by === 'ad') g.adRevived++;
     trackRun(g, 'level_revive', { by });
     g.view?.revive();
     sfx('revive');

@@ -102,7 +102,8 @@ export class PlayPage extends Page implements GameHost {
   /** 复活了几次（算「用了道具」） */
   revives = 0;
   /** 这一关已经看广告复活过（广告复活每关一次，docs/11 第 4 节） */
-  adRevived = false;
+  /** 这一局看广告复活了几次（shell_ui.lose.reviveAds 封顶） */
+  adRevived = 0;
   /** 这一关要强制教的新技能；"" = 没有 */
   tutor = '';
   /** 正在等玩家点目标的道具（锤子） */
@@ -272,7 +273,7 @@ export class PlayPage extends Page implements GameHost {
     this.used = {};
     this.freebies = 0;
     this.revives = 0;
-    this.adRevived = false;
+    this.adRevived = 0;
     this.targeting = '';
     this.idle = 0;
     this.endWait = 0;

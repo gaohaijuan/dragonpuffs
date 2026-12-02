@@ -458,7 +458,7 @@ export interface ShellUiConfig {
    */
   win: Record<string, number>;
   /** 失败页：停顿多久再弹（让玩家看清怎么输的）、震屏多重、复活给几步/几秒（玩法块解释）、每局最多复活几次 */
-  lose: { pause: number; trauma: number; reviveMax: number; reviveCoins: number; /** 第 1、2…次金币复活各多少（逐次上涨，docs/11 第 4 节）；不给 = 都是 reviveCoins */ reviveCoinsBy?: number[] };
+  lose: { pause: number; trauma: number; reviveMax: number; reviveCoins: number; /** 第 1、2…次金币复活各多少（逐次上涨，docs/11 第 4 节）；不给 = 都是 reviveCoins */ reviveCoinsBy?: number[]; /** 每局最多看几次广告复活（不给 = 1） */ reviveAds?: number };
   /** 应用内评价：主线第 minLevel 关起、没复活的过关请求一次，距上次请求不满 cooldownDays 天不再请求 */
   review: { minLevel: number; cooldownDays: number };
   /** 技能、数量角标最多显示到几 */

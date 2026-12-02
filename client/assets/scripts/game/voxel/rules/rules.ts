@@ -7,6 +7,9 @@ import {
   MAX_BAYS,
   MAX_COLORS,
   MAX_COLS,
+  MAX_SPARE,
+  REVIVE_MOVE,
+  SPARE_SLOT,
   MOVE_AUTO,
   MOVE_BAY,
   MOVE_PICK,
@@ -79,6 +82,7 @@ export function newState(level: VoxelLevel): VoxelState {
     total,
     lanes,
     bays,
+    spare: [],
     yaw: level.view[0],
     pitch: level.view[1],
     ticks: 0,
@@ -99,17 +103,40 @@ export function clone(s: VoxelState): VoxelState {
     left: s.left.slice(),
     lanes: s.lanes.map((l) => l.slice()),
     bays: s.bays.map((u) => (u ? { ...u } : null)),
+    spare: s.spare.map((u) => (u ? { ...u } : null)),
   };
+}
+
+/** 场上在收方块的龙：栖位 + 备用排，[事件里的位号, 龙]（备用排第 i 格 = SPARE_SLOT + i） */
+export function fielded(s: VoxelState): [number, Unit][] {
+  const out: [number, Unit][] = [];
+  s.bays.forEach((u, b) => {
+    if (u) out.push([b, u]);
+  });
+  s.spare.forEach((u, i) => {
+    if (u) out.push([SPARE_SLOT + i, u]);
+  });
+  return out;
+}
+
+/** 场上有没有龙（栖位或备用排） */
+export function anyFielded(s: VoxelState): boolean {
+  return s.bays.some((u) => u !== null) || s.spare.some((u) => u !== null);
+}
+
+function clearAt(s: VoxelState, slot: number): void {
+  if (slot >= SPARE_SLOT) s.spare[slot - SPARE_SLOT] = null;
+  else s.bays[slot] = null;
 }
 
 // ---------------------------------------------------------------- 看得见哪些（按局面版本和视角缓存）
 
 const sightCache = new WeakMap<VoxelState, { key: number; sight: Sight }>();
 
-/** 射击位上有哪些颜色 */
+/** 场上（栖位 + 备用排）有哪些颜色 */
 function bayColors(s: VoxelState): boolean[] {
   const want = new Array<boolean>(MAX_COLORS).fill(false);
-  for (const u of s.bays) if (u) want[u.color] = true;
+  for (const [, u] of fielded(s)) want[u.color] = true;
   return want;
 }
 
@@ -146,7 +173,7 @@ function findBestView(s: VoxelState): { yaw: number; pitch: number; score: numbe
   const want = bayColors(s);
   const ammo = new Array<number>(MAX_COLORS).fill(0);
   let any = false;
-  for (const u of s.bays) if (u) {
+  for (const [, u] of fielded(s)) {
     ammo[u.color] += u.ammo;
     any = true;
   }
@@ -226,7 +253,7 @@ export function legalMoves(s: VoxelState): number[] {
   if (s.status !== 'playing') return [];
   const out: number[] = [];
   if (freeBay(s) >= 0) for (let c = 0; c < s.lanes.length; c++) if (s.lanes[c].length > 0) out.push(c);
-  if (s.bays.some((u) => u !== null) && bestView(s)) out.push(MOVE_AUTO);
+  if (anyFielded(s) && bestView(s)) out.push(MOVE_AUTO);
   return out;
 }
 
@@ -258,14 +285,16 @@ function mergeIfThree(s: VoxelState, color: number, ev: GameEvent[]): void {
   let ammo = 0;
   let size = 0;
   const ids: number[] = [];
+  let seq = 0;
   for (const b of three) {
     const u = s.bays[b] as Unit;
     ammo += u.ammo;
     size += u.size;
+    seq = Math.max(seq, u.seq ?? 0);
     ids.push(u.id);
     s.bays[b] = null;
   }
-  const unit: Unit = { id: s.nextId++, color, ammo, size };
+  const unit: Unit = { id: s.nextId++, color, ammo, size, seq };
   s.bays[three[0]] = unit;
   ev.push({ type: 'merge', from: three, ids, bay: three[0], id: unit.id, color, ammo, size });
 }
@@ -279,9 +308,9 @@ function send(s: VoxelState, col: number, k: number): GameEvent[] {
   const qi = lane[k];
   lane.splice(k, 1);
   const def = s.level.queue[qi];
-  const unit: Unit = { id: qi, color: def.color, ammo: def.ammo, size: 1 };
-  s.bays[bay] = unit;
   s.deploys++;
+  const unit: Unit = { id: qi, color: def.color, ammo: def.ammo, size: 1, seq: s.deploys };
+  s.bays[bay] = unit;
   s.version++;
   const ev: GameEvent[] = [{ type: 'deploy', col, k, bay, id: unit.id, color: unit.color, ammo: unit.ammo }];
   mergeIfThree(s, unit.color, ev);
@@ -312,22 +341,22 @@ export function tick(s: VoxelState): GameEvent[] {
   if (s.status !== 'playing') return [];
   s.ticks++;
   const ev: GameEvent[] = [];
-  if (!s.bays.some((u) => u !== null)) {
+  const on = fielded(s);
+  if (on.length === 0) {
     checkEnd(s, ev);
     return ev;
   }
   const list: { bay: number; id: number; cell: number; color: number; ammo: number }[] = [];
   const last = lastColor(s);
-  if (last >= 0 && s.bays.some((u) => u && u.color === last && u.ammo > 0)) {
+  if (last >= 0 && on.some(([, u]) => u.color === last && u.ammo > 0)) {
     sweep(s, last, list);
     finishShots(s, ev, list, true);
     return ev;
   }
   const sight = sightOf(s);
   const next = new Array<number>(MAX_COLORS).fill(0);
-  for (let b = 0; b < s.bays.length; b++) {
-    const u = s.bays[b];
-    if (!u || u.ammo <= 0) continue;
+  for (const [b, u] of on) {
+    if (u.ammo <= 0) continue;
     const seen = sight.byColor[u.color];
     if (next[u.color] >= seen.length) continue;
     const cell = seen[next[u.color]++];
@@ -357,9 +386,8 @@ export function lastColor(s: VoxelState): number {
 function sweep(s: VoxelState, color: number, list: { bay: number; id: number; cell: number; color: number; ammo: number }[]): void {
   const cells = s.grid.cells;
   let i = 0;
-  for (let b = 0; b < s.bays.length; b++) {
-    const u = s.bays[b];
-    if (!u || u.color !== color) continue;
+  for (const [b, u] of fielded(s)) {
+    if (u.color !== color) continue;
     while (u.ammo > 0) {
       while (i < cells.length && cells[i] !== color) i++;
       if (i >= cells.length) return;
@@ -379,12 +407,10 @@ function finishShots(s: VoxelState, ev: GameEvent[], list: { bay: number; id: nu
   if (list.length > 0) {
     s.version++;
     ev.push(swept ? { type: 'shots', list, sweep: true } : { type: 'shots', list });
-    for (let b = 0; b < s.bays.length; b++) {
-      const u = s.bays[b];
-      if (u && u.ammo <= 0) {
-        s.bays[b] = null;
-        ev.push({ type: 'leave', bay: b, id: u.id });
-      }
+    for (const [b, u] of fielded(s)) {
+      if (u.ammo > 0) continue;
+      clearAt(s, b);
+      ev.push({ type: 'leave', bay: b, id: u.id });
     }
     if (s.total === 0) checkEnd(s, ev);
   } else {
@@ -407,7 +433,7 @@ export function autoRun(s: VoxelState, maxTicks = 20000): GameEvent[] {
   return out;
 }
 
-/** 加一个射击位（道具 / 复活）；已经到上限返回 [] */
+/** 加一个射击位（道具；复活时备用排放不下才用它）；已经到上限返回 [] */
 export function addBay(s: VoxelState, revive: boolean): GameEvent[] {
   if (s.bays.length >= MAX_BAYS) return [];
   // 道具加位只在进行中生效（走不了就别动局面）
@@ -417,7 +443,7 @@ export function addBay(s: VoxelState, revive: boolean): GameEvent[] {
   if (revive) {
     s.revived++;
     s.status = 'playing';
-    return [{ type: 'revive', bays: s.bays.length }];
+    return [{ type: 'revive', bays: s.bays.length, moved: [] }];
   }
   return [{ type: 'bay', bays: s.bays.length }];
 }
@@ -455,17 +481,56 @@ export function apply(s: VoxelState, m: number): GameEvent[] {
   return [];
 }
 
-/** 复活：多给一个射击位 */
+/** 备用排还能放几条（空格 + 没用到的格） */
+function spareRoom(s: VoxelState): number {
+  return s.spare.filter((u) => u === null).length + MAX_SPARE - s.spare.length;
+}
+
+/**
+ * 复活值不值得给（docs/01 1.7）：备选区还有龙、而且挪得出栖位（备用排有空）或还能加栖位。
+ * 备选区空了还卡住 = 场上的龙从哪个角度都收不到，复活也没用，直接失败
+ */
+export function canRevive(s: VoxelState): boolean {
+  if (queued(s) === 0) return false;
+  const placed = s.bays.some((u) => u !== null);
+  return (placed && spareRoom(s) > 0) || s.bays.length < MAX_BAYS;
+}
+
+/**
+ * 复活（docs/01 1.7，参考竞品 Hungry Birds 的备用位）：把最后放上栖位的 REVIVE_MOVE 条龙挪到备用排，腾出栖位接着打；
+ * 备用排上的龙照样收方块。备用排放不下时有几格挪几条；一格都没有就退回「多给一个栖位」
+ */
 export function revive(s: VoxelState): GameEvent[] {
   if (s.status !== 'lost') return [];
-  const ev = addBay(s, true);
-  if (ev.length === 0) {
-    // 射击位已经加满：照样接着打（外壳限了复活次数）
+  const room = spareRoom(s);
+  const order = s.bays
+    .map((u, b) => ({ u, b }))
+    .filter((x): x is { u: Unit; b: number } => x.u !== null)
+    .sort((p, q) => (q.u.seq ?? 0) - (p.u.seq ?? 0) || q.b - p.b);
+  const n = Math.min(REVIVE_MOVE, order.length, room);
+  if (n === 0) {
+    const ev = addBay(s, true);
+    if (ev.length > 0) return ev;
+    // 都加满了（外壳本该先问 canRevive）：照样接着打
     s.revived++;
     s.status = 'playing';
-    return [{ type: 'revive', bays: s.bays.length }];
+    return [{ type: 'revive', bays: s.bays.length, moved: [] }];
   }
-  return ev;
+  const moved: { from: number; to: number; id: number }[] = [];
+  for (const { u, b } of order.slice(0, n)) {
+    let j = s.spare.indexOf(null);
+    if (j < 0) {
+      j = s.spare.length;
+      s.spare.push(null);
+    }
+    s.spare[j] = u;
+    s.bays[b] = null;
+    moved.push({ from: b, to: SPARE_SLOT + j, id: u.id });
+  }
+  s.revived++;
+  s.version++;
+  s.status = 'playing';
+  return [{ type: 'revive', bays: s.bays.length, moved }];
 }
 
 export function result(s: VoxelState): RoundResult {

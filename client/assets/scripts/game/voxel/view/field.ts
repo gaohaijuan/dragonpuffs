@@ -14,16 +14,18 @@ import { jiggle, land } from '../../../ui/motion';
 import { getTheme } from '../../../ui/theme';
 import { chooseDeploy } from '../rules/bot';
 import { PIECE_COLORS } from '../rules/level';
-import { apply, bestView, exposure, freeBay, newState, queued, result, revive, rngStep, setView, sightOf } from '../rules/rules';
+import { anyFielded, apply, bestView, canRevive, exposure, fielded, freeBay, newState, queued, result, revive, rngStep, setView, sightOf } from '../rules/rules';
 import { pitchDeg, pitchStepOf, yawDeg, yawStepOf } from '../rules/sight';
 import {
   COLOR_CHARS,
   MAX_BAYS,
+  MAX_SPARE,
   MOVE_BAY,
   MOVE_SHUFFLE,
   MOVE_TICK,
   PITCH_MIN_DEG,
   PITCH_STEPS,
+  SPARE_SLOT,
   STEP_DEG,
   colorOfChar,
   pickMove,
@@ -49,6 +51,7 @@ interface Snap {
   cells: string;
   lanes: number[][];
   bays: (Unit | null)[];
+  spare?: (Unit | null)[];
   yaw: number;
   pitch: number;
   ticks: number;
@@ -86,6 +89,10 @@ export class VoxelField implements GameView {
   /** 备选区里的小龙（键 = 备选区下标） */
   private readonly units = new Map<number, UnitSprite>();
   private bayUnits: (UnitSprite | null)[] = [];
+  /** 备用排上的龙（复活时挪上来的，docs/01 1.7） */
+  private spareUnits: (UnitSprite | null)[] = [];
+  /** 备用排底下那条浅色台子（有龙才出现） */
+  private ledge: Node | null = null;
   private pads: Node[] = [];
   /** 现在亮着几个栖位（加位时新亮的那格要弹一下） */
   private openPads = 0;
@@ -245,8 +252,10 @@ export class VoxelField implements GameView {
   private buildUnits(): void {
     for (const u of this.units.values()) u.node.destroy();
     for (const u of this.bayUnits) u?.node.destroy();
+    for (const u of this.spareUnits) u?.node.destroy();
     this.units.clear();
     this.bayUnits = this.s.bays.map(() => null);
+    this.spareUnits = this.s.spare.map(() => null);
     this.s.lanes.forEach((lane) => {
       for (const qi of lane) {
         const def = this.level.queue[qi];
@@ -263,6 +272,18 @@ export class VoxelField implements GameView {
       if (unit.size > 1) u.node.setScale(this.bigScale(), this.bigScale(), 1);
       this.bayUnits[b] = u;
     });
+    this.s.spare.forEach((unit, j) => {
+      if (!unit) return;
+      const u = new UnitSprite(this.unitLayer, unit.id, unit.color, unit.ammo, this.U, pieceRgb(unit.color));
+      u.size = unit.size;
+      const p = this.sparePos(j);
+      at(u.node, p.x, p.y);
+      u.setDocked(p.x > this.host.area.x + 1, false);
+      const k = this.spareScale() * (unit.size > 1 ? this.bigScale() : 1);
+      u.node.setScale(k, k, 1);
+      this.spareUnits[j] = u;
+    });
+    this.updateLedge();
     this.layoutLanes(false);
   }
 
@@ -278,6 +299,47 @@ export class VoxelField implements GameView {
   private bayPos(b: number): { x: number; y: number } {
     const gap = Math.min(this.baySize + 14, (this.host.area.w - 16) / MAX_BAYS);
     return { x: this.host.area.x + (b - (MAX_BAYS - 1) / 2) * gap, y: this.baysY };
+  }
+
+  /** 备用排第 j 格：栖位正上方一排小一号的位置，贴着雕像底边 */
+  private sparePos(j: number): { x: number; y: number } {
+    const gap = Math.min(this.baySize + 14, (this.host.area.w - 16) / MAX_SPARE) * 0.86;
+    const y = this.baysY + this.baySize * 0.5 + this.U * this.spareScale() * 0.5 + 6;
+    return { x: this.host.area.x + (j - (MAX_SPARE - 1) / 2) * gap, y };
+  }
+
+  private spareScale(): number {
+    return this.num('spareScale', 0.68);
+  }
+
+  /** 位号（栖位 0–5，备用排 SPARE_SLOT + j）→ 画面上的龙 */
+  private unitAt(slot: number): UnitSprite | null {
+    return slot >= SPARE_SLOT ? (this.spareUnits[slot - SPARE_SLOT] ?? null) : (this.bayUnits[slot] ?? null);
+  }
+
+  private setUnitAt(slot: number, u: UnitSprite | null): void {
+    if (slot >= SPARE_SLOT) this.spareUnits[slot - SPARE_SLOT] = u;
+    else this.bayUnits[slot] = u;
+  }
+
+  private slotPos(slot: number): { x: number; y: number } {
+    return slot >= SPARE_SLOT ? this.sparePos(slot - SPARE_SLOT) : this.bayPos(slot);
+  }
+
+  /** 备用排的台子：备用排有龙时出现，空了收起 */
+  private updateLedge(): void {
+    const on = this.s.spare.some((u) => u !== null);
+    if (on && !this.ledge) {
+      const a = this.sparePos(0);
+      const b = this.sparePos(MAX_SPARE - 1);
+      const h = this.U * this.spareScale() * 0.42;
+      this.ledge = rounded(this.padLayer, b.x - a.x + this.U * 0.8, h, h / 2, new Color(255, 255, 255, 255), this.num('ledgeAlpha', 60), 'ledge');
+      at(this.ledge, this.host.area.x, a.y - this.U * this.spareScale() * 0.36);
+      fx.popIn(this.ledge, 0, 0.3);
+    } else if (!on && this.ledge) {
+      this.ledge.destroy();
+      this.ledge = null;
+    }
   }
 
   private lanePos(c: number, k: number): { x: number; y: number } {
@@ -417,8 +479,12 @@ export class VoxelField implements GameView {
           this.aim = { yaw: yawDeg(e.yaw as number), pitch: pitchDeg(e.pitch as number) };
           break;
         case 'bay':
+          this.buildBays(true);
+          feedback('success', 0.4);
+          break;
         case 'revive':
           this.buildBays(true);
+          this.playRevive((e.moved as { from: number; to: number }[] | undefined) ?? []);
           feedback('success', 0.4);
           break;
         case 'shuffle':
@@ -469,7 +535,7 @@ export class VoxelField implements GameView {
   /** 栖位上的龙在当前视角下还有没有收得到的方块（有就不算卡住，不闪） */
   private anyInSight(): boolean {
     const sight = sightOf(this.s);
-    return this.s.bays.some((u) => !!u && sight.byColor[u.color].length > 0);
+    return fielded(this.s).some(([, u]) => sight.byColor[u.color].length > 0);
   }
 
   /** 快满时指着「+1」位的小手 */
@@ -491,6 +557,35 @@ export class VoxelField implements GameView {
   /** 蛋上数字的位置和大小（tuning.json，照 v4 效果图） */
   private eggLook(): EggLook {
     return { numY: this.num('eggNumY', -0.09), numSize: this.num('eggNumSize', 0.3) };
+  }
+
+  /** 复活：最后放上的几条龙一条接一条跳到上面的备用排（缩小一号），腾出的栖位亮回来 */
+  private playRevive(moved: { from: number; to: number }[]): void {
+    const dur = this.num('spareFly', 0.32);
+    const gap = this.num('spareGap', 0.08);
+    moved.forEach((m, i) => {
+      const u = this.bayUnits[m.from];
+      this.bayUnits[m.from] = null;
+      if (!u) return;
+      this.setUnitAt(m.to, u);
+      const p = this.slotPos(m.to);
+      const k = this.spareScale() * (u.size > 1 ? this.bigScale() : 1);
+      const wait = 0.15 + i * gap;
+      u.readyAt = this.clock + wait + dur + 0.05;
+      fx.delay(u.node, wait, () => {
+        if (!u.node.isValid) return;
+        u.setDocked(p.x > this.host.area.x + 1, true);
+        tween(u.node).to(dur, { scale: new Vec3(k, k, 1) }).start();
+        fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.4, 'quadOut', () => {
+          if (!u.node.isValid) return;
+          land(u.body, 0, 0.2);
+          sound('land');
+        });
+      });
+    });
+    while (this.spareUnits.length < this.s.spare.length) this.spareUnits.push(null);
+    this.updateLedge();
+    this.mark(0.15 + moved.length * gap + dur + 0.2);
   }
 
   private playDeploy(id: number, bay: number): void {
@@ -579,7 +674,7 @@ export class VoxelField implements GameView {
   private playShots(list: Shot[]): void {
     const stagger = this.num('shotStagger', 0.045) / this.speed;
     list.forEach((sh, i) => {
-      const u = this.bayUnits[sh.bay];
+      const u = this.unitAt(sh.bay);
       if (!u) {
         // 没有对应的节点（不该发生）：直接让方块没掉，画面和规则别对不上
         this.impact(sh.cell, sh.color);
@@ -601,7 +696,7 @@ export class VoxelField implements GameView {
     const chips = this.num('sweepChips', 160);
     let last = 0;
     list.forEach((sh, i) => {
-      const u = this.bayUnits[sh.bay];
+      const u = this.unitAt(sh.bay);
       // 错开用固定的散列（不用随机数）：同一局重放画面一样
       const jitter = (((i * 2654435761) >>> 0) % 1000) / 1000;
       const wait = Math.max(0, (u?.readyAt ?? 0) - this.clock) + jitter * spread;
@@ -625,7 +720,7 @@ export class VoxelField implements GameView {
       });
     });
     for (const sh of list) {
-      const u = this.bayUnits[sh.bay];
+      const u = this.unitAt(sh.bay);
       if (u) fx.delay(this.node, last + 0.05, () => u.node.isValid && u.setAmmo(Math.min(u.ammo, sh.ammo)));
     }
     this.mark(last + 0.6);
@@ -660,9 +755,9 @@ export class VoxelField implements GameView {
   }
 
   private playLeave(bay: number): void {
-    const u = this.bayUnits[bay];
+    const u = this.unitAt(bay);
     if (!u) return;
-    this.bayUnits[bay] = null;
+    this.setUnitAt(bay, null);
     u.setMood('busy');
     const wait = Math.max(0, u.lastShotAt - this.clock) + this.num('shotMax', 0.2) / this.speed + 0.05;
     this.mark(wait + 0.5);
@@ -670,8 +765,9 @@ export class VoxelField implements GameView {
       sound('fly', 0, 0.6);
       flyAway(u, this.shotLayer, pieceRgb(u.color), () => undefined);
     });
+    if (bay >= SPARE_SLOT) fx.delay(this.node, wait + 0.3, () => this.node.isValid && this.updateLedge());
     // 一条龙喷完算一次「命中」（连击）
-    const p = this.bayPos(bay);
+    const p = this.slotPos(bay);
     fx.delay(this.node, wait, () => {
       if (!this.node.isValid) return;
       this.host.hit((this.node.getComponent(UITransform) as UITransform).convertToWorldSpaceAR(new Vec3(p.x, p.y, 0)), 0.4);
@@ -694,7 +790,7 @@ export class VoxelField implements GameView {
     const every = this.num('fire', 0.3);
     if (this.fireT < every) return;
     this.fireT = Math.min(this.fireT - every, every);
-    if (!this.s.bays.some((u) => u !== null)) return;
+    if (!anyFielded(this.s)) return;
     const ev = apply(this.s, MOVE_TICK);
     const fired = ev.some((e) => e.type === 'shots');
     if (ev.length > 0) this.play(ev);
@@ -732,16 +828,16 @@ export class VoxelField implements GameView {
     if (this.s.status !== 'playing') return;
     const sight = sightOf(this.s);
     let exp: number[] | null = null;
-    this.s.bays.forEach((unit, b) => {
-      const v = this.bayUnits[b];
-      if (!unit || !v || this.clock < v.readyAt) return;
+    for (const [b, unit] of fielded(this.s)) {
+      const v = this.unitAt(b);
+      if (!v || this.clock < v.readyAt) continue;
       let m: Mood = 'busy';
       if (sight.byColor[unit.color].length === 0) {
         exp ??= exposure(this.s);
         m = exp[unit.color] > 0 ? 'look' : 'doze';
       }
       v.setMood(m);
-    });
+    }
     this.updateWarn();
   }
 
@@ -801,9 +897,9 @@ export class VoxelField implements GameView {
     return result(this.s);
   }
 
-  /** 复活 = 多给一个栖位；栖位已经加满 6 个时复活什么都不变、下一轮又输，不让玩家白付（docs/01 第 1 节） */
+  /** 复活 = 最后放上的 3 条龙挪到备用排（docs/01 1.7）；挪不动、备选区也空了时复活没用，不让玩家白付 */
   canRevive(): boolean {
-    return this.s.bays.length < MAX_BAYS;
+    return canRevive(this.s);
   }
 
   revive(): void {
@@ -848,8 +944,8 @@ export class VoxelField implements GameView {
   hint(): void {
     if (this.s.status !== 'playing' || this.hintNode) return;
     const sight = sightOf(this.s);
-    if (this.s.bays.some((u) => u !== null && sight.byColor[u.color].length > 0)) return;
-    if (this.s.bays.some((u) => u !== null) && bestView(this.s)) return this.showRotateHint();
+    if (fielded(this.s).some(([, u]) => sight.byColor[u.color].length > 0)) return;
+    if (anyFielded(this.s) && bestView(this.s)) return this.showRotateHint();
     const c = chooseDeploy(this.s, 'expert', () => this.rnd());
     if (c < 0) return;
     const u = this.units.get(this.s.lanes[c][0]);
@@ -868,8 +964,8 @@ export class VoxelField implements GameView {
   botStep(skill: BotSkill): boolean {
     if (this.s.status !== 'playing') return false;
     const sight = sightOf(this.s);
-    if (this.s.bays.some((u) => u !== null && sight.byColor[u.color].length > 0)) return true;
-    const v = this.s.bays.some((u) => u !== null) ? bestView(this.s) : null;
+    if (fielded(this.s).some(([, u]) => sight.byColor[u.color].length > 0)) return true;
+    const v = anyFielded(this.s) ? bestView(this.s) : null;
     if (v) {
       this.play(apply(this.s, viewMove(v.yaw, v.pitch)));
       return true;
@@ -891,6 +987,7 @@ export class VoxelField implements GameView {
       cells,
       lanes: s.lanes.map((l) => l.slice()),
       bays: s.bays.map((u) => (u ? { ...u } : null)),
+      spare: s.spare.map((u) => (u ? { ...u } : null)),
       yaw: s.yaw,
       pitch: s.pitch,
       ticks: s.ticks,
@@ -919,6 +1016,7 @@ export class VoxelField implements GameView {
     }
     s.lanes = o.lanes.map((l) => l.slice());
     s.bays = o.bays.map((u) => (u ? { ...u } : null));
+    s.spare = Array.isArray(o.spare) ? o.spare.map((u) => (u ? { ...u } : null)) : [];
     s.yaw = o.yaw ?? s.yaw;
     s.pitch = o.pitch ?? s.pitch;
     s.ticks = o.ticks ?? 0;

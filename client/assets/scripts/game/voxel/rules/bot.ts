@@ -28,9 +28,10 @@ export function deployScore(s: VoxelState, col: number, open: number[]): number 
   let waiting = 0;
   let same = 0;
   let free = 0;
-  for (const u of s.bays) {
-    if (!u) free++;
-    else if (u.color === def.color) {
+  for (const u of [...s.bays, ...s.spare]) {
+    if (!u) {
+      if (s.bays.includes(u)) free++;
+    } else if (u.color === def.color) {
       waiting += u.ammo;
       same++;
     }

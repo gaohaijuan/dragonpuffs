@@ -11,6 +11,7 @@ import {
   apply,
   autoRun,
   bestView,
+  canRevive,
   clone,
   deploy,
   exposure,
@@ -33,12 +34,15 @@ import {
   DEFAULT_VIEW,
   MAX_AMMO,
   MAX_BAYS,
+  MAX_SPARE,
   MOVE_AUTO,
   MOVE_BAY,
   MOVE_REVIVE,
   MOVE_SHUFFLE,
   MOVE_TICK,
   PITCH_STEPS,
+  REVIVE_MOVE,
+  SPARE_SLOT,
   YAW_STEPS,
   cellIndex,
   isDeploy,
@@ -269,7 +273,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     const s = newState(mk(WALL, [[0, 2], [0, 2], [0, 2], [0, 2], [0, 1]], { cols: 2, bays: 2 }));
     assert.deepEqual(s.lanes, [[0, 2, 4], [1, 3]]);
     assert.deepEqual(deploy(s, 1), [{ type: 'deploy', col: 1, k: 0, bay: 0, id: 1, color: 0, ammo: 2 }]);
-    assert.deepEqual(s.bays[0], { id: 1, color: 0, ammo: 2, size: 1 });
+    assert.deepEqual(s.bays[0], { id: 1, color: 0, ammo: 2, size: 1, seq: 1 });
     assert.deepEqual(s.lanes, [[0, 2, 4], [3]]);
     assert.equal(deploy(s, 0)[0].bay, 1);
     assert.equal(s.deploys, 2);
@@ -294,7 +298,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
       { type: 'shots', list: [{ bay: 0, id: 0, cell: 2, color: 0, ammo: 1 }, { bay: 1, id: 1, cell: 1, color: 0, ammo: 0 }] },
       { type: 'leave', bay: 1, id: 1 },
     ]);
-    assert.deepEqual(s.bays, [{ id: 0, color: 0, ammo: 1, size: 1 }, null, null, null]);
+    assert.deepEqual(s.bays, [{ id: 0, color: 0, ammo: 1, size: 1, seq: 1 }, null, null, null]);
     assert.deepEqual([s.total, s.left[0], s.shots, s.ticks], [2, 1, 2, 1]);
     assert.equal(progressOf(s), 2 / 4);
     assert.deepEqual(tick(s), [{ type: 'shots', list: [{ bay: 0, id: 0, cell: 0, color: 0, ammo: 0 }] }, { type: 'leave', bay: 0, id: 0 }]);
@@ -379,7 +383,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
       { type: 'deploy', col: 0, k: 0, bay: 2, id: 2, color: 0, ammo: 4 },
       { type: 'merge', from: [0, 1, 2], ids: [0, 1, 2], bay: 0, id: 1000, color: 0, ammo: 9, size: 3 },
     ]);
-    assert.deepEqual(s.bays, [{ id: 1000, color: 0, ammo: 9, size: 3 }, null, null, null]);
+    assert.deepEqual(s.bays, [{ id: 1000, color: 0, ammo: 9, size: 3, seq: 3 }, null, null, null]);
     assert.equal(s.nextId, 1001);
     // 合出来的大龙一轮还是喷一口
     const ev = tick(s);
@@ -400,7 +404,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     deploy(gap, 0);
     const m = deploy(gap, 0)[1];
     assert.deepEqual([m.type, m.from, m.bay, m.ammo], ['merge', [0, 2, 3], 0, 8]);
-    assert.deepEqual(gap.bays, [{ id: 1000, color: 0, ammo: 8, size: 3 }, { id: 1, color: 1, ammo: 1, size: 1 }, null, null]);
+    assert.deepEqual(gap.bays, [{ id: 1000, color: 0, ammo: 8, size: 3, seq: 4 }, { id: 1, color: 1, ammo: 1, size: 1, seq: 2 }, null, null]);
   });
 
   it('卡住（jam）：派不了龙，栖位上的龙又从哪个角度都喷不到，才算输', () => {
@@ -437,24 +441,25 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     assert.deepEqual(types(tick(b)), ['shots', 'leave']);
   });
 
-  it('复活：多一个栖位、接着打；没输的时候不能复活', () => {
+  it('复活：栖位上的龙挪到备用排、接着打；没输的时候不能复活', () => {
     const s = newState(mk(SHELL, [[1, 1], [0, 26]], { bays: 1 }));
     assert.deepEqual(revive(s), [], '还没输');
     deploy(s, 0);
     assert.equal(s.status, 'lost');
-    assert.deepEqual(revive(s), [{ type: 'revive', bays: 2 }]);
-    assert.deepEqual([s.status, s.bays.length, s.revived], ['playing', 2, 1]);
+    assert.equal(canRevive(s), true);
+    assert.deepEqual(revive(s), [{ type: 'revive', bays: 1, moved: [{ from: 0, to: SPARE_SLOT, id: 0 }] }]);
+    assert.deepEqual([s.status, s.bays.length, s.revived, s.bays[0], s.spare.length], ['playing', 1, 1, null, 1]);
     assert.deepEqual(types(deploy(s, 0)), ['deploy']);
     autoRun(s);
     assert.equal(s.status, 'won');
     // 走一步的写法也认
     const t = newState(mk(SHELL, [[1, 1], [0, 26]], { bays: 1 }));
     apply(t, 0);
-    assert.deepEqual(apply(t, MOVE_REVIVE), [{ type: 'revive', bays: 2 }]);
+    assert.deepEqual(apply(t, MOVE_REVIVE), [{ type: 'revive', bays: 1, moved: [{ from: 0, to: SPARE_SLOT, id: 0 }] }]);
     assert.equal(t.status, 'playing');
   });
 
-  it('加栖位：一次加一个，最多 6 个；加满以后复活照样能接着打', () => {
+  it('加栖位：一次加一个，最多 6 个；备选区空了不值得复活', () => {
     const s = newState(mk(WALL, [[0, 9]]));
     assert.deepEqual(addBay(s, false), [{ type: 'bay', bays: 5 }]);
     assert.deepEqual(apply(s, MOVE_BAY), [{ type: 'bay', bays: 6 }]);
@@ -467,8 +472,36 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     const full = newState(mk(SHELL, [[1, 1]], { bays: 6 }));
     deploy(full, 0);
     assert.equal(full.status, 'lost');
-    assert.deepEqual(revive(full), [{ type: 'revive', bays: 6 }]);
-    assert.deepEqual([full.status, full.bays.length, full.revived], ['playing', 6, 1]);
+    assert.equal(canRevive(full), false, '备选区空了：挪了也收不到');
+  });
+
+  it('复活挪最后放上的 3 条（合并龙按最晚的算）；备用排的龙照样收、收完飞走', () => {
+    // 3 个栖位停满看不见的颜色 1 → 卡住；复活把 3 条全挪上备用排，派颜色 0 打开外壳后，备用排的龙收走中间那块
+    const s = newState(mk(SHELL, [[1, 1], [1, 1], [1, 1], [0, 26]], { bays: 3, cols: 4 }));
+    for (let c = 0; c < 3; c++) deploy(s, c);
+    assert.equal(s.status, 'lost');
+    const ev = revive(s);
+    assert.equal(ev.length, 1);
+    const moved = ev[0].moved as { from: number; to: number; id: number }[];
+    assert.deepEqual(moved.map((m) => m.id), [2, 1, 0], '最后放上的先挪');
+    assert.deepEqual(moved.map((m) => m.to), [SPARE_SLOT, SPARE_SLOT + 1, SPARE_SLOT + 2]);
+    assert.deepEqual(s.bays, [null, null, null]);
+    deploy(s, 3);
+    const all = autoRun(s);
+    assert.equal(s.status, 'won');
+    const left = all.filter((e) => e.type === 'leave').map((e) => e.bay as number);
+    assert.deepEqual(left.filter((b) => b >= SPARE_SLOT), [SPARE_SLOT], '备用排第一格那条收走中间那块、飞走');
+    assert.equal(s.spare[0], null);
+  });
+
+  it('备用排放不下：有几格挪几条；一格没有就多给一个栖位', () => {
+    const s = newState(mk(SHELL, [[1, 1], [1, 1], [0, 26]], { bays: 1 }));
+    deploy(s, 0);
+    s.spare = new Array(MAX_SPARE).fill(null).map((_, i) => ({ id: 900 + i, color: 1, ammo: 1, size: 1 }));
+    assert.equal(s.status, 'lost');
+    assert.deepEqual(revive(s), [{ type: 'revive', bays: 2, moved: [] }], '备用排满了退回加栖位');
+    assert.equal(s.bays.length, 2);
+    assert.equal(REVIVE_MOVE, 3);
   });
 
   it('洗牌：每列还是原来那么多条、龙一条不少；同一个种子洗出来一样', () => {
@@ -648,7 +681,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     const full = newState(mk(SHELL, [[1, 1]], { bays: 6 }));
     deploy(full, 0);
     assert.equal(full.status, 'lost');
-    assert.deepEqual(apply(full, MOVE_REVIVE), [{ type: 'revive', bays: 6 }]);
+    assert.deepEqual(apply(full, MOVE_REVIVE), [{ type: 'revive', bays: 6, moved: [{ from: 0, to: SPARE_SLOT, id: 0 }] }]);
     assert.equal(full.status, 'playing');
   });
 
