@@ -42,6 +42,8 @@ export interface PlayArg {
 }
 
 const SKILL_S = 120;
+/** 道具键底座的颜色（art/briefs/ui_restore_standard.md：点名蓝、洗牌紫、加栖位绿） */
+const SKILL_BASE: Record<string, string> = { pick: 'blue', shuffle: 'purple', bay: 'green' };
 const SKILL_GAP = 30;
 const BADGE_H = 38;
 
@@ -534,23 +536,14 @@ export class PlayPage extends Page implements GameHost {
     const S = SKILL_S;
     const node = box(id, this.hud, S, S);
     at(node, x, y);
-    const shadow = img(node, 'kit/circle_white', S * 0.96, S * 0.96, 'shadow');
-    (shadow.getComponent(Sprite) as Sprite).color = new Color(0, 0, 0, 255);
-    opacity(shadow).opacity = 70;
-    at(shadow, 0, -S * 0.07);
-    const rim = img(node, 'kit/circle_white', S, S, 'rim');
-    (rim.getComponent(Sprite) as Sprite).color = btnDepth('blue');
-    const face = img(node, 'kit/circle_white', S * 0.86, S * 0.86, 'face');
-    at(face, 0, S * 0.035);
-    const shine = img(node, 'kit/circle_white', S * 0.6, S * 0.3, 'shine');
-    at(shine, 0, S * 0.24);
-    opacity(shine).opacity = 90;
+    // 界面 A 定稿的果冻底座（art/raw/ui_kit_ready/extra）：点名蓝、洗牌紫、加栖位绿，其它道具用蓝
+    img(node, `a/power_base_${SKILL_BASE[id] ?? 'blue'}`, S * 1.08, S * 1.08, 'base');
     const icon = img(node, `icon/skill_${id}`, S * 0.62, S * 0.62, 'icon');
     at(icon, 0, S * 0.03);
     const name = box('name', node);
-    const badge = plate(node, 'skin/f_tag_hard', BADGE_H * 1.2, BADGE_H, 'badge');
+    const badge = plate(node, 'a/btn_red', BADGE_H * 1.2, BADGE_H, 'badge');
     at(badge, S / 2 - 14, -S / 2 + 16);
-    const count = text(badge, '', 24, { outline: null });
+    const count = text(badge, '', 24, { outline: new Color(154, 15, 34, 255), outlineWidth: 3 });
     at(count.node, 0, 2);
     const plus = keyButton(node, 'green', 'kit/ic_plus', 46, null, 0.56);
     at(plus, S / 2 - 12, -S / 2 + 14);

@@ -112,10 +112,9 @@ export function bayPad(parent: Node, s: number, state: PadState): Node {
 /** 换垫子的状态（加位亮起、快满变红） */
 export function paintPad(n: Node, s: number, state: PadState): void {
   n.destroyAllChildren();
-  const r = s * 0.22;
-  rounded(n, s, s, r, state === 'warn' ? new Color(255, 90, 110, 255) : new Color(255, 255, 255, 255), state === 'warn' ? 150 : state === 'locked' ? 22 : 36, 'rim');
-  rounded(n, s - 8, s - 8, r - 3, new Color(14, 11, 28, 255), state === 'locked' ? 120 : 190, 'well');
-  rounded(n, s - 14, (s - 8) * 0.28, (s - 8) * 0.14, new Color(0, 0, 0, 255), 70, 'inner').setPosition(0, (s - 8) / 2 - (s - 8) * 0.14 - 2, 0);
+  // 界面 A 定稿的栖位（art/raw/ui_kit_ready/extra）：空位金边、锁着灰边、快满红边，里面都是深紫的凹槽
+  const art = state === 'warn' ? 'a/perch_warning' : state === 'locked' ? 'a/perch_locked' : 'a/perch_open';
+  img(n, art, s * 1.06, s * 0.95, 'rim');
   if (state === 'locked') {
     // 锁着的位就是「看广告 +1」的入口（docs/01 1.6）：一颗黄色小药丸，视频图标 + 「+1」
     const pill = rounded(n, s * 0.78, s * 0.36, s * 0.18, new Color(255, 200, 40, 255), 235, 'pill');

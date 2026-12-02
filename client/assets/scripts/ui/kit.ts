@@ -380,7 +380,7 @@ export function lazyImg(parent: Node, path: string, w: number, h?: number): Node
 const ALIAS: Record<string, [string, 'plate' | 'nine']> = {
   // 容器：白色、不凸起，上面写深蓝字
   'kit/panel_glass': ['skin/f_card', 'nine'],
-  'kit/capsule': ['skin/f_dock', 'plate'],
+  'kit/capsule': ['a/hud_counter', 'plate'],
   // 容器里的格子：浅蓝
   'kit/row': ['skin/f_inset', 'nine'],
   // 凸起的蓝色块：列表行、商品卡、技能键
@@ -567,8 +567,17 @@ export function resizePlate(n: Node, w: number, h: number): void {
     if (!skin || !f) continue;
     const [l, t, r, b] = meta ? meta.m : [0, 0, 0, 0];
     const boxH = f.originalSize.height - t - b;
-    const k = h / boxH;
-    size(skin, w / k + l + r, f.originalSize.height);
+    let k = h / boxH;
+    let skinW = w / k + l + r;
+    let skinH = f.originalSize.height;
+    // 窄到放不下左右两个圆头（方形的图标键）：缩小到圆头刚好放下，竖向拉中间那段，变成圆角方块（要 .meta 有上下边距）
+    const need = f.insetLeft + f.insetRight + 6;
+    if (skinW < need && f.insetTop + f.insetBottom > 0) {
+      k = w / (need - l - r);
+      skinW = need;
+      skinH = Math.max(f.insetTop + f.insetBottom + 2, h / k + t + b);
+    }
+    size(skin, skinW, skinH);
     skin.setScale(k, k, 1);
     const sink = part === 'face' ? sinks.get(n) ?? 0 : 0;
     skin.setPosition(((r - l) / 2) * k, (-(b - t) / 2) * k - sink, 0);

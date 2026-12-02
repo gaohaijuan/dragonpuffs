@@ -172,7 +172,7 @@ class TopBar {
     const lw = room - CW;
     this.fitWidth = !!Screen.cap;
     this.PH = PH;
-    const coinTap = plate(this.node, 'skin/f_dock', CW, PH, 'coins');
+    const coinTap = plate(this.node, 'a/hud_counter', CW, PH, 'coins');
     // 数字放在条的正中线上（按字体量过：数字的字形中心就在节点中心，字没上下居中）
     this.coins = text(coinTap, String(COINS_SHOWN_MAX), Math.round(36 * k), { align: 'left' });
     // 按内容定宽：图标区 76 + 「9999」的宽 + 10 + 加号区 61
@@ -187,7 +187,7 @@ class TopBar {
     this.coinRoom = cw - (76 + 36 + 25 + 10) * k;
     onTap(coinTap, actions.coins);
     // 生命：图标 + 数量，回满前后面跟一个小号倒计时
-    const lifeTap = plate(this.node, 'skin/f_dock', lw, PH, 'lives');
+    const lifeTap = plate(this.node, 'a/hud_counter', lw, PH, 'lives');
     this.lifeTap = lifeTap;
     this.lifeRoom = this.fitWidth ? right - (L + AV + G + cw + G) : lw;
     this.lifeX0 = L + AV + G + cw + G;

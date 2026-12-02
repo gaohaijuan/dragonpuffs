@@ -67,7 +67,8 @@ def main() -> None:
         if kind == 'image':
             return
         l, t, r, b = caps
-        slices[name] = [t, b, l, r] if kind == 'nine' else [0, 0, l, r]
+        # 三宫格也写上下边距：平时按高度等比缩放用不到，按钮窄到放不下左右圆角时 kit 改按九宫格摆（设置、选关这种方键）
+        slices[name] = [t, b, l, r]
         pieces[f'a/{name}'] = {'kind': kind, 'w': w, 'h': h, 'm': [PAD, PAD, PAD, PAD]}
 
     kit = json.loads((RAW / 'ui_kit_ready/manifest.json').read_text(encoding='utf-8'))

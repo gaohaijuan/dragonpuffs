@@ -16,7 +16,7 @@ import { today } from '../services/clock';
 import * as Flow from './flow';
 import * as fx from '../ui/fx';
 import { tr } from '../ui/i18n';
-import { Btn, PLATE_TEXT_LIFT, at, box, button, fit, fxImg, hex, img, lazyImg, onTap, opacity, plate, recycleFx, redDot, text } from '../ui/kit';
+import { Btn, CREAM_INK, at, box, button, fit, fxImg, hex, img, lazyImg, onTap, opacity, recycleFx, redDot, setInk, text } from '../ui/kit';
 import { openPopup, popupCount } from '../ui/popup';
 import { agePopup, settingsPopup } from '../ui/popups';
 import { Screen } from '../ui/screen';
@@ -32,24 +32,26 @@ import { confettiInts, intCol } from '../ui/theme';
  */
 /** economy.json 的 features 里写到这个数以上 = 首发不做，首页不显示入口 */
 const FEATURE_OFF = 9999;
-const ENTRY_TILE = 112;
-const ENTRY_ICON = 90;
-const LABEL_W = 132; // 0.4.0 换粗体字后英、德文「Challenge」差 3 像素放不下，放宽 8
-const LABEL_H = 40;
-const LABEL_FONT = 24;
+// 界面 A 定稿（art/raw/ui_page_home_launch.png）：入口是一颗乳白 / 薄荷色的大泡泡，图标在泡里，下沿压一块奶白标签
+const ENTRY_TILE = 150;
+const ENTRY_ICON = 104;
+const LABEL_W = 146;
+const LABEL_H = 54;
+const LABEL_FONT = 26;
 /** 一个入口占的高（格子 + 压出去的半块标签牌），两个入口之间再空 ENTRY_GAP */
 const ENTRY_H = ENTRY_TILE + LABEL_H / 2;
 const ENTRY_GAP = 36;
 /** 入口的标签牌离屏幕边多远 */
-const ENTRY_MARGIN = 22;
+const ENTRY_MARGIN = 10;
 /** 标题 logo（主题表 images.logo，./run.sh theme 画的占位 900×520）的高宽比 */
 const LOGO_ASPECT = 520 / 900;
 /** 「开始」按钮：上面大字「开始」，下面小字「第 N 关」；按钮底边离屏幕底 START_BOTTOM。左边设置键、右边选关键，三个按钮一共 702 宽、居中对称 */
-const START_W_WITH_SETTINGS = 390;
-const START_H = 156;
-const START_BOTTOM = 50;
-const LEVELS_W = 140;
-const START_GAP = 16;
+// 定稿：开始键中心约在屏高 86%、宽约 51% 屏宽（art/briefs/ui_restore_standard.md），两侧是蓝色方键
+const START_W_WITH_SETTINGS = 372;
+const START_H = 168;
+const START_BOTTOM = 60;
+const LEVELS_W = 142;
+const START_GAP = 18;
 /** 顶栏占掉的高 */
 const TOP_H = 144;
 
@@ -132,12 +134,16 @@ export class HomePage extends Page {
     for (const list of [left, right]) for (let i = list.length - 1; i >= 0; i--) if (!shown(list[i])) list.splice(i, 1);
     const x0 = Screen.W / 2 - ENTRY_MARGIN - LABEL_W / 2;
     // 中间（docs/ux/home.md）：顶上游戏 logo（宽 420）；两列入口挪到 logo 下面；中间放玩法块的主视觉
-    const logoW = Math.min(420, Screen.W - 2 * (ENTRY_MARGIN + LABEL_W) - 10);
+    // 定稿：Logo 约占屏高 14%–34%、宽约 2/3 屏宽，入口在 Logo 下面，所以 Logo 不受两列入口限宽
+    const logoW = Math.min(Screen.W * 0.68, 500);
     const logoH = logoW * LOGO_ASPECT;
     this.logo = img(root, App.config.theme.images.logo ?? 'bg/title', logoW, logoH, 'logo');
     at(this.logo, 0, zoneTop - 6 - logoH / 2);
     const below = zoneTop - 6 - logoH - 16;
-    const row1 = below - ENTRY_TILE / 2;
+    const heroMid = (below - 10 + btnY + START_H / 2 + 30) / 2;
+    // 入口竖向以主视觉中心为准（定稿：泡泡在屏高约 50%–60%，夹着宝箱两侧）；一列多了就从上往下排
+    const rowsN = Math.max(left.length, right.length);
+    const row1 = Math.min(below - ENTRY_TILE / 2, heroMid + ((rowsN - 1) * (ENTRY_H + ENTRY_GAP)) / 2 + ENTRY_TILE * 0.1);
     // 一列多于 3 个（开了布置）时，短屏上把行距收一点，最下面一个不压「开始」
     const rows = Math.max(left.length, right.length);
     const lowest = btnY + START_H / 2 + 24 + (ENTRY_TILE + LABEL_H) / 2;
@@ -147,7 +153,8 @@ export class HomePage extends Page {
     // 主视觉：两列入口之间、logo 和「开始」之间
     const heroTop = below - 10;
     const heroBot = btnY + START_H / 2 + 30;
-    const heroW = Screen.W - 2 * (ENTRY_MARGIN + LABEL_W) - 24;
+    // 定稿：宝箱和小龙约占屏宽 52%，两侧泡泡压一点它的边
+    const heroW = Math.max(Screen.W - 2 * (ENTRY_MARGIN + LABEL_W) + 40, Screen.W * 0.52);
     this.heroBox = { x: 0, y: (heroTop + heroBot) / 2, w: heroW, h: Math.max(160, heroTop - heroBot) };
     // 「开始」：全屏唯一的主按钮，平面绿色大按钮，两行字。
     // 「设置 · 开始 · 选关」三个对称排，开始窄一点（原来只有微信小游戏这样；2026-11-30 用户说主页底部不对称，App 也改成这样，顶栏不再放设置键）
@@ -173,15 +180,17 @@ export class HomePage extends Page {
   private entry(root: Node, def: EntryDef, x: number, y: number): void {
     const n = box(def.id, root, LABEL_W, ENTRY_TILE + LABEL_H);
     at(n, x, y);
-    img(n, 'skin/f_card_glass', ENTRY_TILE, ENTRY_TILE, 'tile');
+    // 左列乳白、右列薄荷（定稿：两侧入口柔和，只有开始键高饱和）
+    img(n, x < 0 ? 'a/entry_pearl' : 'a/entry_mint', ENTRY_TILE, ENTRY_TILE, 'tile');
     const size = ENTRY_ICON * (def.iconScale ?? 1);
     const ic = img(n, def.icon, size, size, 'icon');
-    at(ic, 0, 7);
-    // 标签牌骑在格子的下沿上
-    const pl = plate(n, 'skin/f_plate_blue', LABEL_W, LABEL_H, 'plate');
-    at(pl, 0, -ENTRY_TILE / 2 - 2);
+    at(ic, 0, 4);
+    // 标签牌骑在泡泡的下沿上：奶白底、深紫字
+    const pl = img(n, 'a/entry_label', LABEL_W, LABEL_H, 'plate');
+    at(pl, 0, -ENTRY_TILE / 2 + 4);
+    setInk(pl, CREAM_INK);
     const label = text(pl, tr(def.name), LABEL_FONT);
-    at(label.node, 0, LABEL_H * PLATE_TEXT_LIFT);
+    at(label.node, 0, 2);
     const lock = img(n, 'kit/ic_lock', 40, 40, 'lock');
     at(lock, ENTRY_TILE / 2 - 20, -ENTRY_TILE / 2 + 40);
     const dot = redDot(n, ENTRY_TILE / 2 - 6, ENTRY_TILE / 2 - 6, 28);
