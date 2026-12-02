@@ -1,7 +1,7 @@
 // 启动：画布与相机 → 加载页 → 资源包（微信版从网上下）→ 平台、配置、存档 → 文案、字体、界面图 → 界面外壳 → 主页。
 // 加载页见 docs/09：每一步按量占一段进度；哪步下载失败就停在那步，点「重试」从那步接着来。
 // 唯一挂在场景里的脚本，界面全部由代码生成（docs/09）。
-import { _decorator, Camera, Canvas, Color, Component, Game, Label, Layers, Node, ResolutionPolicy, UITransform, Widget, game, profiler, tween, view } from 'cc';
+import { _decorator, Camera, Canvas, Color, Component, Game, Label, Layers, Node, ResolutionPolicy, UITransform, Widget, director, game, profiler, tween, view } from 'cc';
 import { DEBUG } from 'cc/env';
 // 玩法块：换玩法 = 换这一行 import（docs/gameplay-block.md）
 import { gameplay } from './game/voxel/index';
@@ -65,6 +65,7 @@ const SILENT_RETRIES = 3;
 @ccclass('Boot')
 export class Boot extends Component {
   protected override onLoad(): void {
+    guardTick();
     // 玩法块先登记：配置（关卡按玩法规则校验）、存档（玩法存档块）都要用
     useGameplay(gameplay);
     App.useGame(gameplay.rules, gameplay.saveCodec, gameplay.configFiles ?? []);
@@ -314,4 +315,20 @@ export class Boot extends Component {
     g.addEventListener?.('error', (e) => reportError('error', e.error ?? e.message));
     g.addEventListener?.('unhandledrejection', (e) => reportError('promise', e.reason));
   }
+}
+
+let tickErrors = 0;
+/**
+ * 每帧兜底：一帧里任何一处抛错（例如离开这一关时还在飞的特效回调碰到已销毁的节点），Cocos 的帧循环就整个停掉，
+ * 画面冻住、点什么都没反应。这里接住、报错（调试版屏幕上能看到），下一帧照常跑。同一个错连着刷屏时只报前 5 次
+ */
+function guardTick(): void {
+  const tick = director.tick.bind(director);
+  director.tick = (dt: number) => {
+    try {
+      tick(dt);
+    } catch (e) {
+      if (tickErrors++ < 5) reportError('frame', e);
+    }
+  };
 }

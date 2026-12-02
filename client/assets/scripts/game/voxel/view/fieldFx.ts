@@ -30,6 +30,7 @@ export function puff(layer: Node, x0: number, y0: number, to: () => { x: number;
     .to(dur, { t: 1 }, {
       easing: E.outQuad,
       onUpdate: () => {
+        if (!layer.isValid) return;
         const e = to();
         const x = x0 + (e.x - x0) * p.t;
         const y = y0 + (e.y - y0) * p.t;
@@ -40,7 +41,8 @@ export function puff(layer: Node, x0: number, y0: number, to: () => { x: number;
     .call(() => {
       recycleFx(glow);
       recycleFx(core);
-      hit();
+      // 补间的目标是普通对象，离开这一关后照样跑完：场地已销毁就不再结算这一下
+      if (layer.isValid) hit();
     })
     .start();
 }
@@ -72,7 +74,8 @@ export function collectBack(layer: Node, x: number, y: number, to: { x: number; 
   const dur = Math.min(0.42, 0.18 + d / 2600);
   fx.flyArc(c, to.x, to.y, dur, Math.min(120, d * 0.18), 'quadIn', () => {
     recycleFx(c);
-    fx.sparkle(layer, to.x, to.y, 1, cell * 0.6, tintOf(rgb, 0.45), cell * 0.32);
+    // 碎块还在飞时离开了这一关（暂停回主页、跳关）：场地已销毁，不再加闪光（fx 里也兜了）
+    if (layer.isValid) fx.sparkle(layer, to.x, to.y, 1, cell * 0.6, tintOf(rgb, 0.45), cell * 0.32);
   }, 0.35);
 }
 

@@ -207,6 +207,7 @@ const CONFETTI = ['#FF5A4E', '#FFC21F', '#3DC21A', '#2F8BF5', '#A44DF5', '#FF8AD
  * 用在屏幕两个下角往中间喷（升档、过关）
  */
 export function cannon(layer: Node, x: number, y: number, deg: number, count = 30, power = 900, fan = 50): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   for (let i = 0; i < count; i++) {
     const c = fxImg(layer, 'kit/confetti', 14, 20, 'confetti');
     (c.getComponent(Sprite) as Sprite).color = CONFETTI[i % CONFETTI.length];
@@ -229,6 +230,7 @@ export function cannon(layer: Node, x: number, y: number, deg: number, count = 3
 
 /** 彩纸：从 (x, y) 喷出，往下飘 */
 export function confetti(layer: Node, x: number, y: number, count = 40, spread = 360): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   for (let i = 0; i < count; i++) {
     const c = fxImg(layer, 'kit/confetti', 12, 18, 'confetti');
     (c.getComponent(Sprite) as Sprite).color = CONFETTI[i % CONFETTI.length];
@@ -250,6 +252,7 @@ export function confetti(layer: Node, x: number, y: number, count = 40, spread =
 
 /** 火花：一圈小星星往外散 */
 export function sparkle(layer: Node, x: number, y: number, count = 10, r = 110, color?: Color, sizePx = 34): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   for (let i = 0; i < count; i++) {
     const s = fxImg(layer, 'kit/fx_spark', sizePx, sizePx, 'spark');
     if (color) (s.getComponent(Sprite) as Sprite).color = color;
@@ -270,6 +273,7 @@ export function sparkle(layer: Node, x: number, y: number, count = 10, r = 110, 
  * 东西落位时溅起来的那一下
  */
 export function fountain(layer: Node, x: number, y: number, count: number, path: string, speed = 240, gravity = 900, sizeMin = 10, sizeMax = 20, life = 0.45): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   for (let i = 0; i < count; i++) {
     const s0 = sizeMin + Math.random() * (sizeMax - sizeMin);
     const b = fxImg(layer, path, s0, s0, 'drop');
@@ -294,6 +298,7 @@ export function fountain(layer: Node, x: number, y: number, count: number, path:
 
 /** 扁的水波圈：从小放大成一个横着的椭圆、淡出（落点的涟漪） */
 export function ripple(layer: Node, x: number, y: number, s = 90, to: [number, number] = [1.3, 0.5], dur = 0.25, delaySec = 0, peak = 180): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   const r = fxImg(layer, 'kit/fx_ring', s, s, 'ripple');
   r.setPosition(x, y, 0);
   r.setScale(to[0] * 0.25, to[1] * 0.4, 1);
@@ -305,6 +310,7 @@ export function ripple(layer: Node, x: number, y: number, s = 90, to: [number, n
 
 /** 光环扩散 */
 export function ring(layer: Node, x: number, y: number, from = 60, to = 260, color?: Color, dur = 0.45): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   const r = fxImg(layer, 'kit/fx_ring', from, from, 'ring');
   if (color) (r.getComponent(Sprite) as Sprite).color = color;
   r.setPosition(x, y, 0);
@@ -315,6 +321,7 @@ export function ring(layer: Node, x: number, y: number, from = 60, to = 260, col
 
 /** 光芒炸开：一圈放射光从小放大到 to、边转边淡出（升档、开箱） */
 export function rayBurst(layer: Node, x: number, y: number, to: number, color?: Color, dur = 0.6, peak = 200): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   const n = fxImg(layer, 'kit/fx_rays', to, to, 'rayBurst');
   if (color) (n.getComponent(Sprite) as Sprite).color = color;
   n.setPosition(x, y, 0);
@@ -328,6 +335,7 @@ export function rayBurst(layer: Node, x: number, y: number, to: number, color?: 
 
 /** 一团柔光闪一下：从小放大、淡出 */
 export function glowPop(layer: Node, x: number, y: number, s: number, color?: Color, dur = 0.35, peak = 255): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   const g = fxImg(layer, 'kit/fx_glow', s, s, 'glowPop');
   if (color) (g.getComponent(Sprite) as Sprite).color = color;
   g.setPosition(x, y, 0);
@@ -340,6 +348,7 @@ export function glowPop(layer: Node, x: number, y: number, s: number, color?: Co
 
 /** 全屏闪一下（升档、史诗卡） */
 export function flash(layer: Node, w: number, h: number, peak = 180, color = new Color(255, 255, 255, 255)): void {
+  if (!layer.isValid) return; // 层已经销毁（离开这一关时还在飞的特效回调）：加子节点会抛错，Cocos 整个帧循环停掉
   const f = fxImg(layer, 'kit/white', w, h, 'flash');
   (f.getComponent(Sprite) as Sprite).color = color;
   const op = opacity(f);

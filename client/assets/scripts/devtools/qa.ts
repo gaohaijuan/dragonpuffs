@@ -100,10 +100,16 @@ export function install(query: Record<string, string>, debug: boolean): void {
     /** 进第 n 关 */
     playLevel: (n: number) => {
       closeAllPopups();
-      // 已经在局内：同一页再进只会接着打这一局（局内页恢复进行中的那局），先回主页再进
-      if (ui.currentName === 'game') ui.go('home');
-      ui.go('game', { level: Math.max(1, Math.min(App.config.levelCount, Math.trunc(n))) });
-      return ui.currentName;
+      // 已经在局内：同一页再进只会接着打这一局（局内页恢复进行中的那局），先回主页、下一帧再进。
+      // 同一帧里连切两页，局内页的淡入停在 0（整页透明、只剩雕像），所以隔一帧
+      const level = Math.max(1, Math.min(App.config.levelCount, Math.trunc(n)));
+      if (ui.currentName !== 'game') {
+        ui.go('game', { level });
+        return ui.currentName;
+      }
+      ui.go('home');
+      setTimeout(() => ui.go('game', { level }), 50);
+      return 'game';
     },
     /** 局内：直接过关（走正常的入账、庆祝、结算页） */
     win: () => {

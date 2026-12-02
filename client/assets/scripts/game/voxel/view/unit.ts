@@ -83,6 +83,7 @@ export class UnitSprite {
     this.docked = true;
     const sx = mirror ? -1 : 1;
     const swap = () => {
+      if (!this.body.isValid || !art.isValid) return; // 转身半路离开了这一关
       setImg(art, back, this.s, this.s);
       const fs = this.label.fontSize;
       this.tag = rounded(this.body, Math.max(fs * 1.5, fs * 0.62 * this.label.string.length + fs * 0.7), fs * 1.12, fs * 0.56, NUM_EDGE, 220, 'tag');
