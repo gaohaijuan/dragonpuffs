@@ -14,7 +14,7 @@ import { jiggle, land } from '../../../ui/motion';
 import { getTheme } from '../../../ui/theme';
 import { chooseDeploy } from '../rules/bot';
 import { PIECE_COLORS } from '../rules/level';
-import { apply, bestView, freeBay, newState, queued, result, revive, rngStep, setView, sightOf } from '../rules/rules';
+import { apply, bestView, exposure, freeBay, newState, queued, result, revive, rngStep, setView, sightOf } from '../rules/rules';
 import { pitchDeg, pitchStepOf, yawDeg, yawStepOf } from '../rules/sight';
 import {
   COLOR_CHARS,
@@ -34,7 +34,7 @@ import {
 } from '../rules/types';
 import { collectBack, fingerAt, flyAway, hatchShell, landDust, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
 import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
-import { UnitSprite, setBackArt, type EggLook } from './unit';
+import { UnitSprite, setBackArt, type EggLook, type Mood } from './unit';
 import { bayPad, paintPad, type PadState } from './stage';
 
 interface Shot {
@@ -605,6 +605,7 @@ export class VoxelField implements GameView {
     const u = this.bayUnits[bay];
     if (!u) return;
     this.bayUnits[bay] = null;
+    u.setMood('busy');
     const wait = Math.max(0, u.lastShotAt - this.clock) + this.num('shotMax', 0.2) + 0.05;
     this.mark(wait + 0.5);
     fx.delay(this.node, wait, () => {
@@ -625,6 +626,11 @@ export class VoxelField implements GameView {
     this.clock += dt;
     if (this.aim) this.turnToAim(dt);
     this.model.flush();
+    this.moodT += dt;
+    if (this.moodT >= this.num('moodEvery', 0.3)) {
+      this.moodT = 0;
+      this.updateMoods();
+    }
     if (this.s.status !== 'playing' || this.aim) return;
     this.fireT += dt;
     const every = this.num('fire', 0.3);
@@ -649,6 +655,29 @@ export class VoxelField implements GameView {
       this.host.onEvents(ev, false);
       this.host.skillsChanged();
     }
+  }
+
+  private moodT = 0;
+
+  /**
+   * 栖位上的龙的状态（docs/01 第 3 节，参考竞品 Hungry Birds）：这个角度看得见同色 = 在收；
+   * 看不见但别的面露着 = 等转（摇头）；哪面都没露 = 没活（变暗）。转动雕像不走 play()，快满预警也在这里跟着刷
+   */
+  private updateMoods(): void {
+    if (this.s.status !== 'playing') return;
+    const sight = sightOf(this.s);
+    let exp: number[] | null = null;
+    this.s.bays.forEach((unit, b) => {
+      const v = this.bayUnits[b];
+      if (!unit || !v || this.clock < v.readyAt) return;
+      let m: Mood = 'busy';
+      if (sight.byColor[unit.color].length === 0) {
+        exp ??= exposure(this.s);
+        m = exp[unit.color] > 0 ? 'look' : 'doze';
+      }
+      v.setMood(m);
+    });
+    this.updateWarn();
   }
 
   private turnToAim(dt: number): void {

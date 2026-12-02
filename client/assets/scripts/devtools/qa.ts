@@ -150,6 +150,8 @@ export function install(query: Record<string, string>, debug: boolean): void {
       return state();
     },
     language: (lang: string) => switchLanguage(lang),
+    /** 局内：当前的场地对象（玩法块的 GameView，点测时读它的内部状态）；不在局内是 null */
+    view: () => game()?.view ?? null,
     /** 现在看得到的商品 id */
     offers: () => Store.visible().map((o) => o.id),
     /** 走正常的购买流程买一件（调试平台是模拟商店）：返回结果和买完的存档 */

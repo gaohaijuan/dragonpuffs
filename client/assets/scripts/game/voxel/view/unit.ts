@@ -3,7 +3,7 @@
 // 定了主题后：game/vx_unit_<颜色> 有图就用图（整张替换身体），数字照样由程序叠在上面。
 // 小龙朝向（docs/01 第 3 节）：备选区用正面图、数字在肚子上；上了栖位换背面图 game/vx_unit_<颜色>_back（朝雕像），
 // 半路左右翻一下，数字挪到栖位下沿的小牌子上（气流从头顶出去，不被数字挡）。没有背面图就一直用正面。
-import { Color, Label, Node, Sprite, Vec3, tween } from 'cc';
+import { Color, Label, Node, Sprite, Tween, Vec3, tween } from 'cc';
 import { at, box, img, opacity, rounded, setImg, text } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 import { intCol } from '../../../ui/theme';
@@ -12,6 +12,13 @@ import { intCol } from '../../../ui/theme';
 // 255,255,254 而不是纯白：弹窗的浅底上纯白字会被换成深色字（kit 的墨色替换），单位数字不能跟着变
 const NUM_INK = new Color(255, 255, 254, 255);
 const NUM_EDGE = new Color(36, 30, 72, 255);
+/** 栖位上快用完（≤3）时数字的颜色（竞品 Hungry Birds FEW_INK） */
+const FEW_INK = new Color(255, 232, 110, 255);
+const ART_PLAIN = new Color(255, 255, 255, 255);
+const ART_DOZE = new Color(150, 150, 170, 255);
+
+/** 栖位上的龙的状态（docs/01 第 3 节）：在收 / 等转（摇头）/ 没活（变暗） */
+export type Mood = 'busy' | 'look' | 'doze';
 /** 栖位上的数字是备选区小龙数字的几倍大（v4 效果图：栖位下沿的小号数字） */
 const DOCK_NUM = 0.62;
 
@@ -73,6 +80,8 @@ export class UnitSprite {
   /** 上了栖位的数字底牌（有背面图时才有） */
   private tag: Node | null = null;
   private docked = false;
+  /** 已经坐上栖位（不管有没有背面图） */
+  private perched = false;
 
   /** 现在显示的是蛋（还没破壳） */
   private egg = false;
@@ -135,6 +144,8 @@ export class UnitSprite {
    * animate = 半路左右翻一下（先压扁到 0、换图、再展开），不带就直接换（读档恢复时）
    */
   setDocked(mirror: boolean, animate: boolean): void {
+    this.perched = true;
+    this.ink();
     const art = this.art;
     const back = `${unitFrame(this.color)}_back`;
     if (!art || this.docked || !backsReady() || !hasFrame(back)) return;
@@ -180,7 +191,51 @@ export class UnitSprite {
     if (n === this.shown) return;
     this.shown = n;
     this.label.string = String(Math.max(0, n));
+    this.ink();
   }
+
+  private mood: Mood = 'busy';
+  /** 摇头的进度（补间这个对象，art 跟着转） */
+  private readonly jolt = { u: 0 };
+
+  /** 栖位上的状态：等转的每 1.8 秒摇一下头（前 0.9 秒左右摆、越摆越小），没活的变暗 */
+  setMood(m: Mood): void {
+    if (m === this.mood || !this.node.isValid) return;
+    this.mood = m;
+    const art = this.art;
+    if (art?.isValid) {
+      const sp = art.getComponent(Sprite);
+      if (sp) sp.color = m === 'doze' ? ART_DOZE : ART_PLAIN;
+    }
+    Tween.stopAllByTarget(this.jolt);
+    if (art?.isValid) art.angle = 0;
+    if (m === 'look' && art) {
+      this.jolt.u = 0;
+      tween(this.jolt)
+        .repeatForever(
+          tween(this.jolt)
+            .set({ u: 0 })
+            .to(1.8, { u: 1 }, {
+              onUpdate: () => {
+                if (!art.isValid) {
+                  Tween.stopAllByTarget(this.jolt); // 离开这一关、合并销毁了：自己停
+                  return;
+                }
+                const u = this.jolt.u;
+                art.angle = u < 0.5 ? Math.sin(u * Math.PI * 8) * 5 * (1 - u * 2) : 0;
+              },
+            }),
+        )
+        .start();
+    }
+    this.ink();
+  }
+
+  /** 数字颜色：栖位上在收、只剩 ≤3 时变黄 */
+  private ink(): void {
+    this.label.color = this.perched && this.mood === 'busy' && this.shown > 0 && this.shown <= 3 ? FEW_INK : NUM_INK;
+  }
+
 
   /** 排在后面、点不了的：半透明（docs/11 第 1 节第 5 条），数字照样看得见 */
   setDim(dim: boolean): void {
