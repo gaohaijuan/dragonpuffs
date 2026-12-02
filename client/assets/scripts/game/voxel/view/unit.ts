@@ -3,12 +3,18 @@
 // 定了主题后：game/vx_unit_<颜色> 有图就用图（整张替换身体），数字照样由程序叠在上面。
 // 小龙朝向（docs/01 第 3 节）：备选区用正面图、数字在肚子上；上了栖位换背面图 game/vx_unit_<颜色>_back（朝雕像），
 // 半路左右翻一下，数字挪到栖位下沿的小牌子上（气流从头顶出去，不被数字挡）。没有背面图就一直用正面。
-import { Color, Label, Node, Sprite, Tween, Vec3, tween } from 'cc';
+import { Color, Label, Node, Sprite, Tween, UITransform, Vec3, tween } from 'cc';
+import { App } from '../../../services/app';
 import * as fx from '../../../ui/fx';
 import { at, box, img, opacity, rounded, setImg, text } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 import { intCol } from '../../../ui/theme';
 import { nestLip } from './stage';
+
+/** 配置里可能没有的一段（tuning 是 unknown）：有就当 T 用 */
+function opt<T>(v: unknown): T | undefined {
+  return v === undefined || v === null ? undefined : (v as T);
+}
 
 /** 数字：白字、深藏青描边，12 种颜色的身体上都读得清（docs/11 第 1 节第 4 条） */
 // 255,255,254 而不是纯白：弹窗的浅底上纯白字会被换成深色字（kit 的墨色替换），单位数字不能跟着变
@@ -21,6 +27,15 @@ const ART_DOZE = new Color(150, 150, 170, 255);
 
 /** 栖位上的龙的状态（docs/01 第 3 节）：在收 / 等转（摇头）/ 没活（变暗） */
 export type Mood = 'busy' | 'look' | 'doze';
+interface RigPart {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rootX: number;
+}
+type RigParts = { size: number } & Record<string, RigPart | number>;
+
 /** 栖位上的数字是备选区小龙数字的几倍大（v4 效果图：栖位下沿的小号数字） */
 const DOCK_NUM = 0.62;
 
@@ -184,6 +199,11 @@ export class UnitSprite {
     const swap = () => {
       if (!this.body.isValid || !art.isValid) return; // 转身半路离开了这一关
       setImg(art, back, this.s, this.s);
+      // 飞到半路转身：翅膀换成背面那一套（fly 按 docked 选正 / 背面）
+      if (this.flying) {
+        this.flying = false;
+        this.fly(true);
+      }
       // 缩小后脚踩原位：图是贴底摆的，脚在 -0.46s；绕中心缩 k 后脚会上移，往下补回来
       art.setPosition(0, -this.s * 0.46 * (1 - k), 0);
       // 栖位上的数字照 v4 效果图：比蛋上的小一号，贴在栖位下沿正中（不挡气流）
@@ -251,6 +271,7 @@ export class UnitSprite {
       if (this.body.isValid) this.body.setPosition(0, this.hov.y, 0);
     };
     if (on) {
+      this.fly(true);
       // 蹬巢：先往下一沉，再弹起来，悬住后慢慢上下飘
       tween(this.hov)
         .to(0.07, { y: -lift * 0.08 }, { onUpdate: set })
@@ -266,9 +287,79 @@ export class UnitSprite {
       // 回落：落进巢里压扁一下
       tween(this.hov)
         .to(0.16, { y: 0 }, { easing: 'quadIn', onUpdate: set })
-        .call(() => this.body.isValid && fx.squash(this.body, 0.88))
+        .call(() => {
+          this.fly(false);
+          if (this.body.isValid) fx.squash(this.body, 0.88);
+        })
         .start();
     }
+  }
+
+  /** 在空中（扇翅膀）：整张图换成去掉翅膀的身体，身后两只翅膀快速扇（docs/11 第 5 节「活的小龙」） */
+  private flying = false;
+  private wingBox: Node | null = null;
+  private readonly flap = { f: 0 };
+
+  /**
+   * 起飞 / 落地：用户 2026-12-03「游戏里在空中时翅膀也加上扇动动画」。飞上栖位、挪到备用排、蹬巢悬停、收完飞走时开，落稳关。
+   * 翅膀和身体是 dragon_rig.py 切的（正面 vx_rig_<色>_wl/wr、背面 _bwl/_bwr，位置在 tuning.json 的 rigParts）；
+   * 翅膀放在身体图的前一个兄弟节点（画在身体后面），每帧照抄身体图的缩放、位置（转身翻面、背面缩小都跟着）
+   */
+  fly(on: boolean): void {
+    if (on === this.flying || !this.node.isValid) return;
+    const art = this.art;
+    const P = opt<RigParts>(App.config.tuning.rigParts);
+    const M = opt<{ flutter: number[] }>(App.config.tuning.rig);
+    const back = this.docked;
+    const pre = back ? 'b' : '';
+    if (on && (!art || this.egg || !P || !M || !P[`${pre}wl`] || !hasFrame(`game/vx_rig_${this.color}_${pre}body`))) return;
+    this.flying = on;
+    Tween.stopAllByTarget(this.flap);
+    this.wingBox?.destroy();
+    this.wingBox = null;
+    if (!art?.isValid) return;
+    const full = back ? `${unitFrame(this.color)}_back` : unitFrame(this.color);
+    if (!on) {
+      setImg(art, full, this.s, this.s);
+      return;
+    }
+    const parts = P as RigParts;
+    setImg(art, `game/vx_rig_${this.color}_${pre}body`, this.s, this.s);
+    const wb = box('wings', this.body, this.s, this.s);
+    wb.setSiblingIndex(art.getSiblingIndex());
+    this.wingBox = wb;
+    const k = this.s / parts.size;
+    const wings: [Node, number][] = [];
+    const sides: [string, number][] = [
+      ['wl', -1],
+      ['wr', 1],
+    ];
+    for (const [side, sign] of sides) {
+      const p = parts[`${pre}${side}`] as RigPart;
+      const n = img(wb, `game/vx_rig_${this.color}_${pre}${side}`, p.w * k, p.h * k, side);
+      (n.getComponent(UITransform) as UITransform).setAnchorPoint((p.rootX - (p.x - p.w / 2)) / p.w, 0.5);
+      at(n, p.rootX * k, p.y * k);
+      wings.push([n, sign]);
+    }
+    // 扑翅：flutter 的「一下多少秒、收到几成、抬起角度」，空中比待机扑得快一点
+    const half = Math.max(0.05, (M as { flutter: number[] }).flutter[3] * 0.8);
+    const fold = (M as { flutter: number[] }).flutter[4];
+    const deg = (M as { flutter: number[] }).flutter[5];
+    const sync = (): void => {
+      // 飞走销毁了、合并掉了：自己停（tween 挂在普通对象上，不会跟着节点停）
+      if (!wb.isValid || !art.isValid) return void Tween.stopAllByTarget(this.flap);
+      wb.setScale(art.scale);
+      wb.setPosition(art.position);
+      for (const [n, sign] of wings) {
+        n.setScale(1 - (1 - fold) * this.flap.f, 1, 1);
+        n.angle = sign * deg * this.flap.f;
+      }
+    };
+    this.flap.f = 0;
+    sync();
+    tween(this.flap)
+      .repeatForever(tween(this.flap).to(half, { f: 1 }, { easing: 'sineOut', onUpdate: sync }).to(half, { f: 0 }, { easing: 'sineIn', onUpdate: sync }))
+      .start();
   }
 
   /** 栖位上的状态：等转的每 1.8 秒摇一下头（前 0.9 秒左右摆、越摆越小），没活的变暗 */

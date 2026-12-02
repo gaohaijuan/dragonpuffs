@@ -60,6 +60,7 @@ export class ShopPage extends Page {
     const top = headBottom(true) - 8;
     const bottom = Screen.bottom + PAGE_BOTTOM;
     this.scroll = new Scroller(root, Screen.W, top - bottom);
+    this.viewH = top - bottom;
     at(this.scroll.node, 0, (top + bottom) / 2);
   }
 
@@ -69,8 +70,22 @@ export class ShopPage extends Page {
     enterStagger(this.cards.slice(0, 5), 0.05);
   }
 
-  /** 按现在的状态把整列重排一遍（买完东西、换了关也调） */
-  private fill(): void {
+  /** 页面可见区的高（内容不够高时按它撑满） */
+  private viewH = 0;
+  /** 第一遍排出来有几张卡（第二遍按它分间距） */
+  private cardsLast = 0;
+  /** 撑满：第一遍按原尺寸排完还剩多少空（第二遍把它分给道具卡、半卡和卡片间距） */
+  private extra = 0;
+
+  /**
+   * 按现在的状态把整列重排一遍（买完东西、换了关也调）。
+   * 撑满（用户 2026-12-03「界面不够饱满」）：首发没有内购、内容只有半屏；第一遍按原尺寸排，剩下的空一半给道具卡加高（图标跟着放大），
+   * 四分之一给免费金币 / 生命卡，其余平分到卡片之间，排满可见区
+   */
+  private fill(pass = 0): void {
+    if (pass === 0) this.extra = 0;
+    const growSkill = Math.min(this.extra * 0.5, 170);
+    const growHalf = Math.min(this.extra * 0.25, 90);
     const keep = this.scroll.offsetNow;
     const c = this.scroll.content;
     c.destroyAllChildren();
@@ -83,10 +98,12 @@ export class ShopPage extends Page {
     this.adPanel = null;
     this.adLeft = null;
     const W = Screen.W - M * 2;
-    let y = -G;
+    const gaps = Math.max(1, this.cardsLast);
+    const g = G + Math.min(48, Math.max(0, this.extra - growSkill - growHalf) / gaps);
+    let y = -g;
     const put = (n: Node, h: number): void => {
       at(n, 0, y - h / 2);
-      y -= h + G;
+      y -= h + g;
       this.cards.push(n);
     };
 
@@ -122,7 +139,7 @@ export class ShopPage extends Page {
       put(this.sectionTitle(c, tr('SHOP_TOOLS'), W), 50);
       const per = Math.min(3, ids.length);
       const sw = (W - G * (per - 1)) / per;
-      const sh = 370;
+      const sh = 370 + growSkill;
       for (let i = 0; i < ids.length; i += per) {
         const row = box('row', c, W, sh);
         for (let k = 0; k < per && i + k < ids.length; k++) {
@@ -136,7 +153,7 @@ export class ShopPage extends Page {
     // 免费金币（有广告）和生命（有生命系统）：各半行；只有一样时占满一行
     const halves: ((p: Node, w: number) => Node)[] = [];
     // 170 高：标题、一行小字、按钮上下排开（150 时按钮压住小字）
-    const HALF_H = 240;
+    const HALF_H = 240 + growHalf;
     if (App.platform.hasCapability('ads')) halves.push((p, w) => this.adCard(p, w, HALF_H));
     if (Lives.enabled(App.config.eco)) halves.push((p, w) => this.lifeCard(p, w, HALF_H));
     if (halves.length) {
@@ -154,7 +171,14 @@ export class ShopPage extends Page {
       put(r.node, 70);
     }
 
-    this.scroll.setContentHeight(-y + 10);
+    const used = -y + 10;
+    if (pass === 0 && used < this.viewH - 40) {
+      this.cardsLast = this.cards.length;
+      this.extra = this.viewH - used - 20;
+      this.fill(1);
+      return;
+    }
+    this.scroll.setContentHeight(used);
     this.scroll.scrollTo(keep);
     this.refresh();
   }
@@ -266,12 +290,15 @@ export class ShopPage extends Page {
     const name = text(n, skillName(id), 38, { color: COLOR.white, outline: CARD_EDGE, outlineWidth: 4, shadow: false });
     at(name.node, 0, -h / 2 + 146);
     fit(name, w - 24, 38, 20);
-    const glow = img(n, 'kit/fx_glow', 196, 196, 'glow');
-    at(glow, 0, h / 2 - 96);
+    // 卡被撑高时图标跟着放大，放在名字上方那块的正中
+    const is = Math.min(w - 36, 150 + (h - 370) * 0.6);
+    const iy = (h / 2 + (-h / 2 + 146 + 30)) / 2;
+    const glow = img(n, 'kit/fx_glow', is * 1.3, is * 1.3, 'glow');
+    at(glow, 0, iy);
     opacity(glow).opacity = 90;
     // 定稿：道具卡上是和局内一样的彩色果冻键（点名蓝、洗牌紫、加栖位绿）
-    const icon = img(n, hasFrame(`a/power_${id}`) ? `a/power_${id}` : `icon/skill_${id}`, 150, 150, 'icon');
-    at(icon, 0, h / 2 - 96);
+    const icon = img(n, hasFrame(`a/power_${id}`) ? `a/power_${id}` : `icon/skill_${id}`, is, is, 'icon');
+    at(icon, 0, iy);
     const owned = text(n, '', 24, { color: SOFT, outline: CARD_EDGE, outlineWidth: 2, shadow: false });
     at(owned.node, 0, -h / 2 + 104);
     const bw = w - 28;

@@ -94,7 +94,7 @@ function homeDuo(root: Node, level: VoxelLevel, side: number, footY: number): vo
 
 /**
  * 结算页：这关出场的小龙飞进来（docs/01 第 3 节）。每种颜色一只（按出场顺序，最多 6 只），从下方沿弧线飞到雕像脚下，
- * 排成一道微笑弧（两头略高），落地压扁一下，之后轻轻上下蹦。footY = 雕像脚下（相对 root）
+ * 排成一道微笑弧（两头略高），落地压扁一下，挨个开心地扑翅（活的小龙，dragon.ts），之后自己呼吸、眨眼。footY = 雕像脚下（相对 root）
  */
 function crewFlyIn(root: Node, level: VoxelLevel, side: number, footY: number): void {
   const colors: number[] = [];
@@ -110,7 +110,9 @@ function crewFlyIn(root: Node, level: VoxelLevel, side: number, footY: number): 
     const d = i - (n - 1) / 2;
     const x = d * gap;
     const y = baseY + Math.abs(d) * s * 0.14;
-    const u = img(root, unitFrame(c), s, s, 'crew');
+    // 活的小龙（dragon.ts）：落地后开心地扑一下翅膀，之后自己呼吸、眨眼、扑翅
+    const pet = dragon(root, c, s, 'crew');
+    const u = pet.node;
     u.setPosition(x * 0.4, baseY - side * 0.55, 0);
     u.setScale(0.5, 0.5, 1);
     const op = opacity(u);
@@ -121,7 +123,7 @@ function crewFlyIn(root: Node, level: VoxelLevel, side: number, footY: number): 
       fx.flyArc(u, x, y, 0.4, s * 1.1, 'quadOut', () => {
         if (!u.isValid) return;
         fx.squash(u, 0.84);
-        fx.delay(u, 0.25, () => u.isValid && fx.bob(u, s * 0.05, 1.4, i * 0.35));
+        fx.delay(u, 0.3 + i * 0.12, () => u.isValid && pet.cheer());
       }, 1);
     });
   });

@@ -839,14 +839,15 @@ const BASE: Record<number, () => ModelSpec> = {
   54: theme('gem_star', 16, '星形黄玉 Star Topaz'),
   56: theme('crystal_lantern', 16, '水晶灯笼 Crystal Lantern'),
   58: theme('wizard_hat', 16, '巫师帽 Wizard Hat'),
-  60: theme('rainbow_gem', 20, '彩虹宝石 Rainbow Gem'),
+  // 第 60、80 关超难原来用 20 格（3000 多块）：龙最多约 60 条、一条最多 60 口，cap 没得挑，怎么调都 100%，估时也到 300 秒；改 16 格（2026-12-03）
+  60: theme('rainbow_gem', 16, '彩虹宝石 Rainbow Gem'),
   // 63 原来的铃铛、65 鸟窝（窝里三颗蛋，和局内点的龙蛋混）、77 皇冠（和第 12 关重复）直接换掉，不挪
   63: theme('golden_bell', 16, '金铃铛 Golden Bell'),
   65: theme('trophy_gold', 16, '金奖杯 Gold Trophy'),
   68: theme('pearl_shell', 16, '珍珠贝 Pearl Shell'),
   72: theme('magic_mirror', 16, '魔镜 Magic Mirror'),
   77: theme('gold_bars', 16, '金条堆 Gold Bars'),
-  80: theme('jewelry_box', 20, '首饰盒 Jewelry Box'),
+  80: theme('jewelry_box', 16, '首饰盒 Jewelry Box'),
   // 主题造型第 01 批换下来的（原第 3–39 关），2026-12-02
   101: duckling,
   102: cupcake,

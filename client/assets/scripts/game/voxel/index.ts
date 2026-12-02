@@ -70,7 +70,7 @@ export const gameplay: GameplayModule = {
   goalsOf: () => [],
   backdrop: (parent, w, h, kind, art) => backdrop(parent, w, h, kind, undefined, art),
   homeHero,
-  resultHero: (parent, w, h, level) => statueHero(parent, w, h, level, 0.86, true),
+  resultHero: (parent, w, h, level) => statueHero(parent, w, h, level, 0.96, true),
   tipArt,
   loseKey: () => 'UI_LOSE_JAM',
   reviveKey: () => 'REVIVE_JAM',

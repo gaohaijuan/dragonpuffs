@@ -585,9 +585,11 @@ export class VoxelField implements GameView {
         if (!u.node.isValid) return;
         u.setNest(null);
         u.setDocked(p.x > this.host.area.x + 1, true);
+        u.fly(true);
         tween(u.node).to(dur, { scale: new Vec3(k, k, 1) }).start();
         fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.4, 'quadOut', () => {
           if (!u.node.isValid) return;
+          u.fly(false);
           land(u.body, 0, 0.2);
           sound('land');
         });
@@ -629,6 +631,8 @@ export class VoxelField implements GameView {
     }
     const go = (): void => {
       if (!u.node.isValid) return;
+      // 空中扇翅膀（活的小龙），落进巢收起
+      u.fly(true);
       tween(u.node).to(dur, { scale: new Vec3(1, 1, 1) }).start();
       // 飞到一半转身：背面朝玩家、脸朝雕像（docs/01 第 3 节）
       fx.delay(u.node, dur * 0.4, () => u.node.isValid && u.setDocked(this.mirrorBay(bay), true));
@@ -636,6 +640,7 @@ export class VoxelField implements GameView {
       fx.delay(u.node, dur * 0.85, () => u.node.isValid && u.setNest(this.baySize));
       fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.5, 'quadOut', () => {
         if (!u.node.isValid) return;
+        u.fly(false);
         land(u.body, 0, 0.2);
         landDust(this.shotLayer, p.x, p.y - this.baySize * 0.32, this.baySize);
         sound('land');
@@ -700,11 +705,12 @@ export class VoxelField implements GameView {
   }
 
   /**
-   * 收尾一口气收完（docs/01 1.4）：剩下的方块各自从雕像上朝收它的那条龙飞，0–sweepSpread 秒错开，不喷光球。
+   * 收尾一口气收完（docs/01 1.4）：剩下的方块各自从雕像上朝收它的那条龙飞，在 块数 × sweepPer 秒（夹在 sweepMin–sweepMax）里错开，不喷光球。
+   * 用户 2026-12-03：原来 0.3 秒全飞完，「没反应过来就结束了」，改成按块数拉长：比一口一口喷快，但看得清
    * 飞的碎块最多 sweepChips 块（再多手机吃不消），多出来的只闪一下就没；声音每几块响一下
    */
   private playSweep(list: Shot[]): void {
-    const spread = this.num('sweepSpread', 0.3) / this.speed;
+    const spread = Math.min(this.num('sweepMax', 2), Math.max(this.num('sweepMin', 0.8), list.length * this.num('sweepPer', 0.03))) / this.speed;
     const chips = this.num('sweepChips', 160);
     let last = 0;
     list.forEach((sh, i) => {

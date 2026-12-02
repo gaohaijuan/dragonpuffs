@@ -88,6 +88,19 @@ function tune(row: GenRow, model: { size: [number, number, number]; layers: stri
     }
     for (let seed = 2; seed < 6 && best.err >= 0.06; seed++) trial(best.cap, best.bury, seed);
   }
+  // bury 也会断崖（第 44 关：0.3 还 100%，0.6 就 3–10%，2026-12-03）：在跨过目标的两档 bury 之间按 0.075 细找，每档 4 个种子
+  if (best.err >= 0.06) {
+    const at = (cap: number, bury: number): number[] =>
+      [0, 1, 2, 3].map((s) => rate.get(`${cap}|${bury}|${s}`)).filter((r): r is number => r !== undefined);
+    for (const cap of caps) {
+      for (let i = 0; i + 1 < BURY.length && best.err >= 0.06; i++) {
+        const lo = at(cap, BURY[i]);
+        const hi = at(cap, BURY[i + 1]);
+        if (!lo.length || !hi.length || Math.max(...lo) < want || Math.min(...hi) >= want) continue;
+        for (let b = BURY[i] + 0.075; b < BURY[i + 1] - 0.01; b += 0.075) for (let seed = 0; seed < 4; seed++) trial(cap, Math.round(b * 1000) / 1000, seed);
+      }
+    }
+  }
   console.log(`  第 ${row.id} 关挑了 cap ${best.cap} · bury ${best.bury} · 种子 ${best.seed}（随手 ${(best.rate * 100).toFixed(0)}%，目标 ${(want * 100).toFixed(0)}%）`);
   return { bury: best.bury, seed: best.seed, cap: best.cap };
 }

@@ -1,0 +1,27 @@
+Make one square production sprite sheet, 1536 by 1536 pixels. Use the supplied sheet from batch 03 as the style, scale, spacing and palette reference. Replace all sixteen objects with the sixteen specified below. This is source art for conversion to low-resolution voxel treasures. The outer contour must identify each object at 16 pixels wide. Use one continuous, solid, plump silhouette per object with only a few large, adjoining flat patches. Keep each distinct part at least one eighth of the silhouette width. Center one object in each invisible 384 by 384 cell, filling 78–82% along its longest dimension. Equal spacing, four columns and four rows. Strict flat orthographic elevations, symmetrically composed where appropriate. The slipper alone uses a flat side profile.
+
+Use 3–5 solid colors per treasure from these exact swatches: red #E62739, blue #2E86F5, yellow #FFD62B, green #22B14C, purple #8A3FE6, orange #FF8A1C, pink #FF9CC6, cyan #25C9D6, cream #F7F2E8, charcoal #2D3048, brown #7D4526, lime #A6D934. Emphasize contrast between neighboring shapes. The entire background and any cutouts are solid key magenta #FF00FF. Keep magenta outside the objects. Clean flat fills with hard edges. No contour strokes, painted highlights, gradients, shadows, texture, perspective, fine ornament, text, numbers, dividers, frames or floor. Ornamental objects only. No creatures, characters, nests, eggs or edible objects.
+
+Place the following objects in the exact reading order. Row 1, left to right:
+1. A broad pink heart-cut jewel, two rounded lobes, flat cream and red facets around a large pink face.
+2. A short gold scepter, shaft at least one quarter of the entire object's width, with a large purple gem head and a band of red jewels across the thick shaft.
+3. A little yellow crown resting on a broad red square ceremonial cushion, with four chunky gold tassel blocks at its corners.
+4. A jeweled flower brooch of five chunky cyan gemstone petals, one yellow central stone, two broad green leaves below.
+
+Row 2, left to right:
+5. A thick yellow crescent-shaped jewel opening to the right, three blue stones set along its curved gold body.
+6. A circular yellow sun medal with chunky orange triangular rays around the rim and a single large red center stone.
+7. A squat square pink music box, lid upright and open, an oversized blue jewel set into the lid, a chunky yellow latch on the front.
+8. A gold padlock with a thick arched shackle and a large green jewel centered on its yellow body.
+
+Row 3, left to right:
+9. A cyan crystal slipper in flat side elevation, toe pointing left, with a pink toe jewel and a thick squared heel. Large contrasting blue crystal facet.
+10. A heart-shaped perfume flask filled with red potion; easily recognized heart body, cream collar and broad brown cork.
+11. A squat charcoal pot overflowing with chunky yellow gold coins, a single large ruby resting on the coins.
+12. A four-leaf clover jewel made of four green heart-cut leaves with broad lime facets, joined by a yellow round central gem.
+
+Row 4, left to right:
+13. An apple-shaped goldsmith's treasure: an apple silhouette sculpted from solid yellow gold, a blunt brown stem, a faceted emerald leaf and one broad flat cream inlay. An unmistakable jeweled ornament with no fruit skin or edible flesh.
+14. An open semicircular purple folding fan with a few thick yellow ribs meeting at a short handle bearing a red gem.
+15. A broad red bow-shaped jewel with two plump angular ruby loops and a big square yellow gem for the center knot.
+16. A triangular gold pyramid seen squarely from the front, one large blue jewel set into its face, and a row of chunky orange stones along its base.

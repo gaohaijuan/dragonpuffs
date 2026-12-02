@@ -494,7 +494,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.9,
+      "deal": 0,
+      "cap": 32
     },
     {
       "id": 42,
@@ -527,7 +530,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4
+      "pass": 0.4,
+      "bury": 0.525,
+      "deal": 1,
+      "cap": 60
     },
     {
       "id": 45,
@@ -548,7 +554,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65
+      "pass": 0.65,
+      "bury": 0.9,
+      "deal": 1,
+      "cap": 26
     },
     {
       "id": 47,
@@ -569,7 +578,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4
+      "pass": 0.4,
+      "bury": 0.9,
+      "deal": 2,
+      "cap": 23
     },
     {
       "id": 49,
@@ -590,7 +602,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65
+      "pass": 0.65,
+      "bury": 0.6,
+      "deal": 1,
+      "cap": 40
     },
     {
       "id": 51,
@@ -611,7 +626,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4
+      "pass": 0.4,
+      "bury": 0.6,
+      "deal": 0,
+      "cap": 57
     },
     {
       "id": 53,
@@ -632,7 +650,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65
+      "pass": 0.65,
+      "bury": 0.6,
+      "deal": 0,
+      "cap": 60
     },
     {
       "id": 55,
@@ -653,7 +674,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4
+      "pass": 0.4,
+      "bury": 0.6,
+      "deal": 1,
+      "cap": 40
     },
     {
       "id": 57,
@@ -674,7 +698,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65
+      "pass": 0.65,
+      "bury": 0.6,
+      "deal": 1,
+      "cap": 44
     },
     {
       "id": 59,
@@ -695,7 +722,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.3
+      "pass": 0.3,
+      "bury": 0.6,
+      "deal": 2,
+      "cap": 60
     },
     {
       "id": 61,
@@ -728,7 +758,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.9,
+      "deal": 0,
+      "cap": 32
     },
     {
       "id": 64,
@@ -749,7 +782,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.9,
+      "deal": 0,
+      "cap": 26
     },
     {
       "id": 66,
@@ -782,7 +818,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4
+      "pass": 0.4,
+      "bury": 0.9,
+      "deal": 3,
+      "cap": 31
     },
     {
       "id": 69,
@@ -827,7 +866,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4
+      "pass": 0.4,
+      "bury": 0.6,
+      "deal": 3,
+      "cap": 28
     },
     {
       "id": 73,
@@ -884,7 +926,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.9,
+      "deal": 2,
+      "cap": 18
     },
     {
       "id": 78,
@@ -917,7 +962,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.3
+      "pass": 0.3,
+      "bury": 0.675,
+      "deal": 0,
+      "cap": 60
     },
     {
       "id": 81,
@@ -1358,7 +1406,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.6,
+      "deal": 1,
+      "cap": 22
     },
     {
       "id": 118,
@@ -1367,7 +1418,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65
+      "pass": 0.65,
+      "bury": 0.9,
+      "deal": 1,
+      "cap": 60
     },
     {
       "id": 119,
@@ -1376,7 +1430,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.9,
+      "deal": 1,
+      "cap": 60
     },
     {
       "id": 120,
@@ -1385,7 +1442,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.3
+      "pass": 0.3,
+      "bury": 0.9,
+      "deal": 3,
+      "cap": 44
     },
     {
       "id": 121,
@@ -1394,7 +1454,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.6,
+      "deal": 2,
+      "cap": 60
     },
     {
       "id": 122,
@@ -1403,7 +1466,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65
+      "pass": 0.65,
+      "bury": 0.6,
+      "deal": 1,
+      "cap": 60
     },
     {
       "id": 123,
@@ -1412,7 +1478,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.9,
+      "deal": 0,
+      "cap": 60
     },
     {
       "id": 124,
@@ -1421,7 +1490,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4
+      "pass": 0.4,
+      "bury": 0.6,
+      "deal": 2,
+      "cap": 21
     },
     {
       "id": 125,
@@ -1430,7 +1502,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.6,
+      "deal": 0,
+      "cap": 60
     },
     {
       "id": 126,
@@ -1439,7 +1514,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.65
+      "pass": 0.65,
+      "bury": 0.6,
+      "deal": 0,
+      "cap": 22
     },
     {
       "id": 127,
@@ -1448,7 +1526,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.9,
+      "deal": 1,
+      "cap": 40
     },
     {
       "id": 128,
@@ -1457,7 +1538,10 @@
       "bays": 4,
       "merge": false,
       "minAmmo": 6,
-      "pass": 0.4
+      "pass": 0.4,
+      "bury": 0.6,
+      "deal": 0,
+      "cap": 29
     },
     {
       "id": 129,
@@ -1466,7 +1550,10 @@
       "bays": 4,
       "merge": true,
       "minAmmo": 6,
-      "pass": 0.75
+      "pass": 0.75,
+      "bury": 0.9,
+      "deal": 0,
+      "cap": 48
     }
   ]
 }

@@ -145,14 +145,15 @@ export class ResultPage extends Page {
     const rowY = bottom + 70;
     const nextY = rowY + 128;
     const pillY = nextY + 150;
-    const plaqueW = 600;
+    // 撑满（用户 2026-12-03「界面不够饱满」）：木牌、花环区、下一关键都放大一档
+    const plaqueW = 640;
     const plaqueH = (plaqueW * 288) / 900;
     const plaqueY = Screen.top - 40 - plaqueH / 2;
     const starY = plaqueY - plaqueH / 2 - 26;
     const noteY = starY - 86;
     const roomTop = noteY - 30;
     const roomBot = pillY + 80;
-    const ws = Math.max(320, Math.min(600, Screen.W - 80, roomTop - roomBot));
+    const ws = Math.max(320, Math.min(680, Screen.W - 40, roomTop - roomBot));
     const wreathY = (roomTop + roomBot) / 2;
     const ringY = (0.5 - WREATH.cy) * ws; // 叶带圆心相对花环节点
     const ringR = WREATH.r * ws;
@@ -168,7 +169,7 @@ export class ResultPage extends Page {
     at(garland, 0, wreathY);
     // 玩法块给了结算主视觉（docs/11 第 3 节：完成的作品在中间慢慢转）就用它代替吉祥物，花环图不画，收成照样飞到一圈弧线上
     const hero = gameplay().resultHero;
-    const mascot = hero ? hero(garland, ringR * 1.9, ringR * 1.9, d.level) : propMascot(garland, ws * 0.6);
+    const mascot = hero ? hero(garland, ringR * 2.1, ringR * 2.1, d.level) : propMascot(garland, ws * 0.6);
     at(mascot, 0, hero ? ringY : ringY - ws * 0.02);
     const wreath = img(garland, 'icon/wreath', ws, ws, 'wreath');
     if (hero) wreath.active = false;
@@ -333,7 +334,7 @@ export class ResultPage extends Page {
         },
       });
     }
-    const next = button(c, { color: 'green', w: 520, h: 124, label: tr('UI_NEXT_LEVEL'), fontSize: 60, onTap: () => void Flow.afterResult(d, true) });
+    const next = button(c, { color: 'green', w: 580, h: 132, label: tr('UI_NEXT_LEVEL'), fontSize: 64, onTap: () => void Flow.afterResult(d, true) });
     at(next.node, 0, nextY);
     const home = button(c, { color: 'blue', w: bw, h: 92, label: tr('RETURN_HOME'), onTap: () => void Flow.afterResult(d, false) });
     const row = [home, adBtn].filter((b): b is Btn => b !== null);

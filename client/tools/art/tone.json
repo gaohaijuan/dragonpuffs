@@ -1,0 +1,16 @@
+{
+  "_comment": "降噪配色（用户 2026-12-03：「UI 颜色太艳，看多了视觉污染」，docs/11 第 1.1 节）。client/tools/art/tone.py 从 base 那次提交里取原图，按组调：sat = 饱和度留几成（往灰度收），val = 亮度乘几，tint = [r, g, b, 几成] 往这个颜色偏。换了原图（Codex 重出）就把 base 改成新原图所在的提交再跑。全屏只留开始 / 下一关的绿色主按钮和金色奖励是高饱和",
+  "base": "7ad9432",
+  "groups": [
+    {"name": "背景：暮色灰紫，当安静的底", "sat": 0.6, "val": 0.88, "tint": [118, 108, 158, 0.1],
+     "files": ["bg/home.jpg", "bg/game.jpg", "bg/chapter_1.jpg", "bg/chapter_2.jpg", "bg/chapter_3.jpg", "bg/chapter_4.jpg"]},
+    {"name": "顶栏、关卡牌、2 倍速键、弹窗框、页签：低饱和的雾紫蓝", "sat": 0.66, "val": 0.94,
+     "files": ["a/hud_counter.png", "a/level_blue.png", "a/key_blue.png", "a/popup_frame.png", "a/tab_active.png", "a/tab_inactive.png", "a/progress_track.png", "a/back.png"]},
+    {"name": "次要按钮（设置、选关、主页）", "sat": 0.62, "val": 0.95, "files": ["a/btn_blue.png"]},
+    {"name": "道具键底座", "sat": 0.7, "val": 0.95, "files": ["a/power_base_blue.png", "a/power_base_green.png", "a/power_base_purple.png"]},
+    {"name": "其它彩色按钮、牌子降一档（主按钮绿色只轻收，仍是全屏最亮）", "sat": 0.8, "val": 0.97,
+     "files": ["a/btn_violet.png", "a/btn_red.png", "a/btn_mint.png", "a/level_red.png", "a/level_violet.png", "a/ribbon_red.png", "a/ribbon_violet.png", "a/key_green.png", "a/key_red.png", "a/close.png", "a/toggle_on.png"]},
+    {"name": "主按钮（开始、下一关）", "sat": 0.9, "val": 1.0, "files": ["a/btn_green.png"]},
+    {"name": "奖励黄键", "sat": 0.88, "val": 1.0, "files": ["a/btn_yellow.png"]}
+  ]
+}

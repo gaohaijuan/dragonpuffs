@@ -86,6 +86,8 @@ export function flyAway(u: UnitSprite, layer: Node, rgb: number, done: () => voi
   if (!n.isValid) return done();
   const x = n.position.x;
   const y = n.position.y;
+  // 扇着翅膀飞走（活的小龙）
+  u.fly(true);
   fx.sparkle(layer, x, y, 6, u.side * 0.9, tintOf(rgb, 0.5), u.side * 0.3);
   tween(n)
     .to(0.1, { scale: new Vec3(1.16, 0.86, 1) }, { easing: E.outQuad })

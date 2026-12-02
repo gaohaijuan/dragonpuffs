@@ -81,7 +81,8 @@ export function backdrop(parent: Node, w: number, h: number, kind: LevelKind, gl
   glows.slice(0, 2).forEach((c, i) => {
     const glow = img(root, 'kit/fx_glow', s, s, 'glow');
     (glow.getComponent(Sprite) as Sprite).color = col(c);
-    opacity(glow).opacity = 46;
+    // 降噪配色（docs/11 第 1.1 节）：彩光从 46 压到 28，背景只当安静的底
+    opacity(glow).opacity = 28;
     at(glow, (i === 0 ? -0.45 : 0.45) * w, (i === 0 ? 0.22 : -0.12) * h);
   });
   // 暗角：四边各一条黑色柔光

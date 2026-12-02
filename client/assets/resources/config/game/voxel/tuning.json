@@ -12,8 +12,8 @@
   "aimRate": 9,
   "rotateHintAfter": 1.5,
   "rotateHintGap": 5,
-  "unit": 122,
-  "colMax": 150,
+  "unit": 138,
+  "colMax": 176,
   "bay": 116,
   "backScale": 0.9,
   "tallAt": 820,
@@ -38,8 +38,10 @@
   "warnPulse": 0.4,
   "_moodComment": "栖位上的龙的状态（docs/01 第 3 节）：moodEvery = 每几秒看一次在收 / 等转（摇头）/ 没活（变暗）",
   "moodEvery": 0.3,
-  "_sweepComment": "收尾一口气收完（docs/01 1.4）：sweepSpread = 剩下的方块在几秒内错开飞向小龙；sweepChips = 最多飞几块碎块（多的只闪一下）",
-  "sweepSpread": 0.3,
+  "_sweepComment": "收尾一口气收完（docs/01 1.4）：剩下的方块在 块数 × sweepPer 秒（夹在 sweepMin–sweepMax）里错开飞向小龙（用户 2026-12-03：原来 0.3 秒太快、没反应过来）；sweepChips = 最多飞几块碎块（多的只闪一下）",
+  "sweepPer": 0.03,
+  "sweepMin": 0.8,
+  "sweepMax": 2,
   "sweepChips": 160,
   "look": {
     "light": [-0.45, 0.8, 0.6],
@@ -55,5 +57,5 @@
   },
   "_rigComment": "活的小龙（game/voxel/view/dragon.ts，docs/11 第 5 节）：breath 呼吸 [幅度, 周期秒]；wingIdle 翅膀平时轻轻收放 [收到几成, 角度]；blink 眨眼 [最短, 最长间隔秒, 连眨两下的概率]；flutter 扑翅 [最短, 最长间隔秒, 扑几下, 一下多少秒, 收到几成, 抬起角度]；lift 扑翅时身子离地多高（身高的倍数）；tilt 歪头 [最短, 最长间隔秒, 角度]；hop 小跳 [最短, 最长间隔秒, 多高]。rigParts 是 client/tools/art/dragon_rig.py 写的部件位置，别手改",
   "rig": {"breath": [0.025, 2.6], "wingIdle": [0.9, 3], "blink": [2.2, 5.2, 0.25], "flutter": [3.5, 7.5, 3, 0.085, 0.5, 14], "lift": 0.06, "tilt": [5, 10, 5], "hop": [7, 13, 0.1]},
-  "rigParts": {"size": 384, "wl": {"x": -132.0, "y": -56.0, "w": 88, "h": 98, "rootX": -91.5}, "wr": {"x": 132.5, "y": -56.0, "w": 87, "h": 98, "rootX": 91.5}, "lid": {"x": 0.0, "y": 13.0, "w": 148, "h": 56}}
+  "rigParts": {"size": 384, "lid": {"x": 0.0, "y": 13.0, "w": 148, "h": 56}, "wl": {"x": -133.0, "y": -56.5, "w": 90, "h": 103, "rootX": -91.5}, "wr": {"x": 133.5, "y": -56.5, "w": 89, "h": 103, "rootX": 91.5}, "bwl": {"x": -124.0, "y": -55.5, "w": 108, "h": 101, "rootX": -73.5}, "bwr": {"x": 129.5, "y": -56.5, "w": 97, "h": 107, "rootX": 83.5}}
 }

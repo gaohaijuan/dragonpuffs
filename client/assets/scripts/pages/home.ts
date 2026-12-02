@@ -426,7 +426,8 @@ export class HomePage extends Page {
       op.opacity = 0;
       const dur = 6 + Math.random() * 3;
       const sway = 20 + Math.random() * 30;
-      tween(op).to(1, { opacity: 150 }).delay(dur - 2).to(1, { opacity: 0 }).start();
+      // 降噪配色（docs/11 第 1.1 节）：彩色光点淡一点，只点缀不抢眼
+      tween(op).to(1, { opacity: 90 }).delay(dur - 2).to(1, { opacity: 0 }).start();
       tween(b)
         .to(dur / 2, { position: new Vec3(x + sway, y0 + rise / 2, 0) }, { easing: 'sineInOut' })
         .to(dur / 2, { position: new Vec3(x - sway, y0 + rise, 0) }, { easing: 'sineInOut' })

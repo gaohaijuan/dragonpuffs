@@ -1,0 +1,1638 @@
+{
+  "source": "art/raw/store/illustrated/shot_N_LANG.png",
+  "source_is": "Original full-bleed Dragon Loot illustration. The language-specific headline is integrated into the ledge at the bottom of the composition.",
+  "edge_illustration": "art/raw/store/illustrated_bleed/shot_N_wide.png",
+  "image_rect_order": [
+    "x",
+    "y",
+    "width",
+    "height"
+  ],
+  "master_directories": {
+    "google_play": "google_play",
+    "app_store_6.9": ".",
+    "app_store_6.5": "app_store_6.5"
+  },
+  "variants": {
+    "shot_1_en": {
+      "source_pixels": [
+        1290,
+        2796
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          3,
+          1320,
+          2861
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "e24c0a854ea76ca5ed242fb2b5c3f5b8d29dd1ce0acf79174143d2f51fc057c1"
+    },
+    "shot_1_zh_CN": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "e32ed6a072482d8248a76d1ee185a77ffb4c9e559662efe2400a65613cd72ece"
+    },
+    "shot_1_zh_TW": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "8f99fd3144eb67702e3bdd798b0a1661776eb0d730fdf16db70f3ca986b34fc4"
+    },
+    "shot_1_ja": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "ceb248e48f215955789d0a0d2c3e6146b11415dc5579d4ef97bd1a52d5ab052d"
+    },
+    "shot_1_ko": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "07cd4782756b3fd4d4c0ae7f709176c2410a89e877e97efa86c90772cd3dbe16"
+    },
+    "shot_1_de": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "d1dc88f1b1703beda45bdab168d7b5b25ac0530f94789f76a33ff75a7655e004"
+    },
+    "shot_1_fr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "df13fb56998abc65ecd422e24a8476489ab7bb6d1982fe30add8eb74d5bc7924"
+    },
+    "shot_1_es": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "f76deee73dc5f8530de66a20719d66ded550b1cbb030f359412eccec889eff97"
+    },
+    "shot_1_pt": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "209bdf19e498c599d3d05665237800e6686ebfb8b2a15cee2d70cc0e1fd4ce53"
+    },
+    "shot_1_it": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "a48d1c83f1b789c4c3dfc2e1af2a3e24753e778f14dc7493edfb1b535e36013d"
+    },
+    "shot_1_ru": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "4501425b77705fc6bd36eb4314fdf6f8fb1d9ff034bb254046aa1bd5039f624e"
+    },
+    "shot_1_tr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "6b038191737e730ad25514266d63162aa8cb0f7f95a24ae73c374d9ca89f41d9"
+    },
+    "shot_2_en": {
+      "source_pixels": [
+        1290,
+        2796
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          3,
+          1320,
+          2861
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "47afdba72dda6b48618722f1c2afc96834997dbf6b0ae7e2e070da567e75a8ed"
+    },
+    "shot_2_zh_CN": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "2f3abd1f3bc895a769e2764c2042dbb42364b4cf82881f88ad899c4505dd9632"
+    },
+    "shot_2_zh_TW": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "ee94cc5ac73caf0e1e581613c025060daac1cbc7dc09d8e8dd86c25297cc06d6"
+    },
+    "shot_2_ja": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "01d36afec45cf32a2b7a3ec88e3a09c6cb15eb09e5716c37c4c4cbc3b050bceb"
+    },
+    "shot_2_ko": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "3e6903737b6d4bb86487f76da6bd9cd5c29b93dd7d0e005304593d5dce819ff2"
+    },
+    "shot_2_de": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "2d4d723acfdaffe1ea812b914d3afd6f92dea044c3da8d4b5fee484b31669e22"
+    },
+    "shot_2_fr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "a4b20e17693ab7fd8cf7edd4af0d19459c86800485abe28dcef7775911f15d9e"
+    },
+    "shot_2_es": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "61128d7a902c7eb8e59b08316e0d98732fb97d99123e9c68e5edb1cb1f0474f7"
+    },
+    "shot_2_pt": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "c529719b833a9abf9970e0fc70a7d7669e4f1a900a1d3b027350689fc3c1ec8b"
+    },
+    "shot_2_it": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "9d55ebc51e7530402eda2fd70ce1b0a8134c1c55138f3dcbb67dbbcb8ad7e7ef"
+    },
+    "shot_2_ru": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "b6dcc36ab5daa006f2288c64fae926b60852eeca21d0708fcb9b978190998f35"
+    },
+    "shot_2_tr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "ec8fb6435064c6fe8aaf853df0d44f6b2cd6823a6f45d28858952bd376e8683c"
+    },
+    "shot_3_en": {
+      "source_pixels": [
+        852,
+        1847
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          3,
+          1320,
+          2862
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1281,
+          2778
+        ]
+      },
+      "source_sha256": "a616b9b55a12806b0dcb21575df820e6205548cc07f20a69827b8f6e7e58ae9a"
+    },
+    "shot_3_zh_CN": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "56ebe8f14ce7d836cae93ebee59ebecded3859d0a5eed0b00ce026c8838ca4b7"
+    },
+    "shot_3_zh_TW": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "5ce78cdf566085fa511ad96e7e0add8d5c9686ed03cb40236cdbacf9fabf1e85"
+    },
+    "shot_3_ja": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "87a5c5fc4f0cb08f4398fcc290eb5ba38a4b65d200fecbcc0b3caa3f5252be78"
+    },
+    "shot_3_ko": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "67c5ea46f99509dd42ed3976a8e46e0447a9abb9a628607ce16f6628baadf506"
+    },
+    "shot_3_de": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "aaf8db942619c4551981d8acc67792b8ca0675bc43a3940a4413f8ae7a0fda4a"
+    },
+    "shot_3_fr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "8ed29cf40bfb950a4c037c6a29412666bf5d4d089867eea0770f4e6c593b74af"
+    },
+    "shot_3_es": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "3fde3a2fa837a72265b2f252e84e6bef5ab1de4a97c8379dcc0dbac3c6ae4bce"
+    },
+    "shot_3_pt": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "5fd0e9024b53c68fa3fb5355e37b26f1d9170e6b4cf96fbe97abc1c3c8a24d93"
+    },
+    "shot_3_it": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "7351e3845033fd44ab954e5f8e456ef33e8527685a93473d08b856547d420d8d"
+    },
+    "shot_3_ru": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "1737dcdfe4c2a116e290735bee072b4e13dae034e15c363f4741ed56cc3cdc15"
+    },
+    "shot_3_tr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "4b4f3a2cbd0e498604a11cabecbc73f431d22209cc98a81ce5b4ec7f5b50a733"
+    },
+    "shot_4_en": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "b97e422c9eab6ff4c517ac914081b1d5bcb8aef83369abefe61de9ac53fb9046"
+    },
+    "shot_4_zh_CN": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "dfc36cc3ed22e0b51a0f0059284e243924a29233c2065188d14f33e84a9e779d"
+    },
+    "shot_4_zh_TW": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "3f33d9f1004824fb840edcb652775a2ee8ee94f85126fdfca86ff9b3e52b6559"
+    },
+    "shot_4_ja": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "0957013c75be27c8cd05fca339532ffc535ca4cc482f703be5b25f1580bd92d5"
+    },
+    "shot_4_ko": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "7b0fcbadf5c06ba50e6abd89497b288b9d37047957310644939238b3d7d7593c"
+    },
+    "shot_4_de": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "3755308176318b539a385214e54850fd6ee6ee9a363e8d810e114fd6f81246c8"
+    },
+    "shot_4_fr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "7e64d99d02e2e96ac50c2ac62f77a87f4df07c8a542aa3cea57449ee99203cf9"
+    },
+    "shot_4_es": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "81f0436610d5fdefca68abfb6a38320b846b665f5d6ddd25b9f3846906b907ca"
+    },
+    "shot_4_pt": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "8dd802eb86388c45f2281d2c957a4b77e98624fe52ba0e406fadfc52521eebb9"
+    },
+    "shot_4_it": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "7421b547da6c72b49cb18eba8b42a47f1e8f746d8e95ff5321bdf50907a06f60"
+    },
+    "shot_4_ru": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "787e90399761d3b23ea514b78259c42cc912e88db0ab94449f0772978a9d6e7c"
+    },
+    "shot_4_tr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "fb550d39ee09c1e5abc742b07dedc5a0de31b22b24c34595bab6c1baf28a9efd"
+    },
+    "shot_5_en": {
+      "source_pixels": [
+        852,
+        1847
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          3,
+          1320,
+          2862
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1281,
+          2778
+        ]
+      },
+      "source_sha256": "47e2b87906eff9fb03cbed946c15351c516471ec222f5b57a248dc8d23946d23"
+    },
+    "shot_5_zh_CN": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "331bc75bc11f92f36dabc91a331c39348085afc36e105003d681e8428eda1a8a"
+    },
+    "shot_5_zh_TW": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "30bb49a80b7f10667239fbdda5971d39b75acc370c3dfb39d6044a3872b404b7"
+    },
+    "shot_5_ja": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "73b0592c16f2466aff5f8e2bda50aefd3268f44bf963829ffe3fef476994df8d"
+    },
+    "shot_5_ko": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "63d09b48598b0afd8e6d0c95e37953ad012aa9f88f21bae90f46f238cfb0910a"
+    },
+    "shot_5_de": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "a41b716153d69937b247219c87bf2c28e2ffc2fc7a871ed9cf00c3ee06865777"
+    },
+    "shot_5_fr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "5423fa948706c989071f3d51d25674de6a8cfadf5c344352409118d374a79d32"
+    },
+    "shot_5_es": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "0f697b1601a5a06d20f8cb4d97e29132c553428afe5cbdd7bb66c7cdd7db7108"
+    },
+    "shot_5_pt": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "838720901ba8196f85ecd476032c34fcefeac7e1b6bbf7544ff0eea530104a44"
+    },
+    "shot_5_it": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "2da90fcc020ff1748057d4875a5e64132ee0dbc8889fb73bf29c013898816c0b"
+    },
+    "shot_5_ru": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "6fe981c9d8e356b01dc4d82514137a586001b5713dcc60c2ba655d7c44115e43"
+    },
+    "shot_5_tr": {
+      "source_pixels": [
+        852,
+        1846
+      ],
+      "image_rect": {
+        "google_play": [
+          97,
+          0,
+          886,
+          1920
+        ],
+        "app_store_6.9": [
+          0,
+          4,
+          1320,
+          2860
+        ],
+        "app_store_6.5": [
+          1,
+          0,
+          1282,
+          2778
+        ]
+      },
+      "source_sha256": "b7f80c41efd117f5399018fa2be6fc89378f9b74bb490e40a9a549c600812c63"
+    }
+  }
+}
