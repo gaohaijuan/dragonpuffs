@@ -122,7 +122,7 @@ export class ResultPage extends Page {
     const bgH = Math.max(Screen.H, Screen.W * 1.5);
     // 玩法块有自己的舞台就用它（docs/11：首页、局内、结算同一个深色舞台，颜色跟这一关的难度）
     const stage = gameplay().backdrop;
-    if (stage) stage(this.bg, Screen.W, bgH, levelKind(d.level));
+    if (stage) stage(this.bg, Screen.W, bgH, levelKind(d.level), bgPath);
     else lazyImg(this.bg, bgPath, (bgH * 1024) / 1536, bgH);
     // 底座的奶白薄纱是给亮色花园压亮度的，深色舞台上去掉
     opacity(this.veil).opacity = stage ? 0 : 120;

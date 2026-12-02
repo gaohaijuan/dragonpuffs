@@ -2,7 +2,8 @@
 // 全部程序画：竖向渐变用运行时生成的一张小贴图拉伸（不占包体）。
 import { Color, Node, Sprite, SpriteFrame, Texture2D } from 'cc';
 import type { LevelKind } from '../../../core/gameplay';
-import { at, box, img, opacity, rounded } from '../../../ui/kit';
+import { at, box, img, lazyImg, opacity, rounded } from '../../../ui/kit';
+import { hasFrame } from '../../../ui/res';
 
 /** 三种关卡的背景色（上、下）：普通深紫灰，难关偏红，超难偏紫（docs/11 第 2 节） */
 const BACK: Record<LevelKind, [number, number]> = {
@@ -46,17 +47,35 @@ function col(rgb: number, a = 255): Color {
   return new Color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, a);
 }
 
+/** 背景图整张染色：难关偏红、超难偏紫（docs/11 第 2 节） */
+const ART_TINT: Record<LevelKind, Color> = {
+  normal: new Color(255, 255, 255, 255),
+  hard: new Color(255, 196, 200, 255),
+  boss: new Color(218, 196, 255, 255),
+};
+/** 背景图的原尺寸比例（宽 / 高，9:16） */
+const ART_ASPECT = 1125 / 2001;
+
 /**
- * 局内背景：竖向渐变 + 四边暗角 + 两团淡彩光（颜色给关卡的头两种方块颜色，没有就用默认）
+ * 局内背景：竖向渐变 + 四边暗角 + 两团淡彩光（颜色给关卡的头两种方块颜色，没有就用默认）。
+ * 小龙宝宝的背景图（bg/game 暮色云海，docs/11 第 2 节）进包以后：渐变上面铺一张图（art 给了且有就用它，首页、章节页；
+ * 否则 bg/game），按难度染色，再叠暗角和柔光。bg/game 没进包时一律只用渐变（底座的旧章节占位图不翻出来）
  * @param glows 柔光颜色 0xRRGGBB
  */
-export function backdrop(parent: Node, w: number, h: number, kind: LevelKind, glows: number[] = [0x6f5cff, 0xff5ca8]): Node {
+export function backdrop(parent: Node, w: number, h: number, kind: LevelKind, glows: number[] = [0x6f5cff, 0xff5ca8], art?: string): Node {
   const root = box('backdrop', parent, w, h);
   const [top, bottom] = BACK[kind] ?? BACK.normal;
   const g = box('grad', root, w, h);
   const sp = g.addComponent(Sprite);
   sp.sizeMode = Sprite.SizeMode.CUSTOM;
   sp.spriteFrame = gradient(top, bottom);
+  if (hasFrame('bg/game')) {
+    const path = art && hasFrame(art) ? art : 'bg/game';
+    // 盖满：按宽、高里缺得多的那边放大
+    const ih = Math.max(h, w / ART_ASPECT);
+    const pic = lazyImg(root, path, ih * ART_ASPECT, ih);
+    (pic.getComponent(Sprite) as Sprite).color = ART_TINT[kind] ?? ART_TINT.normal;
+  }
   // 两团淡彩光：左上、右下，很大、很淡
   const s = Math.max(w, h) * 0.9;
   glows.slice(0, 2).forEach((c, i) => {

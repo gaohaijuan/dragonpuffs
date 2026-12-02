@@ -116,9 +116,10 @@ export interface GameplayModule {
   resultItems?(view: GameView): string[];
   /**
    * 局内背景（docs/11 第 2 节：深、静、带暗角）：玩法块自己画，铺满 w×h（整页坐标，中心在原点）；
-   * kind 是这一关的类型（难关偏红、超难偏紫）。不给 = 用主题表的首页背景 + 压暗
+   * kind 是这一关的类型（难关偏红、超难偏紫）。art = 外壳想用的背景图（首页 bg/home、章节 bg/chapter_N；局内不给），
+   * 玩法块可用可不用。不给 backdrop = 用主题表的首页背景 + 压暗
    */
-  backdrop?(parent: Node, w: number, h: number, kind: LevelKind): Node;
+  backdrop?(parent: Node, w: number, h: number, kind: LevelKind, art?: string): Node;
   /** 首页中间的主视觉（代替原来首页画的花）：玩法块用自己的元素拼一小幅会动的画；level = 下一关（全部通关时不给） */
   homeHero(parent: Node, w: number, h: number, level?: number): Node;
   /** 结算页中间的主视觉（docs/11 第 3 节：完成的作品慢慢转）；不给 = 结算页照旧画花环 */

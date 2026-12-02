@@ -9,7 +9,7 @@ import { Screen } from './screen';
 export function pageBackdrop(parent: Node, path: string, kind: LevelKind = 'normal'): Node {
   const bgH = Math.max(Screen.H, Screen.W * 1.5);
   const m = gameplay();
-  const n = m.backdrop ? m.backdrop(parent, Math.max(Screen.W, bgH / 1.5), bgH, kind) : lazyImg(parent, path, (bgH * 1024) / 1536, bgH);
+  const n = m.backdrop ? m.backdrop(parent, Math.max(Screen.W, bgH / 1.5), bgH, kind, path) : lazyImg(parent, path, (bgH * 1024) / 1536, bgH);
   n.setSiblingIndex(0);
   return n;
 }

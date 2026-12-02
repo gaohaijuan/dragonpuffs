@@ -65,7 +65,7 @@ export const gameplay: GameplayModule = {
   ],
   createView: (host, level) => new VoxelField(host, level as VoxelLevel),
   goalsOf: () => [],
-  backdrop: (parent, w, h, kind) => backdrop(parent, w, h, kind),
+  backdrop: (parent, w, h, kind, art) => backdrop(parent, w, h, kind, undefined, art),
   homeHero,
   resultHero: (parent, w, h, level) => statueHero(parent, w, h, level, 0.86),
   tipArt,

@@ -106,7 +106,7 @@ export class HomePage extends Page {
     this.bg = box('bgHolder', root, Screen.W, Screen.H);
     // 玩法块画了局内背景就用同一个（docs/11 第 5 节：首页和局内同一个舞台），没有就用主题表的首页背景
     const mod = gameplay();
-    if (mod.backdrop) mod.backdrop(this.bg, Screen.W * 1.08, bgH, 'normal');
+    if (mod.backdrop) mod.backdrop(this.bg, Screen.W * 1.08, bgH, 'normal', App.config.theme.images.homeBg ?? 'bg/home');
     else lazyImg(this.bg, App.config.theme.images.homeBg ?? 'bg/home', (bgH * 1024) / 1536, bgH);
     this.light = box('light', root, Screen.W, Screen.H);
     this.particles = box('particles', root, Screen.W, Screen.H);
