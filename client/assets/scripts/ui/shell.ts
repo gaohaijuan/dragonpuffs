@@ -111,6 +111,14 @@ export abstract class Page {
  * 主页顶栏：一整条宝蓝亮面条——左端头像框压在条上，中间一道深色凹槽里放金币（带绿色加号）和生命，右端设置键。
  * 顶上垫一层淡渐变压住背景图
  */
+/** 顶栏小条：数字左边距小条左端（图标中心在 38、图标宽 58，留约 23 的空；docs/09 顶栏） */
+const HUD_TX = 90;
+/** 生命数量和倒计时之间的空 */
+const HUD_GAP = 14;
+/** 倒计时：浅黄字 + 深色描边（小条是深紫底，原来的棕字看不清，用户 2026-12-03） */
+const HUD_TIMER = hex('#FFE27A');
+const HUD_TIMER_EDGE = hex('#2A1460');
+
 class TopBar {
   node: Node;
   /** 金币数字和图标（别的页面飞金币时当落点） */
@@ -176,16 +184,16 @@ class TopBar {
     const coinTap = plate(this.node, 'a/hud_counter', CW, PH, 'coins');
     // 数字放在条的正中线上（按字体量过：数字的字形中心就在节点中心，字没上下居中）
     this.coins = text(coinTap, String(COINS_SHOWN_MAX), Math.round(36 * k), { align: 'left' });
-    // 按内容定宽：图标区 76 + 「9999」的宽 + 10 + 加号区 61
+    // 按内容定宽：图标区 HUD_TX + 「9999」的宽 + 10 + 加号区 61
     // +2：留一点余量，免得「9999」差零点几像素被缩一号字
-    const cw = this.fitWidth ? Math.round((76 + 10 + 61) * k + textWidth(this.coins) + 2) : CW;
+    const cw = this.fitWidth ? Math.round((HUD_TX + 10 + 61) * k + textWidth(this.coins) + 2) : CW;
     if (this.fitWidth) resizePlate(coinTap, cw, PH);
     at(coinTap, L + AV + G + cw / 2, 0);
     this.coinIcon = img(coinTap, 'icon/coin', 58 * k, 58 * k, 'icon');
     at(this.coinIcon, -cw / 2 + 38 * k, 0);
-    at(this.coins.node, -cw / 2 + 76 * k, 0);
+    at(this.coins.node, -cw / 2 + HUD_TX * k, 0);
     at(keyButton(coinTap, 'green', 'kit/ic_plus', 50 * k, null, 0.5), cw / 2 - 36 * k, 0);
-    this.coinRoom = cw - (76 + 36 + 25 + 10) * k;
+    this.coinRoom = cw - (HUD_TX + 36 + 25 + 10) * k;
     onTap(coinTap, actions.coins);
     // 生命：图标 + 数量，回满前后面跟一个小号倒计时
     const lifeTap = plate(this.node, 'a/hud_counter', lw, PH, 'lives');
@@ -196,8 +204,8 @@ class TopBar {
     this.heart = img(lifeTap, 'icon/heart', 58 * k, 58 * k, 'icon');
     at(this.heart, -lw / 2 + 38 * k, 0);
     this.lives = text(lifeTap, '5/5', Math.round(36 * k), { align: 'left' });
-    at(this.lives.node, -lw / 2 + 76 * k, 0);
-    this.timer = text(lifeTap, '', Math.round(24 * k), { align: 'left', color: hex('#7F4E12') });
+    at(this.lives.node, -lw / 2 + HUD_TX * k, 0);
+    this.timer = text(lifeTap, '', Math.round(24 * k), { align: 'left', color: HUD_TIMER, outline: HUD_TIMER_EDGE });
     onTap(lifeTap, actions.lives);
     // 没有生命系统（economy.json 的 lives.enabled）：生命条不显示
     lifeTap.active = Lives.enabled(App.config.eco);
@@ -241,18 +249,18 @@ class TopBar {
     this.lives.updateRenderData(true);
     const lw = (this.lives.node.getComponent(UITransform) as UITransform).width;
     if (this.fitWidth) {
-      // 生命条随内容定宽：图标区 76 + 数量 +（倒计时：8 + 倒计时宽）+ 右边留 20，最宽到胶囊左边
-      fit(this.timer, this.lifeRoom - (76 + 8 + 20) * k - lw, Math.round(24 * k), Math.round(18 * k));
-      const tw = tail ? 8 * k + textWidth(this.timer) : 0;
-      const w = Math.min(this.lifeRoom, Math.round(76 * k + lw + tw + 20 * k));
+      // 生命条随内容定宽：图标区 HUD_TX + 数量 +（倒计时：HUD_GAP + 倒计时宽）+ 右边留 20，最宽到胶囊左边
+      fit(this.timer, this.lifeRoom - (HUD_TX + HUD_GAP + 20) * k - lw, Math.round(24 * k), Math.round(18 * k));
+      const tw = tail ? HUD_GAP * k + textWidth(this.timer) : 0;
+      const w = Math.min(this.lifeRoom, Math.round(HUD_TX * k + lw + tw + 20 * k));
       resizePlate(this.lifeTap, w, this.PH);
       at(this.lifeTap, this.lifeX0 + w / 2, 0);
       at(this.heart, -w / 2 + 38 * k, 0);
-      at(this.lives.node, -w / 2 + 76 * k, 0);
-      at(this.timer.node, -w / 2 + 76 * k + lw + 8 * k, -2 * k);
+      at(this.lives.node, -w / 2 + HUD_TX * k, 0);
+      at(this.timer.node, -w / 2 + HUD_TX * k + lw + HUD_GAP * k, -2 * k);
       return;
     }
-    const tx = this.lives.node.position.x + lw + 8 * k;
+    const tx = this.lives.node.position.x + lw + HUD_GAP * k;
     at(this.timer.node, tx, -2 * k);
     // 倒计时最多写到这一条的右边留 18 的地方
     fit(this.timer, this.lifeRoom / 2 - 18 * k - tx, Math.round(24 * k), Math.round(18 * k));
