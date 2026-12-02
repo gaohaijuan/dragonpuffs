@@ -1,7 +1,7 @@
 // 一个单位（规则层叫炮台；主题没定，docs/11 第 7 节：占位和最终图同尺寸、同锚点，换图只换文件）。
 // 占位：程序画的光泽圆角块（投影 + 深色下沿 + 主体色 + 顶部高光）+ 大号白色数字（深色描边 = 字号 1/9）。
 // 定了主题后：game/vx_unit_<颜色> 有图就用图（整张替换身体），数字照样由程序叠在上面。
-// 小龙朝向（docs/01 第 3 节）：备选区用正面图、数字在头顶；上了栖位换背面图 game/vx_unit_<颜色>_back（朝雕像），
+// 小龙朝向（docs/01 第 3 节）：备选区用正面图、数字在肚子上；上了栖位换背面图 game/vx_unit_<颜色>_back（朝雕像），
 // 半路左右翻一下，数字挪到栖位下沿的小牌子上（气流从头顶出去，不被数字挡）。没有背面图就一直用正面。
 import { Color, Label, Node, Sprite, Vec3, tween } from 'cc';
 import { at, box, img, opacity, rounded, setImg, text } from '../../../ui/kit';
@@ -68,7 +68,8 @@ export class UnitSprite {
     }
     const fs = Math.round(s * 0.4);
     this.label = text(this.body, '', fs, { color: NUM_INK, outline: NUM_EDGE, outlineWidth: Math.max(3, Math.round(fs / 9)), shadow: false, sharp: 2 });
-    at(this.label.node, 0, this.art ? s * 0.46 : -s * 0.16);
+    // 有小龙图：数字叠在肚子上（叠头顶时第 2 排的数字被前排小龙的脚挡住，docs/01 第 3 节）
+    at(this.label.node, 0, this.art ? -s * 0.22 : -s * 0.16);
     this.setAmmo(ammo);
   }
 
