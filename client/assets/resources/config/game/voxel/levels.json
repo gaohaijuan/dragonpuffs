@@ -1,6 +1,6 @@
 {
   "game": "voxel",
-  "total": 100,
+  "total": 116,
   "hardEvery": 4,
   "bossEvery": 20,
   "pace": {
@@ -108,6 +108,22 @@
     {"id":97,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
     {"id":98,"kind":"normal","pass":0.65},
     {"id":99,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
-    {"id":100,"kind":"boss","pass":0.3}
+    {"id":100,"kind":"boss","pass":0.3},
+    {"id":101,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
+    {"id":102,"kind":"normal","pass":0.65},
+    {"id":103,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
+    {"id":104,"kind":"hard","pass":0.4},
+    {"id":105,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
+    {"id":106,"kind":"normal","pass":0.65},
+    {"id":107,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
+    {"id":108,"kind":"hard","pass":0.4},
+    {"id":109,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
+    {"id":110,"kind":"normal","pass":0.65},
+    {"id":111,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
+    {"id":112,"kind":"hard","pass":0.4},
+    {"id":113,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
+    {"id":114,"kind":"normal","pass":0.65},
+    {"id":115,"kind":"normal","pass":0.75,"mechanics":["vox_merge"]},
+    {"id":116,"kind":"hard","pass":0.4}
   ]
 }

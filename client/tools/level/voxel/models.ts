@@ -2,8 +2,9 @@
 // 颜色编号：0 红 1 蓝 2 黄 3 绿 4 紫 5 橙 6 粉 7 青 8 白 9 炭黑 a 棕 b 青柠（和主题表 pieces 同序）。
 // 约定：雕像里常藏一个「芯」（外面看不见的颜色），打开才露出来。新雕像在 MODELS 里加一项，./run.sh level-gen 出题。
 
-import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, extrude, hiddenShare, inner, onionize, recolor, skin, stamp, stats, thicken } from './shapes';
+import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, hiddenShare, inner, onionize, recolor, skin, stamp, stats, thicken } from './shapes';
 import { BASE51 } from './models51';
+import { puff, readPixels } from './pixel';
 export { Canvas3 };
 
 export interface ModelSpec {
@@ -610,26 +611,6 @@ function parfait(): ModelSpec {
   return spec('芭菲杯 Parfait', m);
 }
 
-/** 40「小龙」（超难）：绿身子黄肚皮、白角、黑眼睛、橙背刺、紫翅膀，肚子里一团火（橙、红） */
-function dragon(): ModelSpec {
-  const m = new Canvas3(18, 18, 16);
-  ell(m, 9, 6, 7, 5.4, 5.6, 5.0, '3');
-  ell(m, 9, 12.6, 9.4, 4.0, 3.5, 3.8, '3');
-  box(m, 7, 10, 12, 11, 12, 14, '3');
-  skin(m, (x, y, z, cur) => (cur === '3' && z >= 10 && Math.abs(x - 9) <= 3 && y <= 9 ? '2' : null));
-  box(m, 6, 16, 9, 6, 17, 9, '8');
-  box(m, 12, 16, 9, 12, 17, 9, '8');
-  stamp(m, '+z', ['9...9'], 7, 14, { 9: '9' });
-  for (let y = 3; y <= 15; y += 2) box(m, 9, y, Math.max(0, Math.round(7 - 5.6 + (y > 10 ? 4 : 0)) - 1), 9, y, Math.max(0, Math.round(7 - 5.6 + (y > 10 ? 4 : 0)) - 1), '5');
-  extrude(m, ['XXXX..', 'XXXXX.', 'XXXXXX', '.XXXXX', '..XXXX'], 0, 13, 5, 5, { X: '4' });
-  extrude(m, ['..XXXX', '.XXXXX', 'XXXXXX', 'XXXXX.', 'XXXX..'], 12, 13, 5, 5, { X: '4' });
-  for (let t = 0; t < 7; t++) box(m, 9 + Math.round(Math.sin(t / 2) * 3), 1, Math.max(0, 2 - t), 9 + Math.round(Math.sin(t / 2) * 3), 2, Math.max(0, 2 - t), '3');
-  cylY(m, 6, 9, 0, 1, 1.6, 1.6, '3');
-  cylY(m, 12, 9, 0, 1, 1.6, 1.6, '3');
-  inner(m, [[2, '5'], [4, '0']], (_x, _y, _z, cur) => cur === '3' || cur === '2');
-  return spec('小龙 Little Dragon', m);
-}
-
 /** 41「刺猬」：棕身子黑刺、奶白小脸、黑鼻子、背上一颗红苹果，里面橙、再里黄 */
 function hedgehog(): ModelSpec {
   const m = new Canvas3(14, 11, 14);
@@ -785,49 +766,63 @@ function train(): ModelSpec {
   return spec('小火车 Toy Train', m);
 }
 
+/**
+ * 主题造型（美术出的正面像素图鼓成 3D，pixel.ts；docs/01 第 2.5 节）：名字 = art/raw/levels/figures_XX.json 里的英文名，
+ * n = 缩成几格宽（教学关小、难关大：大的才藏得住颜色）
+ */
+function theme(name: string, n: number, label: string): () => ModelSpec {
+  return () => {
+    const m = puff(readPixels(name, n));
+    return { name: label, size: [m.sx, m.sy, m.sz], layers: m.layers() };
+  };
+}
+
 /** 关卡编号 → 雕像 */
-// 难关号上放厚实的雕像（藏色才够）：27↔28、32↔34、44↔46、47↔48 对调过
+// 难关号上放厚实的雕像（藏色才够）：27↔28、32↔34、44↔46、47↔48 对调过。
+// 2026-12-02 主题造型（宝石拼成的宝物，第 01、02 批）接进第 1–40 关：第 1–10 关 6 座（第 1 关就是金币），之后约每 3 关一座；
+// 用户定「雕像里不要有龙」：原第 40 关的小龙换成魔法书；
+// 换下来的 16 座原有雕像挪到第 101–116 关（加厚一圈，见 THICK）。原有的厚雕像留在难关号上
 const BASE: Record<number, () => ModelSpec> = {
-  1: toadstool,
+  1: theme('coin_star', 10, '星星金币 Star Coin'),
   2: apple,
-  3: duckling,
-  4: cupcake,
-  5: watermelon,
-  6: cactus,
-  7: iceCream,
+  3: theme('ruby', 10, '红宝石 Ruby'),
+  4: theme('diamond', 10, '钻石 Diamond'),
+  5: toadstool,
+  6: theme('chest_closed', 10, '宝箱 Treasure Chest'),
+  7: theme('loot_sack', 12, '宝物袋 Loot Sack'),
   8: balloon,
   9: snowman,
-  10: strawberry,
+  10: theme('heart_emerald', 10, '绿宝石心 Emerald Heart'),
   11: lighthouse,
-  12: fish,
-  13: penguin,
-  14: rocket,
-  15: turtle,
+  12: theme('crown', 16, '皇冠 Crown'),
+  13: theme('chest_open', 16, '打开的宝箱 Open Chest'),
+  14: penguin,
+  15: theme('sapphire', 16, '蓝宝石 Sapphire'),
   16: pumpkin,
-  17: catHead,
-  18: appleTree,
-  19: cake,
+  17: theme('potion_round', 16, '魔药瓶 Potion'),
+  18: rocket,
+  19: catHead,
   20: castle,
-  21: robot,
-  22: burger,
-  23: chest,
-  24: owl,
-  25: sailboat,
-  26: teapot,
-  27: sushi,
+  21: theme('goblet_gold', 16, '金杯 Gold Goblet'),
+  22: appleTree,
+  23: cake,
+  24: theme('crystal_ball', 16, '水晶球 Crystal Ball'),
+  25: robot,
+  26: chest,
+  27: theme('shield_gem', 16, '宝石盾牌 Gem Shield'),
   28: panda,
-  29: donut,
-  30: windmill,
-  31: frog,
+  29: sailboat,
+  30: theme('magic_lamp', 16, '神灯 Magic Lamp'),
+  31: owl,
   32: gingerHouse,
-  33: ladybug,
-  34: pineapple,
+  33: theme('key_gold', 20, '金钥匙 Gold Key'),
+  34: windmill,
   35: octopus,
-  36: snowGlobe,
-  37: mushrooms,
-  38: cottage,
-  39: parfait,
-  40: dragon,
+  36: theme('cauldron', 16, '魔法锅 Cauldron'),
+  37: snowGlobe,
+  38: mushrooms,
+  39: cottage,
+  40: theme('spell_book', 16, '魔法书 Spell Book'),
   41: hedgehog,
   42: bee,
   43: taco,
@@ -840,18 +835,36 @@ const BASE: Record<number, () => ModelSpec> = {
   50: train,
   // 第 51–100 关在 models51.ts
   ...BASE51,
+  // 主题造型第 01 批换下来的（原第 3–39 关），2026-12-02
+  101: duckling,
+  102: cupcake,
+  103: watermelon,
+  104: cactus,
+  105: iceCream,
+  106: strawberry,
+  107: fish,
+  108: turtle,
+  109: burger,
+  110: teapot,
+  111: sushi,
+  112: donut,
+  113: frog,
+  114: ladybug,
+  115: pineapple,
+  116: parfait,
 };
 
 /**
  * 每关雕像至少要有几成藏色（只在里面的颜色；docs/01 第 2.3 节：难度主要靠它）：第 8 关起普通关 35%、难关 50%、超难 55%；
  * 不够的按 deepen 把里面换成表面没有的颜色。难关 / 超难关号和 gen.json 一致（4 的倍数里的难关、20 的倍数超难）
  */
-const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48, 52, 56, 64, 68, 72, 76, 84, 88, 92, 96]);
+const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48, 52, 56, 64, 68, 72, 76, 84, 88, 92, 96, 104, 108, 112, 116]);
 /**
  * 浅雕像（最深只有 3 层，藏色一剥就露，怎么排队都 100% 过）放进第 41 关以后的普通关时加厚一圈（shapes.ts 的 thicken）。
  * 前面的浅雕像放在放松关（目标 ≥ 80%）不加厚；2026-12-02 换位：25↔27、33↔34、37↔42（深的进中等关、浅的进放松关）
  */
-const THICK = new Set([43, 45, 46, 47, 49, 50, 80]);
+// 第 101 关起挪过来的都是前期的浅雕像，一律加厚；2026-12-02 主题造型接进前 40 关后，挪到第 25、29、31、33、38 关的浅雕像（机器人、帆船、猫头鹰、金钥匙、蘑菇丛）随手玩 100%，也加厚
+const THICK = new Set([25, 29, 31, 33, 38, 43, 45, 46, 47, 49, 50, 80, ...Array.from({ length: 16 }, (_v, i) => 101 + i)]);
 const BOSS = new Set([20, 40, 60, 80, 100]);
 export function hiddenMin(id: number): number {
   if (id < 8) return 0;

@@ -56,9 +56,13 @@ function tune(row: GenRow, model: { size: [number, number, number]; layers: stri
     const key = `${cap}|${bury}|${seed}`;
     if (rate.has(key)) return;
     const { level } = rules.fromParams({ ...row, cap, bury, size: model.size, layers: model.layers }, (row.id * 7919 + 13 + seed * 104729) >>> 0);
-    if (!level) return;
+    if (!level) {
+      if (process.env.TUNE_LOG) console.log(`    试 cap ${cap} bury ${bury} 种子 ${seed}：出不了题`);
+      return;
+    }
     const r = measure(level, 'casual', TRIALS).rate;
     rate.set(key, r);
+    if (process.env.TUNE_LOG) console.log(`    试 cap ${cap} bury ${bury} 种子 ${seed}：随手 ${(r * 100).toFixed(0)}%`);
     if (r < want) below++;
     // 能不能过不靠高手机器人判（单位多时它反而不如随手玩的稳）：随手玩过得了就有解，出题时还要找到参考解
     if (r <= 0 || Math.abs(r - want) >= best.err) return;

@@ -1,0 +1,15 @@
+..bb33333333bb..
+.bbb33333333bbb.
+.bbbb333333bbbb.
+33bbbb3333bbbb33
+333bbbbbbbbbb333
+3333bbbbbbbb3333
+3333bbbbbbbb3333
+3333bbbbbbbb3333
+3333bbbbbbbb3333
+3333bbbbbbbb3333
+333bbbbbbbbbb333
+33bbbb3333bbbb33
+.bbbb333333bbbb.
+.bbb33333333bbb.
+..bb33333333bb..
