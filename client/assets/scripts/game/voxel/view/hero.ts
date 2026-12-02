@@ -76,9 +76,10 @@ function crewFlyIn(root: Node, level: VoxelLevel, side: number, footY: number): 
   const crew = colors.slice(0, 6).filter((c) => hasFrame(unitFrame(c)));
   const n = crew.length;
   if (n === 0) return;
-  const s = side * (n > 4 ? 0.19 : 0.22);
-  const gap = Math.min(s * 1.05, (side * 1.0) / Math.max(1, n - 1));
-  const baseY = footY - s * 0.15;
+  // 排在收成弧线两端的金币下面（弧线底部留空的那段再往下），不和金币叠；结算页这里到奖励条之间有空
+  const s = side * (n > 4 ? 0.24 : 0.28);
+  const gap = Math.min(s * 1.0, (side * 1.15) / Math.max(1, n - 1));
+  const baseY = Math.min(footY - s * 0.55, -side * 0.58);
   crew.forEach((c, i) => {
     const d = i - (n - 1) / 2;
     const x = d * gap;
