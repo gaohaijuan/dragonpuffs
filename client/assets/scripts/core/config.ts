@@ -419,6 +419,8 @@ export interface AdsConfig {
    * 玩家自己点的（道具没库存时看广告、商店领金币）不受它管。不给 = 0
    */
   quietUntilLevel?: number;
+  /** 横幅总开关（工作室基线只用激励视频：本作 false；不给 = 关） */
+  banner?: { enabled: boolean };
   interstitial: {
     /** false = 这一版不出插屏（果园集市 2026-11-29 用户定只留激励视频，工作室基线第 31 条）；不写 = 出 */
     enabled?: boolean;

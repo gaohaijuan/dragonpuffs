@@ -7,6 +7,7 @@ import { Color, Label, Node, Sprite, Tween, Vec3, tween } from 'cc';
 import { at, box, img, opacity, rounded, setImg, text } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 import { intCol } from '../../../ui/theme';
+import { nestLip } from './stage';
 
 /** 数字：白字、深藏青描边，12 种颜色的身体上都读得清（docs/11 第 1 节第 4 条） */
 // 255,255,254 而不是纯白：弹窗的浅底上纯白字会被换成深色字（kit 的墨色替换），单位数字不能跟着变
@@ -143,6 +144,30 @@ export class UnitSprite {
    * 上栖位：换背面图（朝雕像），数字挪到下沿的小牌子上。mirror = 镜像（栖位在右半边时，让小龙朝中间的雕像侧身）；
    * animate = 半路左右翻一下（先压扁到 0、换图、再展开），不带就直接换（读档恢复时）
    */
+  /** 坐在巢里时叠在龙身前面的巢前沿（docs/11 7.1）；数字和小牌挪到它上面 */
+  private lip: Node | null = null;
+
+  /** 坐进巢（bay = 栖位边长）或离开巢（null：飞走、挪到备用排）。前沿挂在 node 上，不跟着身体动 */
+  setNest(bay: number | null): void {
+    this.lip?.destroy();
+    this.lip = null;
+    if (bay === null) return;
+    this.lip = nestLip(this.node, bay);
+    this.lip.setSiblingIndex(this.body.getSiblingIndex() + 1);
+    this.liftNumber();
+  }
+
+  /** 数字（和它的底牌）挪到巢前沿上面：从 body 拿到 node 上，位置不变（body 平时在原点、不缩放） */
+  private liftNumber(): void {
+    if (!this.lip) return;
+    for (const t of [this.tag, this.label.node]) {
+      if (!t || t.parent === this.node) continue;
+      const p = t.position;
+      t.setParent(this.node);
+      t.setPosition(p.x, p.y, 0);
+    }
+  }
+
   setDocked(mirror: boolean, animate: boolean): void {
     this.perched = true;
     this.ink();
@@ -166,6 +191,7 @@ export class UnitSprite {
       this.tag.setSiblingIndex(this.label.node.getSiblingIndex());
       at(this.tag, 0, -this.s * 0.5);
       at(this.label.node, 0, -this.s * 0.5);
+      this.liftNumber();
     };
     if (!animate) {
       swap();

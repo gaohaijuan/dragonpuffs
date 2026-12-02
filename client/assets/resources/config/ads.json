@@ -41,6 +41,9 @@
   }
  },
  "quietUntilLevel": 10,
+ "banner": {
+  "enabled": false
+ },
  "interstitial": {
   "enabled": false,
   "minLevel": 11,

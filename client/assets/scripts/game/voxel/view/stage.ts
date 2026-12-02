@@ -102,6 +102,25 @@ export function backdrop(parent: Node, w: number, h: number, kind: LevelKind, gl
 
 export type PadState = 'open' | 'locked' | 'warn';
 
+/** 空巢图（后层 + 前沿合成，client/tools/art/import_ui_a.py）的像素尺寸和巢心；锁着、快满的整巢按同样的比例摆 */
+const NEST = { w: 369, h: 282, cx: 185, cy: 167 };
+/** 巢前沿那一层的像素尺寸和巢心 */
+const LIP = { w: 369, h: 187, cx: 185, cy: 72 };
+
+/** 栖位边长 s 时：巢显示多宽、巢心离栖位中心多远（往下为负） */
+export function nestGeom(s: number): { w: number; cy: number } {
+  return { w: s * 1.14, cy: -s * 0.2 };
+}
+
+/** 龙坐进巢时叠在龙身前面的巢前沿（parent 的原点是栖位中心）；数字要另放在它上面 */
+export function nestLip(parent: Node, s: number): Node {
+  const g = nestGeom(s);
+  const k = g.w / LIP.w;
+  const n = img(parent, 'a/nest_front', g.w, LIP.h * k, 'lip');
+  at(n, (LIP.w / 2 - LIP.cx) * k, g.cy - (LIP.h / 2 - LIP.cy) * k);
+  return n;
+}
+
 /** 一个栖位垫子：浅一点的外圈 + 凹下去的深色里面 + 上沿一道内阴影；锁着的位暗一点、中间一个「+」 */
 export function bayPad(parent: Node, s: number, state: PadState): Node {
   const n = box('pad', parent, s, s);
@@ -112,16 +131,19 @@ export function bayPad(parent: Node, s: number, state: PadState): Node {
 /** 换垫子的状态（加位亮起、快满变红） */
 export function paintPad(n: Node, s: number, state: PadState): void {
   n.destroyAllChildren();
-  // 界面 A 定稿的栖位（art/raw/ui_kit_ready/extra）：空位金边、锁着灰边、快满红边，里面都是深紫的凹槽
-  const art = state === 'warn' ? 'a/perch_warning' : state === 'locked' ? 'a/perch_locked' : 'a/perch_open';
-  img(n, art, s * 1.06, s * 0.95, 'rim');
+  // 编织龙巢（docs/11 7.1，art/raw/ui_kit_ready/nests）：空巢、锁着的巢、快满的巢；巢心（龙坐的点）对到 nestGeom 的位置
+  const art = state === 'warn' ? 'a/nest_warning' : state === 'locked' ? 'a/nest_locked' : 'a/nest_open';
+  const g = nestGeom(s);
+  const k = g.w / NEST.w;
+  const nest = img(n, art, g.w, NEST.h * k, 'rim');
+  at(nest, (NEST.w / 2 - NEST.cx) * k, g.cy - (NEST.h / 2 - NEST.cy) * k);
   if (state === 'locked') {
-    // 锁着的位就是「看广告 +1」的入口（docs/01 1.6）：凹槽里一个彩色视频图标，下沿压一块黄色「+1」小牌（都收在格子里，不出界）
-    const ic = img(n, 'a/icon_video', s * 0.46, s * 0.34, 'video');
-    at(ic, 0, s * 0.1);
-    const pill = plate(n, 'a/btn_yellow', s * 0.66, s * 0.3, 'pill');
-    at(pill, 0, -s * 0.27);
+    // 锁着的巢就是「看广告 +1」的入口（docs/01 1.6）：巢前沿压一块黄色小牌「▶ +1」（收在格子里，不出界）
+    const pill = plate(n, 'a/btn_yellow', s * 0.78, s * 0.32, 'pill');
+    at(pill, 0, g.cy - s * 0.3);
+    const ic = img(pill, 'a/icon_video', s * 0.26, s * 0.2, 'video');
+    at(ic, -s * 0.16, 1);
     const l = text(pill, '+1', Math.round(s * 0.22), { color: new Color(255, 255, 255, 255), outline: new Color(180, 90, 0, 255), outlineWidth: 3 });
-    at(l.node, 0, 1);
+    at(l.node, s * 0.12, 1);
   }
 }

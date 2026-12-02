@@ -33,9 +33,9 @@ interface IslandArt {
   show: number;
 }
 const ISLAND: Record<LevelKind, IslandArt> = {
-  normal: { path: 'a/map_island_normal', w: 407, h: 313, ox: 201, oy: 99, show: 196 },
-  hard: { path: 'a/map_island_hard_forge', w: 505, h: 350, ox: 256, oy: 136, show: 300 },
-  boss: { path: 'a/map_island_super_hard_portal', w: 516, h: 501, ox: 252, oy: 228, show: 312 },
+  normal: { path: 'a/map_island_normal', w: 407, h: 313, ox: 201, oy: 99, show: 262 },
+  hard: { path: 'a/map_island_hard_forge', w: 505, h: 350, ox: 256, oy: 136, show: 400 },
+  boss: { path: 'a/map_island_super_hard_portal', w: 516, h: 501, ox: 252, oy: 228, show: 420 },
 };
 
 /** 桥：像素尺寸、近端 / 远端接点（像素，左上原点；图里是从左下往右上走） */
@@ -53,7 +53,7 @@ const BRIDGE: Record<'stone' | 'gold' | 'stairs', BridgeArt> = {
 };
 
 /** 关号牌：普通关椭圆牌，困难 / 超难大一号 */
-const BADGE: Record<LevelKind, [number, number]> = { normal: [104, 84], hard: [118, 96], boss: [124, 100] };
+const BADGE: Record<LevelKind, [number, number]> = { normal: [124, 100], hard: [144, 114], boss: [150, 118] };
 
 /** 普通关横向折返的几个落点（占半屏可用宽的比例，从下往上依次取）；困难、超难的岛大，收在中间一些 */
 const LANES = [-0.66, -0.2, 0.3, 0.66, 0.22, -0.28];
@@ -149,17 +149,17 @@ export class LevelsPage extends Page {
   private route(from: number, to: number): { stops: Stop[]; height: number } {
     const half = Screen.W / 2 - ISLAND.normal.show / 2 + 14;
     const stops: Stop[] = [];
-    let y = ISLAND.normal.show * 0.55 + 40;
+    let y = ISLAND.normal.show * 0.5 + 30;
     let lane = 0;
     for (let n = from; n <= to; n++) {
       const kind = levelKind(n);
       const prev = stops[stops.length - 1];
       if (prev) {
-        let step = 132;
-        if (kind === 'hard') step = 210;
-        else if (kind === 'boss') step = 270;
-        if (prev.kind === 'hard') step += 50;
-        else if (prev.kind === 'boss') step += 110;
+        let step = 168;
+        if (kind === 'hard') step = 270;
+        else if (kind === 'boss') step = 350;
+        if (prev.kind === 'hard') step += 70;
+        else if (prev.kind === 'boss') step += 150;
         y += step;
       }
       let x: number;
@@ -257,16 +257,16 @@ export class LevelsPage extends Page {
     const skin = cur ? 'a/btn_green' : st.kind === 'hard' ? 'a/btn_red' : st.kind === 'boss' ? 'a/btn_violet' : open ? 'a/btn_yellow' : 'a/btn_gray';
     const badge = plate(holder, skin, bw, bh, 'badge');
     at(badge, badgeAt.x, badgeAt.y);
-    const big = done ? 36 : 42;
+    const big = done ? 44 : 52;
     const num = text(badge, String(n), big);
-    at(num.node, 0, done ? 12 : 4);
+    at(num.node, 0, done ? 14 : 4);
     fit(num, bw - 24, big, 22);
     if (done) {
       // 过了的关：牌子下半三颗小星，拿到几颗亮几颗。加星级之前过的关没有记录，按一颗算
       const got = Math.max(1, Stars.best(s, n));
       for (let i = 0; i < 3; i++) {
-        const star = img(badge, 'a/star_gold', 26, 26, `star${i}`);
-        at(star, (i - 1) * 25, -16 + (i === 1 ? -2 : 0));
+        const star = img(badge, 'a/star_gold', 30, 30, `star${i}`);
+        at(star, (i - 1) * 29, -22 + (i === 1 ? -2 : 0));
         if (i >= got) {
           (star.getComponent(Sprite) as Sprite).grayscale = true;
           opacity(star).opacity = 160;

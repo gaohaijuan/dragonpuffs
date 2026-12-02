@@ -754,7 +754,7 @@ function reviveStrip(parent: Node, y: number): void {
   const S = 92;
   for (let i = 0; i < 5; i++) {
     const x = (i - 2) * (S + 8);
-    const pad = img(n, i < 4 ? 'a/perch_open' : 'a/perch_open', S * 1.06, S * 0.95, `pad${i}`);
+    const pad = img(n, 'a/nest_open', S * 1.1, S * 1.1 * (282 / 369), `pad${i}`);
     at(pad, x, 0);
     if (i < 4) {
       const d = img(n, `game/vx_unit_${colors[i]}`, S * 0.9, S * 0.9, `d${i}`);

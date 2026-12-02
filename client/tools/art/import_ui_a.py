@@ -95,6 +95,31 @@ def main() -> None:
             continue  # 结算用的就是局内已有的正面小龙图
         put(RAW / 'game_ready_extra' / f, 'x_' + f[:-4])
 
+    # 龙巢（docs/11 7.1，art/raw/ui_kit_ready/nests）：空巢 = 后层 + 前沿合成一张；前沿单独一张（龙坐进来时叠在龙身前面）；
+    # 锁着、快满各一张整巢；石台三宫格（左右各 60 像素不拉）
+    nd = RAW / 'ui_kit_ready/nests'
+    if nd.exists():
+        nm = json.loads((nd / 'manifest.json').read_text(encoding='utf-8'))
+        al = {a['file']: a.get('align_point_px') for a in nm['assets']}
+        back = Image.open(nd / 'nest_back.png').convert('RGBA')
+        front = Image.open(nd / 'nest_front.png').convert('RGBA')
+        bx, by = al['nest_back.png']
+        fx_, fy = al['nest_front.png']
+        left = max(bx, fx_)
+        top = max(by, fy)
+        w = left + max(back.width - bx, front.width - fx_)
+        h = top + max(back.height - by, front.height - fy)
+        comp = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        comp.alpha_composite(back, (left - bx, top - by))
+        comp.alpha_composite(front, (left - fx_, top - fy))
+        comp.save(OUT / 'nest_open.png')
+        copied += 1
+        print(f'  nest_open {w}×{h}，巢心（龙坐的点）在 ({left}, {top})；nest_front 巢心 ({fx_}, {fy})')
+        for f in ('nest_front', 'nest_locked', 'nest_warning'):
+            put(nd / f'{f}.png', f)
+        led = next(a for a in nm['assets'] if a['file'] == 'ledge.png')
+        put(nd / 'ledge.png', 'nest_ledge', 'plate', led['cap_insets_ltrb_px'])
+
     SLICES.write_text(json.dumps(slices, indent=2) + '\n', encoding='utf-8')
     META.write_text(json.dumps({
         '_comment': '由 client/tools/art/import_ui_a.py 生成，不要手改：界面 A 正式切图（ui/a）里三宫格、九宫格部件的图尺寸和透明边（左 上 右 下，像素），和 skin.json 合在一起给 ui/kit.ts 摆皮',

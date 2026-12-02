@@ -8,7 +8,7 @@ import * as E from '../../../core/fx/easing';
 import { feedback, haptic, sound } from '../../../ui/feedback';
 import * as fx from '../../../ui/fx';
 import type { GameHost, GameView, GoalView } from '../../../ui/gameHost';
-import { at, box, img, onTap, opacity, rounded, text } from '../../../ui/kit';
+import { at, box, img, onTap, opacity, plate, rounded, text } from '../../../ui/kit';
 import { tr } from '../../../ui/i18n';
 import { jiggle, land } from '../../../ui/motion';
 import { getTheme } from '../../../ui/theme';
@@ -205,6 +205,12 @@ export class VoxelField implements GameView {
       at(tag.node, last.x + this.U * 0.36, last.y - this.U * 0.3);
       this.moreTags.push(tag);
     }
+    // 六只巢下面一条石台（docs/11 7.1；定稿 ui_page_game_nests_v2.png）
+    const l0 = this.bayPos(0);
+    const l1 = this.bayPos(MAX_BAYS - 1);
+    const ledgeH = this.baySize * 0.36;
+    const ledge = plate(this.padLayer, 'a/nest_ledge', l1.x - l0.x + this.baySize * 1.3, ledgeH, 'ledge');
+    at(ledge, this.host.area.x, this.baysY - this.baySize * 0.5);
     this.unitLayer = box('units', this.node);
     this.shotLayer = box('shots', this.node);
     this.tipLayer = box('tips', this.node);
@@ -269,6 +275,7 @@ export class VoxelField implements GameView {
       const p = this.bayPos(b);
       at(u.node, p.x, p.y);
       u.setDocked(this.mirrorBay(b), false);
+      u.setNest(this.baySize);
       if (unit.size > 1) u.node.setScale(this.bigScale(), this.bigScale(), 1);
       this.bayUnits[b] = u;
     });
@@ -574,6 +581,7 @@ export class VoxelField implements GameView {
       u.readyAt = this.clock + wait + dur + 0.05;
       fx.delay(u.node, wait, () => {
         if (!u.node.isValid) return;
+        u.setNest(null);
         u.setDocked(p.x > this.host.area.x + 1, true);
         tween(u.node).to(dur, { scale: new Vec3(k, k, 1) }).start();
         fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.4, 'quadOut', () => {
@@ -622,6 +630,8 @@ export class VoxelField implements GameView {
       tween(u.node).to(dur, { scale: new Vec3(1, 1, 1) }).start();
       // 飞到一半转身：背面朝玩家、脸朝雕像（docs/01 第 3 节）
       fx.delay(u.node, dur * 0.4, () => u.node.isValid && u.setDocked(this.mirrorBay(bay), true));
+      // 落进巢：前沿在快落地时叠上来（飞行途中不挡）
+      fx.delay(u.node, dur * 0.85, () => u.node.isValid && u.setNest(this.baySize));
       fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.5, 'quadOut', () => {
         if (!u.node.isValid) return;
         land(u.body, 0, 0.2);
@@ -759,6 +769,7 @@ export class VoxelField implements GameView {
     if (!u) return;
     this.setUnitAt(bay, null);
     u.setMood('busy');
+    fx.delay(this.node, Math.max(0, u.lastShotAt - this.clock) + 0.1, () => u.node.isValid && u.setNest(null));
     const wait = Math.max(0, u.lastShotAt - this.clock) + this.num('shotMax', 0.2) / this.speed + 0.05;
     this.mark(wait + 0.5);
     fx.delay(this.node, wait, () => {

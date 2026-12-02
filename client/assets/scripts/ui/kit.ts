@@ -387,7 +387,7 @@ const ALIAS: Record<string, [string, 'plate' | 'nine']> = {
   'kit/panel_blue': ['skin/f_block', 'nine'],
   'kit/row_blue': ['skin/f_block', 'nine'],
   'kit/cell_gold': ['skin/f_block_gold', 'nine'],
-  'kit/title_plate': ['skin/f_plate_blue', 'plate'],
+  'kit/title_plate': ['a/level_violet', 'plate'],
   'kit/btn_green': ['a/btn_green', 'plate'],
   'kit/btn_blue': ['a/btn_blue', 'plate'],
   'kit/btn_yellow': ['a/btn_yellow', 'plate'],

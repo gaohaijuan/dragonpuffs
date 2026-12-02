@@ -106,7 +106,8 @@ export class ResultPage extends Page {
     this.content.setScale(1, 1, 1);
     // 前几关不主动出广告（ads.json 的 quietUntilLevel，前 10 关关闭）
     const quiet = Meta.adsQuiet(App.config.ads, d.level);
-    if (quiet || Store.adsRemoved()) App.platform.hideBanner();
+    // 横幅默认关（ads.json 的 banner.enabled；工作室基线只用激励视频，docs/01 4.22）
+    if (quiet || Store.adsRemoved() || App.config.ads.banner?.enabled !== true) App.platform.hideBanner();
     else App.platform.showBanner('bn_result');
     const eco = App.config.eco;
     const s = App.save.data;
