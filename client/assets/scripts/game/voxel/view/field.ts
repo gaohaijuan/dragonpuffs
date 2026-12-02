@@ -32,7 +32,7 @@ import {
   type VoxelLevel,
   type VoxelState,
 } from '../rules/types';
-import { fingerAt, flyAway, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
+import { collectBack, fingerAt, flyAway, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
 import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
 import { UnitSprite } from './unit';
 import { bayPad, paintPad, type PadState } from './stage';
@@ -496,16 +496,20 @@ export class VoxelField implements GameView {
     const d = Math.hypot(end.x - x0, end.y - y0);
     const dur = Math.max(this.num('shotMin', 0.08), Math.min(this.num('shotMax', 0.2), d / this.num('shotSpeed', 3200)));
     const rgb = pieceRgb(sh.color);
-    puff(this.shotLayer, x0, y0, () => this.model.placeCell(sh.cell), rgb, Math.max(14, this.model.cellSize * 0.42), dur, () => this.impact(sh.cell, sh.color));
+    puff(this.shotLayer, x0, y0, () => this.model.placeCell(sh.cell), rgb, Math.max(14, this.model.cellSize * 0.42), dur, () => this.impact(sh.cell, sh.color, u));
   }
 
-  /** 光球到了：画面上这块方块碎掉 */
-  private impact(cell: number, color: number): void {
+  /** 光球到了：这块方块被收走（一团柔光 + 亮片），同色小方块飘回喷它的那条龙 */
+  private impact(cell: number, color: number, by?: UnitSprite): void {
     if (!this.node.isValid || !this.model.has(cell)) return;
     const p = this.model.placeCell(cell);
     this.model.remove(cell);
     this.gone++;
     popCube(this.shotLayer, p.x, p.y, pieceRgb(color), this.model.cellSize, this.num('popSparks', 2));
+    if (by?.node.isValid) {
+      const q = by.node.position;
+      collectBack(this.shotLayer, p.x, p.y, { x: q.x, y: q.y + by.side * 0.3 * by.node.scale.y }, pieceRgb(color), this.model.cellSize);
+    }
     sound('pop1', 0, 0.7);
   }
 

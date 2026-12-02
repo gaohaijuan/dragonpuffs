@@ -58,6 +58,24 @@ export function popCube(layer: Node, x: number, y: number, rgb: number, cell: nu
   if (sparks > 0) fx.sparkle(layer, x, y, sparks, cell * 1.1, tintOf(rgb, 0.35), cell * 0.42);
 }
 
+/**
+ * 收走的方块飘回小龙（docs/11 第 1 节第 8 条：收走，不是打碎；v3 效果图）：同色小方块从雕像上浮起，
+ * 沿弧线飞到小龙头顶，越飞越小，到了化成一点亮光。to 是飞到的位置（小龙在动也跟着算终点）
+ */
+export function collectBack(layer: Node, x: number, y: number, to: { x: number; y: number }, rgb: number, cell: number): void {
+  const c = fxImg(layer, 'kit/round_white', cell * 0.82, cell * 0.82, 'chip');
+  (c.getComponent(Sprite) as Sprite).color = tintOf(rgb);
+  c.setPosition(x, y, 0);
+  c.setScale(1, 1, 1);
+  opacity(c).opacity = 255;
+  const d = Math.hypot(to.x - x, to.y - y);
+  const dur = Math.min(0.42, 0.18 + d / 2600);
+  fx.flyArc(c, to.x, to.y, dur, Math.min(120, d * 0.18), 'quadIn', () => {
+    recycleFx(c);
+    fx.sparkle(layer, to.x, to.y, 1, cell * 0.6, tintOf(rgb, 0.45), cell * 0.32);
+  }, 0.35);
+}
+
 /** 喷完了：原地蹦一下，往右上飞走、越飞越小，飞没了销毁 */
 export function flyAway(u: UnitSprite, layer: Node, rgb: number, done: () => void): void {
   const n = u.node;
