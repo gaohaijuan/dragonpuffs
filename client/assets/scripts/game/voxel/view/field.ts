@@ -32,7 +32,7 @@ import {
   type VoxelLevel,
   type VoxelState,
 } from '../rules/types';
-import { collectBack, fingerAt, flyAway, hatchShell, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
+import { collectBack, fingerAt, flyAway, hatchShell, landDust, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
 import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
 import { UnitSprite, setBackArt, type EggLook } from './unit';
 import { bayPad, paintPad, type PadState } from './stage';
@@ -511,6 +511,7 @@ export class VoxelField implements GameView {
       fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.5, 'quadOut', () => {
         if (!u.node.isValid) return;
         land(u.body, 0, 0.2);
+        landDust(this.shotLayer, p.x, p.y - this.baySize * 0.32, this.baySize);
         sound('land');
       });
     };

@@ -122,6 +122,27 @@ export function hatchShell(layer: Node, x: number, y: number, rgb: number, s: nu
   }
 }
 
+/**
+ * 落位扬尘（竞品 Hungry Birds slots.ts puff 的做法）：脚下左右各一团白烟，
+ * 0.32 秒从脚边散到两侧、略往上飘、放大到原来两倍，晚 0.1 秒开始淡出。s = 栖位边长，y = 脚底
+ */
+export function landDust(layer: Node, x: number, y: number, s: number): void {
+  if (!layer.isValid) return;
+  for (const side of [-1, 1]) {
+    const n = fxImg(layer, 'kit/fx_glow', s * 0.42, s * 0.38, 'dust');
+    (n.getComponent(Sprite) as Sprite).color = new Color(255, 255, 255, 255);
+    n.setPosition(x + side * s * 0.2, y, 0);
+    n.setScale(0.5, 0.5, 1);
+    const op = opacity(n);
+    op.opacity = 220;
+    tween(n)
+      .to(0.32, { position: new Vec3(x + side * s * 0.55, y + s * 0.12, 0), scale: new Vec3(1, 1, 1) }, { easing: E.outQuad })
+      .call(() => recycleFx(n))
+      .start();
+    tween(op).delay(0.1).to(0.22, { opacity: 0 }).start();
+  }
+}
+
 /** 合并那一下的光：一圈光环 + 一团柔光 + 碎星 */
 export function mergeBurst(layer: Node, x: number, y: number, rgb: number, s: number): void {
   fx.ring(layer, x, y, s * 0.5, s * 1.9, tintOf(rgb, 0.4), 0.4);
