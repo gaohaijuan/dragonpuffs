@@ -2,7 +2,7 @@
 //   点备选区每列最前面的小龙 → 飞上栖位 → 每隔 fire 秒朝「当前看得见的同色方块」喷一口；拖动雕像换角度；
 //   数字喷到 0 飞走腾位；三条同色合成一条；方块打光过关，栖位停满又谁都打不到就卡住。
 // 规则全在 rules/（瞬间完成），这里只按事件播动画：规则那边方块当场就没了，画面上等光球飞到才没（model3d 自己留一份格子）。
-import { Color, EventTouch, Label, Node, UITransform, Vec3, tween } from 'cc';
+import { Color, EventTouch, Label, Node, Tween, UITransform, Vec3, tween } from 'cc';
 import type { BotSkill, GameEvent, RoundResult, RoundStatus } from '../../../core/gameplay';
 import * as E from '../../../core/fx/easing';
 import { feedback, sound } from '../../../ui/feedback';
@@ -186,7 +186,8 @@ export class VoxelField implements GameView {
         const p = this.lanePos(c, k);
         const zone = box(`lane${c}_${k}`, this.node, this.colW - 6, k === 0 ? this.U : this.rowGap);
         at(zone, p.x, p.y);
-        onTap(zone, () => this.tapUnit(c, k), { press: 0, sound: null });
+        // 手指一落就有回应（竞品 Hungry Birds：按下压到 0.94）：压这一格最前面那颗蛋，抬手才算点
+        onTap(zone, () => this.tapUnit(c, k), { press: 0, sound: null, onPress: (down) => this.pressUnit(c, k, down) });
       }
       const tag = text(this.padLayer, '', 24, { sharp: 2 });
       const last = this.lanePos(c, this.rows - 1);
@@ -326,10 +327,24 @@ export class VoxelField implements GameView {
     this.dry = 0;
   }
 
+  /** 按下 / 松开时压一下被按的那颗蛋（只是表现，不改规则） */
+  private pressUnit(c: number, k: number, down: boolean): void {
+    const id = this.s.lanes[c]?.[k];
+    const u = id === undefined ? null : this.units.get(id);
+    if (!u?.body.isValid) return;
+    const q = down ? this.num('pressScale', 0.94) : 1;
+    tween(u.body).to(down ? 0.06 : 0.08, { scale: new Vec3(q, q, 1) }, { easing: E.outQuad }).start();
+  }
+
+  /** 每列上一次接受点击的时刻（场地的钟）：同一列 0.25 秒内不接第二下，快速连点不会派出两条 */
+  private lastTap: number[] = [];
+
   private tapUnit(c: number, k: number): void {
     if (this.host.isPaused() || this.s.status !== 'playing') return;
     const lane = this.s.lanes[c];
     if (!lane || k >= lane.length) return;
+    if (this.clock - (this.lastTap[c] ?? -9) < this.num('tapGap', 0.25)) return;
+    this.lastTap[c] = this.clock;
     const skill = this.pending;
     if (skill && k > 0) {
       // 点名道具：后排的也能叫出来；真能叫才扣次数
@@ -429,15 +444,18 @@ export class VoxelField implements GameView {
     // 龙蛋（docs/01 第 3 节）：原地破壳——蛋壳上下两半飞开、小龙正面蹦出来招呼一下，再起飞
     let wait = 0;
     if (u.isEgg) {
-      wait = this.num('hatch', 0.16);
+      // 壳一碎就起飞，不原地停（竞品研究：点到落位压到 ≤0.32 秒）；蹦一下的弹跳放在飞行途中做完
+      wait = this.num('hatch', 0.06);
+      const pop = this.num('hatchPop', 0.2);
       const x = u.node.position.x;
       const y = u.node.position.y;
       hatchShell(this.shotLayer, x, y, pieceRgb(u.color), this.U);
       u.hatch();
+      Tween.stopAllByTarget(u.body);
       u.body.setScale(0.7, 0.7, 1);
       tween(u.body)
-        .to(wait * 0.6, { scale: new Vec3(1.12, 1.12, 1) }, { easing: E.outBack() })
-        .to(wait * 0.4, { scale: new Vec3(1, 1, 1) })
+        .to(pop * 0.55, { scale: new Vec3(1.12, 1.12, 1) }, { easing: E.outBack() })
+        .to(pop * 0.45, { scale: new Vec3(1, 1, 1) })
         .start();
       sound('land');
     }

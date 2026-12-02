@@ -12,6 +12,8 @@ import { intCol } from '../../../ui/theme';
 // 255,255,254 而不是纯白：弹窗的浅底上纯白字会被换成深色字（kit 的墨色替换），单位数字不能跟着变
 const NUM_INK = new Color(255, 255, 254, 255);
 const NUM_EDGE = new Color(36, 30, 72, 255);
+/** 栖位上的数字是备选区小龙数字的几倍大（v4 效果图：栖位下沿的小号数字） */
+const DOCK_NUM = 0.62;
 
 export function unitFrame(color: number): string {
   return `game/vx_unit_${color}`;
@@ -125,6 +127,9 @@ export class UnitSprite {
     const swap = () => {
       if (!this.body.isValid || !art.isValid) return; // 转身半路离开了这一关
       setImg(art, back, this.s, this.s);
+      // 栖位上的数字照 v4 效果图：比蛋上的小一号，贴在栖位下沿正中（不挡气流）
+      const k = this.sharpScale * DOCK_NUM;
+      this.label.node.setScale(k, k, 1);
       // 字是 sharp 2 渲染的（fontSize 是显示字号的 2 倍、节点缩到一半）：牌子按显示字号算
       const fs = this.label.fontSize * Math.abs(this.label.node.scale.x);
       this.tag = rounded(this.body, Math.max(fs * 1.5, fs * 0.62 * this.label.string.length + fs * 0.7), fs * 1.12, fs * 0.56, NUM_EDGE, 220, 'tag');
