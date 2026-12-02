@@ -45,7 +45,7 @@ try {
     $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (!$edge) { throw '找不到 msedge.exe' }
     $url = "http://127.0.0.1:$Port/?$Query"
-    $edgeArgs = @("--app=$url", '--mute-audio', "--remote-debugging-port=$Cdp", "--user-data-dir=$profileDir", '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--window-size=430,932', '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent')
+    $edgeArgs = @("--app=$url", '--mute-audio', "--remote-debugging-port=$Cdp", "--user-data-dir=$profileDir", '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--window-size=340,736', '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent')
     Start-Process -FilePath $edge -ArgumentList $edgeArgs | Out-Null
     # 等窗口出来，最小化（ShowWindow 7 = 最小化且不抢焦点）
     Add-Type -Namespace QaWin -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);' -ErrorAction SilentlyContinue
