@@ -96,6 +96,8 @@ export function install(query: Record<string, string>, debug: boolean): void {
     /** 进第 n 关 */
     playLevel: (n: number) => {
       closeAllPopups();
+      // 已经在局内：同一页再进只会接着打这一局（局内页恢复进行中的那局），先回主页再进
+      if (ui.currentName === 'game') ui.go('home');
       ui.go('game', { level: Math.max(1, Math.min(App.config.levelCount, Math.trunc(n))) });
       return ui.currentName;
     },

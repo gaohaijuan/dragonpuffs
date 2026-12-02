@@ -3,6 +3,7 @@
 // 用法：node tools/cocos/cdp.mjs logs [秒]        收集这么多秒的控制台输出和异常（会先刷新页面）
 //       node tools/cocos/cdp.mjs eval '<表达式>'   在页面里求值，打印 JSON
 //       node tools/cocos/cdp.mjs shot <输出.jpg> [x,y,w,h]  按 2 倍屏截图（可只截一块，比例 0~1）
+//       node tools/cocos/cdp.mjs keepalive            窗口最小化时游戏照跑：页面加载前换掉 requestAnimationFrame，再刷新页面（测试开始先跑它）
 //       node tools/cocos/cdp.mjs snap <输出.jpg>      原样快截一张（不改分辨率，约 0.1 秒；窗口最小化也行）
 //       node tools/cocos/cdp.mjs tour <目录> [页面…]   用调试接口 window.__game（网址带 ?debug=1）逐页打开、各截一张；不给页面 = 全部页面 + 全部弹窗
 //       node tools/cocos/cdp.mjs burst <目录> <张数> <间隔毫秒> '<JS>'  执行 JS 后连拍（看动画）
@@ -118,6 +119,46 @@ const call = async (js) => {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
   return r.result?.value;
 };
+if (cmd === 'keepalive') {
+  // 窗口最小化 = 页面隐藏，浏览器不再调 requestAnimationFrame，Cocos 主循环一帧都不跑（Edge 实测：冷启动卡在加载，
+  // 截图时才逼出一帧）。在每个新页面加载前换掉它：隐藏时改用 16 毫秒的定时器（启动参数关了后台定时器降速），
+  // 正好在隐藏那一刻排着的那一帧也接过来；显示时照常走浏览器的。注入后刷新页面，等调试接口出来
+  const shim = `(() => {
+    const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window);
+    const pending = new Map(), timers = new Map();
+    let seq = 1e9;
+    const viaTimer = (cb) => { const id = ++seq; timers.set(id, setTimeout(() => { timers.delete(id); cb(performance.now()); }, 16)); return id; };
+    window.requestAnimationFrame = (cb) => {
+      if (document.hidden) return viaTimer(cb);
+      const id = raf((t) => { pending.delete(id); cb(t); });
+      pending.set(id, cb);
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => {
+      if (timers.has(id)) { clearTimeout(timers.get(id)); timers.delete(id); return; }
+      pending.delete(id); caf(id);
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      for (const [id, cb] of pending) { caf(id); viaTimer(cb); }
+      pending.clear();
+    });
+  })();`;
+  await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: shim });
+  await send('Page.reload', {});
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60000) {
+    await sleep(500);
+    const r = await send('Runtime.evaluate', { expression: 'typeof window.__game', returnByValue: true }).catch(() => null);
+    if (r?.result?.value === 'object') {
+      console.log(`KEEPALIVE_OK ${Date.now() - t0}ms`);
+      process.exit(0);
+    }
+  }
+  console.error('KEEPALIVE_TIMEOUT：60 秒内没等到 window.__game（网址要带 ?debug=1、调试构建）');
+  process.exit(1);
+}
 if (cmd === 'snap') {
   await snap(arg);
   console.log(`SNAP_DONE ${arg}`);
