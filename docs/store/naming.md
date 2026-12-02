@@ -33,3 +33,13 @@
 | Block Dragons | 干净，但更像「方块做的龙」；"Block" 留给商店标题当关键词更值 |
 | Dragon Chest | 绑死在宝箱上，后面的雕像不只是宝箱 |
 | Dragon Stash、Dragon Haul | stash 有俚语坏意思；haul 不是小学词 |
+
+## 应用图标（2026-12-02 定）
+
+用 Codex 出的三个方向里的 **C**（`art/raw/icon_c.png`，提示词 `art/prompts/icon_c.prompt.txt`）：黄色小龙从打开的方块宝箱里探出头，几块方块飞出来。用户更喜欢这款，项目负责人复核同意，理由：
+
+- 缩到 48 像素（手机桌面、商店列表的大小）还认得出：大脸 + 紫宝箱 + 蓝底，颜色对比最强；A 也能认，B 三只小龙缩小后挤成一团。
+- 和名字对得上：Dragon（小龙）+ Loot（宝箱），一眼就是「小龙和宝藏」。
+- 宝箱是方块拼的，就是游戏里的体素雕像；飞出的方块提示「收方块」。
+
+定稿文件 `art/approved/logo/logo_1024.png`，`./run.sh native-icons` 生成 iOS、Android、商店（`store/images/icon/`）和 Windows 图标。**还差安卓 8+ 的自适应图标**（前景透明底的小龙 + 宝箱、背景蓝色两层，`icon_fg_1024.png` / `icon_bg_1024.png`），已排给 Codex；拿到前安卓用普通图标。
