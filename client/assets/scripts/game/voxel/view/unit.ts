@@ -1,8 +1,10 @@
 // 一个单位（规则层叫炮台；主题没定，docs/11 第 7 节：占位和最终图同尺寸、同锚点，换图只换文件）。
 // 占位：程序画的光泽圆角块（投影 + 深色下沿 + 主体色 + 顶部高光）+ 大号白色数字（深色描边 = 字号 1/9）。
 // 定了主题后：game/vx_unit_<颜色> 有图就用图（整张替换身体），数字照样由程序叠在上面。
-import { Color, Label, Node, Sprite } from 'cc';
-import { at, box, img, opacity, rounded, text } from '../../../ui/kit';
+// 小龙朝向（docs/01 第 3 节）：备选区用正面图、数字在头顶；上了栖位换背面图 game/vx_unit_<颜色>_back（朝雕像），
+// 半路左右翻一下，数字挪到栖位下沿的小牌子上（气流从头顶出去，不被数字挡）。没有背面图就一直用正面。
+import { Color, Label, Node, Sprite, Vec3, tween } from 'cc';
+import { at, box, img, opacity, rounded, setImg, text } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 import { intCol } from '../../../ui/theme';
 
@@ -37,12 +39,18 @@ export class UnitSprite {
    * @param s 身体边长（设计单位）
    * @param rgb 这种颜色的主题色 0xRRGGBB
    */
+  /** 小龙图（有图时）：转身只翻这一层，数字不跟着镜像 */
+  private art: Node | null = null;
+  /** 上了栖位的数字底牌（有背面图时才有） */
+  private tag: Node | null = null;
+  private docked = false;
+
   constructor(parent: Node, readonly id: number, readonly color: number, ammo: number, private readonly s: number, rgb: number) {
     this.node = box('unit', parent, s, s);
     this.body = box('body', this.node, s, s);
     const path = unitFrame(color);
     if (hasFrame(path)) {
-      img(this.body, path, s, s, 'art');
+      this.art = img(this.body, path, s, s, 'art');
     } else {
       const w = s * 0.86;
       const h = s * 0.9;
@@ -60,8 +68,38 @@ export class UnitSprite {
     }
     const fs = Math.round(s * 0.4);
     this.label = text(this.body, '', fs, { color: NUM_INK, outline: NUM_EDGE, outlineWidth: Math.max(3, Math.round(fs / 9)), shadow: false, sharp: 2 });
-    at(this.label.node, 0, -s * 0.16);
+    at(this.label.node, 0, this.art ? s * 0.46 : -s * 0.16);
     this.setAmmo(ammo);
+  }
+
+  /**
+   * 上栖位：换背面图（朝雕像），数字挪到下沿的小牌子上。mirror = 镜像（栖位在右半边时，让小龙朝中间的雕像侧身）；
+   * animate = 半路左右翻一下（先压扁到 0、换图、再展开），不带就直接换（读档恢复时）
+   */
+  setDocked(mirror: boolean, animate: boolean): void {
+    const art = this.art;
+    const back = `${unitFrame(this.color)}_back`;
+    if (!art || this.docked || !hasFrame(back)) return;
+    this.docked = true;
+    const sx = mirror ? -1 : 1;
+    const swap = () => {
+      setImg(art, back, this.s, this.s);
+      const fs = this.label.fontSize;
+      this.tag = rounded(this.body, Math.max(fs * 1.5, fs * 0.62 * this.label.string.length + fs * 0.7), fs * 1.12, fs * 0.56, NUM_EDGE, 220, 'tag');
+      this.tag.setSiblingIndex(this.label.node.getSiblingIndex());
+      at(this.tag, 0, -this.s * 0.5);
+      at(this.label.node, 0, -this.s * 0.5);
+    };
+    if (!animate) {
+      swap();
+      art.setScale(sx, 1, 1);
+      return;
+    }
+    tween(art)
+      .to(0.07, { scale: new Vec3(0, 1, 1) })
+      .call(swap)
+      .to(0.09, { scale: new Vec3(sx, 1, 1) })
+      .start();
   }
 
   get side(): number {

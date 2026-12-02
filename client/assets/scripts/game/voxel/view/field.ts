@@ -251,6 +251,7 @@ export class VoxelField implements GameView {
       u.size = unit.size;
       const p = this.bayPos(b);
       at(u.node, p.x, p.y);
+      u.setDocked(this.mirrorBay(b), false);
       if (unit.size > 1) u.node.setScale(this.bigScale(), this.bigScale(), 1);
       this.bayUnits[b] = u;
     });
@@ -259,6 +260,11 @@ export class VoxelField implements GameView {
 
   private bigScale(): number {
     return this.num('mergeScale', 1.22);
+  }
+
+  /** 右半边的栖位：小龙背面图镜像，侧身朝中间的雕像（背面图本身朝右上） */
+  private mirrorBay(b: number): boolean {
+    return this.bayPos(b).x > this.host.area.x + 1;
   }
 
   private bayPos(b: number): { x: number; y: number } {
@@ -416,6 +422,8 @@ export class VoxelField implements GameView {
     const dur = this.num('deployFly', 0.26);
     feedback('tap');
     tween(u.node).to(dur, { scale: new Vec3(1, 1, 1) }).start();
+    // 飞到一半转身：背面朝玩家、脸朝雕像（docs/01 第 3 节）
+    fx.delay(u.node, dur * 0.4, () => u.node.isValid && u.setDocked(this.mirrorBay(bay), true));
     fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.5, 'quadOut', () => {
       if (!u.node.isValid) return;
       land(u.body, 0, 0.2);
