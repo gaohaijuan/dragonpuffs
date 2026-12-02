@@ -41,11 +41,11 @@ try {
         if ([DateTime]::UtcNow -ge $deadline) { throw "等端口 $Port 超时" }
         Start-Sleep -Milliseconds 120
     }
-    # Edge 应用窗口：静音、调试端口、专用用户目录、最小化后不降速
+    # Edge 应用窗口：静音、调试端口、专用用户目录（固定这一个，不每次新建）、最小化后不降速；不同步、不自动登录（不加会弹「正在同步你的浏览数据」挡主人屏幕）
     $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (!$edge) { throw '找不到 msedge.exe' }
     $url = "http://127.0.0.1:$Port/?$Query"
-    $edgeArgs = @("--app=$url", '--mute-audio', "--remote-debugging-port=$Cdp", "--user-data-dir=$profileDir", '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--window-size=430,932', '--no-first-run', '--no-default-browser-check')
+    $edgeArgs = @("--app=$url", '--mute-audio', "--remote-debugging-port=$Cdp", "--user-data-dir=$profileDir", '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--window-size=430,932', '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-features=msImplicitSignin,msSignInPromo,msEdgeSyncConsent')
     Start-Process -FilePath $edge -ArgumentList $edgeArgs | Out-Null
     # 等窗口出来，最小化（ShowWindow 7 = 最小化且不抢焦点）
     Add-Type -Namespace QaWin -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int n);' -ErrorAction SilentlyContinue
