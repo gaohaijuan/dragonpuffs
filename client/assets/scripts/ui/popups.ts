@@ -239,12 +239,15 @@ export function needCoins(short: number, after?: () => void): void {
   const pack = packs.find((o) => (o.coins ?? 0) >= short) ?? packs[packs.length - 1];
   const left = Meta.freeCoinLeft(App.save.data, eco, today());
   const adOn = left > 0 && offerAd('rv_free_coin');
-  const p = openPopup({ w: 600, h: adOn && pack ? 640 : 520, title: tr('H_NEED_COINS'), mascot: null });
+  // 两个按钮都有：弹窗加高 120，内容整体上移 50
+  const both = adOn && pack !== undefined;
+  const dy = both ? 50 : 0;
+  const p = openPopup({ w: 600, h: both ? 640 : 520, title: tr('H_NEED_COINS'), mascot: null });
   const coins = img(p.body, 'icon/coin', 180, 180, 'coins');
-  at(coins, 0, 90);
+  at(coins, 0, 90 + dy);
   fx.rays(p.body, 300).setSiblingIndex(0);
   const l = text(p.body, tr('H_NEED_COINS_LINE', short), 40);
-  at(l.node, 0, -40);
+  at(l.node, 0, -40 + dy);
   if (pack) {
     const buy = button(p.body, {
       color: 'green',
@@ -272,7 +275,7 @@ export function needCoins(short: number, after?: () => void): void {
         else if (r.status === 'error') ui.toast(tr('IAP_FAILED'));
       },
     });
-    at(buy.node, 0, adOn ? -280 : -160);
+    at(buy.node, 0, both ? -230 : -160);
   }
   if (adOn) {
     const b = button(p.body, {
@@ -292,7 +295,7 @@ export function needCoins(short: number, after?: () => void): void {
         after?.();
       },
     });
-    at(b.node, 0, -160);
+    at(b.node, 0, -160 + dy);
   } else if (!pack) {
     const t = text(p.body, tr('UI_NO_COINS'), 32);
     at(t.node, 0, -160);
