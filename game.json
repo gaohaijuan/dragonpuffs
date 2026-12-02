@@ -68,12 +68,12 @@
     "packageName": "com.tengdagames.dragonloot",
     "minSdk": 24,
     "targetSdk": 36,
-    "admobAppId": "ca-app-pub-3940256099942544~3347511713",
+    "admobAppId": "ca-app-pub-9619339310682073~4871560324",
     "uploadCertSha256": "",
     "_uploadCertComment": "Google Play 上传密钥证书的 SHA-256 指纹，打 AAB 时核对",
     "playGamesAppId": "",
     "_playGamesAppIdComment": "云存档用 Play 游戏服务的存档（docs/01 4.13、docs/06 第 4 节）。Play 管理中心建好 Play 游戏服务、打开「已保存的游戏」后，把项目 ID（一串数字）填这里；空着 = Android 版没有云存档",
-    "_identityComment": "占位：包名到上架准备（开发顺序第 7 步）才定，定了永久不能改；admobAppId 现在是 Google 官方测试应用 ID。Firebase 的 google-services.json 不进仓库（基线第 22 条）"
+    "_identityComment": "2026-12-02 定：包名 com.tengdagames.dragonloot（Play 应用 4976292453358598070 已建、包名已占，永久不改）；admobAppId 是公司 AdMob 里 Dragon Loot 的真实应用 ID，所有包都用（UMP 按它读后台的同意消息）。Firebase 的 google-services.json 不进仓库（基线第 22 条）"
   },
   "wechat": {
     "_comment": "TODO：appid 是微信小游戏后台的 AppID；cloudEnv 是云开发环境 ID（也是云存档用的数据库，要先建集合 saves，docs/06 第 2 节）；remoteUrl 是静态网站托管的域名（资源放网上，安装包只能 4 MB）。都空着时资源留在包里，只能在开发者工具的模拟器里跑（docs/10 第 4 节）",
@@ -104,7 +104,7 @@
       "banner": ""
     },
     "android": {
-      "rewarded": "ca-app-pub-3940256099942544/5224354917",
+      "rewarded": "ca-app-pub-9619339310682073/6210186014",
       "interstitial": "",
       "banner": ""
     },
