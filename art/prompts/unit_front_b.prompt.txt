@@ -1,0 +1,17 @@
+BABY DRAGON UNIT SHEET, front pose, colors 6-11. Six game pieces for our casual puzzle game, painted to match the attached approved game screen exactly. The second attached image is our front-view sheet for the other six colors: match its character size, framing, pose and rendering exactly.
+
+Character, identical in all six cells: the same small round chubby baby dragon as the reserve dragons in the attached approved game screen. Egg-shaped head and body in one, two stubby warm beige horns #EED9AE, small rounded wings in a slightly darker shade of the skin color, a round cream belly patch #FFF1D6, two stubby arms, two round feet and a short curled tail. Big friendly dark navy eyes #2B2A5C with one white sparkle each, little rosy cheeks, a tiny happy open-mouth smile. Same size, same proportions, same pose, same lighting in every cell; only the skin color changes. Each skin is ONE hue, shaded only with lighter and darker tones of that hue, no spots or stripes.
+
+Pose: sitting upright facing the viewer in a straight front view, looking at the viewer, calm and happy, mouth in a small smile. The belly patch is blank and smooth.
+
+Skin colors by cell, left to right, top to bottom:
+row 1 column 1: candy pink #FF9CC6 (a soft bubble-gum pink, clearly lighter and pinker than the red one, not magenta)
+row 1 column 2: turquoise #25C9D6 (a bright green-blue aqua, clearly lighter and greener than the royal blue one)
+row 1 column 3: snow white #F7F2E8 (soft warm white skin shaded with pale lavender-grey so its shape reads; its belly patch is a slightly warmer peach-cream so the belly still shows)
+row 2 column 1: midnight navy #2D3048 (deep blue-black navy skin with soft blue highlights; its eyes get a thin pale lavender ring so they still read on the dark skin)
+row 2 column 2: cocoa brown #7D4526 (a warm chocolate brown, clearly darker and less orange than the tangerine one)
+row 2 column 3: lime #A6D934 (a fresh yellow-green, clearly lighter and more yellow than the emerald one)
+
+Style: exactly the rendering of the attached screen: smooth glossy soft-3D cartoon shading like a puffy vinyl toy, bright saturated colors, light from the top-left with one small white highlight per part, a slightly darker rim of the same hue, no black outlines, simple chunky shapes.
+
+Layout: a landscape sheet 1536 by 1024 split into an invisible grid of 3 columns and 2 rows of equal cells. One dragon centered in each cell, filling about 78 percent of the cell height, with clear empty space between dragons: no two dragons touch each other or the image edges. Background: one flat pure magenta #FF00FF everywhere, no gradient, no floor, no cast shadows, no glow, no sparkles or effects around the dragons. No text, no numbers, no letters, no grid lines, no labels, no watermark, no UI. Original character; do not reference or imitate any existing game or franchise.
