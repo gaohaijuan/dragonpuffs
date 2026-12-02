@@ -3,10 +3,13 @@
 // 用法：node tools/cocos/cdp.mjs logs [秒]        收集这么多秒的控制台输出和异常（会先刷新页面）
 //       node tools/cocos/cdp.mjs eval '<表达式>'   在页面里求值，打印 JSON
 //       node tools/cocos/cdp.mjs shot <输出.jpg> [x,y,w,h]  按 2 倍屏截图（可只截一块，比例 0~1）
+//       node tools/cocos/cdp.mjs snap <输出.jpg>      原样快截一张（不改分辨率，约 0.1 秒；窗口最小化也行）
+//       node tools/cocos/cdp.mjs tour <目录> [页面…]   用调试接口 window.__game（网址带 ?debug=1）逐页打开、各截一张；不给页面 = 全部页面 + 全部弹窗
 //       node tools/cocos/cdp.mjs burst <目录> <张数> <间隔毫秒> '<JS>'  执行 JS 后连拍（看动画）
 //       node tools/cocos/cdp.mjs watch [日志文件]   盯着页面：每 2 秒问一声，超过 4 秒没回应（卡死）就暂停、记下正在执行的调用栈（连记 3 次），再放行；
 //                                                控制台的异常也记下来。一直跑到 Ctrl+C（查偶尔卡死、一直响刺耳声音这类问题用）
 // 只用 Node 自带的 fetch / WebSocket，不装东西。
+// Windows 上的静音最小化 Edge（tools/windows/qa-edge.ps1，端口 9335 转到 252）：CDP_PORT=9335 node tools/cocos/cdp.mjs …（工作室基准 01 第 5.2 节）
 const PORT = Number(process.env.CDP_PORT ?? 9333);
 const [cmd = 'logs', arg = '6'] = process.argv.slice(2);
 
@@ -103,6 +106,55 @@ if (cmd === 'shot') {
   console.log(`SHOT_DONE ${arg}`);
   process.exit(0);
 }
+// 原生 CDP 截图：jpeg + optimizeForSpeed，不改分辨率（改了 Cocos 会重排界面，最小化时 Playwright 的 page.screenshot 一张要 4 秒以上）
+const snap = async (file) => {
+  const { writeFileSync } = await import('node:fs');
+  const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85, optimizeForSpeed: true });
+  writeFileSync(file, Buffer.from(r.data, 'base64'));
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const call = async (js) => {
+  const r = await send('Runtime.evaluate', { expression: js, returnByValue: true, awaitPromise: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+  return r.result?.value;
+};
+if (cmd === 'snap') {
+  await snap(arg);
+  console.log(`SNAP_DONE ${arg}`);
+  process.exit(0);
+}
+if (cmd === 'tour') {
+  // 逐页打开、截图：页面 → <目录>/page_<名字>.jpg，弹窗 → popup_<名字>.jpg（在主页上开）
+  const { mkdirSync } = await import('node:fs');
+  const dir = arg;
+  mkdirSync(dir, { recursive: true });
+  if (!(await call('typeof window.__game'))?.startsWith('object')) {
+    console.error('页面上没有 window.__game：要调试构建、网址带 ?debug=1');
+    process.exit(1);
+  }
+  const wait = Number(process.env.TOUR_WAIT ?? 700);
+  const only = process.argv.slice(4);
+  const pages = only.length ? only : (await call('__game.pages()')).filter((p) => !['game', 'result', 'lock', 'adtest'].includes(p));
+  const t0 = Date.now();
+  for (const p of pages) {
+    const at = await call(`__game.openPage(${JSON.stringify(p)})`);
+    await sleep(wait);
+    await snap(`${dir}/page_${p}.jpg`);
+    console.log(`page ${p} -> ${at}`);
+  }
+  if (!only.length) {
+    await call(`__game.openPage('home')`);
+    for (const p of await call('__game.popups()')) {
+      await call(`__game.closePopups(); __game.openPopup(${JSON.stringify(p)})`);
+      await sleep(wait);
+      await snap(`${dir}/popup_${p}.jpg`);
+      console.log(`popup ${p}`);
+    }
+    await call('__game.closePopups()');
+  }
+  console.log(`TOUR_DONE ${dir} ${Date.now() - t0}ms`);
+  process.exit(0);
+}
 if (cmd === 'burst') {
   // 连拍看动画：先在页面里执行 JS，再每隔 ms 截一张（1 倍、JPEG），存成 <目录>/f00.jpg…
   // 用法：node tools/cocos/cdp.mjs burst <目录> <张数> <间隔毫秒> '<JS>'
@@ -116,7 +168,7 @@ if (cmd === 'burst') {
   for (let i = 0; i < Number(n); i++) {
     const wait = t0 + i * Number(ms) - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 62, clip });
+    const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 62, clip, optimizeForSpeed: true });
     writeFileSync(`${dir}/f${String(i).padStart(2, '0')}.jpg`, Buffer.from(r.data, 'base64'));
   }
   console.log(`BURST_DONE ${dir} ${Date.now() - t0}ms`);

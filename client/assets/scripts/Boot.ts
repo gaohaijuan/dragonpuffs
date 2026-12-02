@@ -10,6 +10,7 @@ import { ResultPage } from './pages/result';
 import { HomePage } from './pages/home';
 import { AdTestPage } from './pages/adtest';
 import * as TestMode from './devtools/testMode';
+import * as Qa from './devtools/qa';
 import { PlatformDebug } from './platform/platformDebug';
 import { mockAdView } from './ui/mockAd';
 import { CollectPage } from './pages/collect';
@@ -238,6 +239,8 @@ export class Boot extends Component {
     });
     // 调试构建：控制台里 gsDebug.ui.go('tasks')、gsDebug.Popups.livesPopup() 直接打开页面、弹窗（截图审查用，./run.sh cdp eval）
     if (DEBUG) (globalThis as unknown as Record<string, unknown>).gsDebug = { ui, App, Popups, Flow, signInPopup, profilePopup, closeAllPopups, fitLog, setLanguage: switchLanguage };
+    // QA 调试接口：调试构建 + 网址带 ?debug=1 时挂 window.__game（跳页面、跳关、加速、发奖励；工作室基准 01 第 5.2 节）
+    Qa.install(App.platform.launchQuery(), DEBUG);
     // 调试：直接进关（./run.sh level N、./run.sh auto）；没给关卡号就进当前关
     if (App.flags.play) ui.go('game', { level: App.flags.level > 0 ? App.flags.level : App.save.data.level });
     else if (App.flags.page) ui.go(App.flags.page);

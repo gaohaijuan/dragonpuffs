@@ -329,6 +329,11 @@ export class Shell {
     return p as T;
   }
 
+  /** 注册过的页面名（调试接口用） */
+  pageNames(): string[] {
+    return Array.from(this.registry.keys());
+  }
+
   get currentName(): string {
     return this.current?.name ?? '';
   }
