@@ -1,8 +1,8 @@
 // 弹窗（docs/09）：暖色压暗 + 缩放回弹出现（主题表 motion：默认照糖果屋 0.22 秒从 0.7 倍弹到 1、0.15 秒淡入）。奶油底板 + 主题色粗框，上面写深色字。
 // 有标题时底板往上长 HEAD，丝带标题骑在上沿正中（奶油字、深色描边）；右上角关闭键压在板角上。标题区加在 h 之外，内容坐标不受影响。
-import { Node, Vec3, tween } from 'cc';
+import { Color, Node, Vec3, tween } from 'cc';
 import { popOut } from './fx';
-import { COLOR, blockInput, box, CREAM_INK, fit, keyButton, MOTION, onTap, opacity, plate, resizePlate, setInk, size, slice, text, textWidth, tint } from './kit';
+import { COLOR, blockInput, box, DARK_INK, fit, keyButton, MOTION, onTap, opacity, plate, resizePlate, setInk, size, slice, text, textWidth, tint } from './kit';
 
 /** 标题区高度 */
 export const HEAD = 64;
@@ -77,10 +77,10 @@ export function openPopup(o: PopupOpts): Popup {
   tween(op).to(MOTION.popupFade, { opacity: 255 }).start();
   const head = o.title !== undefined ? HEAD : 0;
   const body = box('body', root, o.w, o.h);
-  // 内容直接放在 body 上：按白色底板取字色（深蓝、不描边）
-  setInk(body, CREAM_INK);
+  // 内容直接放在 body 上：界面 A 的弹窗框是深紫果冻，字用白字深描边（art/briefs/ui_restore_standard.md）
+  setInk(body, DARK_INK);
   // 框的皮往上长出标题区；内容仍以 body 中心为原点
-  const frame = slice(body, 'skin/f_popup', o.w, o.h + head, 'frame');
+  const frame = slice(body, 'a/popup_frame', o.w, o.h + head, 'frame');
   frame.setPosition(0, head / 2, 0);
   frame.setSiblingIndex(0);
   blockInput(body);
@@ -100,10 +100,10 @@ export function openPopup(o: PopupOpts): Popup {
   };
   if (o.title !== undefined) {
     // 丝带标题按字宽撑开，骑在框的上沿（糖果屋：奶油字 + 深色描边）
-    const bar = plate(body, 'skin/f_ribbon', 300, 96, 'title');
+    const bar = plate(body, 'a/ribbon_red', 300, 96, 'title');
     bar.setPosition(0, o.h / 2 + head - 4, 0);
-    const l = text(bar, o.title, 44, { color: COLOR.cream, outline: COLOR.navy, outlineWidth: 5 });
-    l.node.setPosition(0, 8, 0);
+    const l = text(bar, o.title, 44, { color: COLOR.white, outline: new Color(138, 13, 30, 255), outlineWidth: 5 });
+    l.node.setPosition(0, 6, 0);
     fit(l, o.w - 150 - 120, 44, 28);
     resizePlate(bar, Math.min(o.w - 110, Math.max(300, textWidth(l) + 150)), 96);
   }

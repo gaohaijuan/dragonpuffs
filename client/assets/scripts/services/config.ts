@@ -60,13 +60,14 @@ export class Config {
   }
 
   async load(): Promise<void> {
-    const [eco, ads, cards, ui, theme, skin, levels, tuning, decor, offers] = await Promise.all([
+    const [eco, ads, cards, ui, theme, skin, artSkin, levels, tuning, decor, offers] = await Promise.all([
       loadJson<EconomyConfig>('config/economy'),
       loadJson<AdsConfig>('config/ads'),
       loadJson<{ cards: CardDef[] }>('config/cards'),
       loadJson<ShellUiConfig>('config/shell_ui'),
       loadJson<Theme>('config/theme'),
       loadJson<SkinMeta>('config/skin'),
+      loadJson<SkinMeta>('config/art_skin').catch(() => ({ pieces: {} }) as unknown as SkinMeta),
       loadJson<LevelIndex>(`${this.dir}/levels`),
       loadJson<Record<string, unknown>>(`${this.dir}/tuning`),
       loadJson<DecorConfig>('config/decor'),
@@ -78,7 +79,8 @@ export class Config {
     this.eco = eco;
     this.ads = ads;
     this.theme = theme;
-    this.skin = skin;
+    // 界面 A 正式切图的拉伸部件（config/art_skin.json）和主题画的合在一起
+    this.skin = { ...skin, pieces: { ...skin.pieces, ...artSkin.pieces } };
     this.levels = levels;
     this.tuning = tuning;
     this.decor = decor;

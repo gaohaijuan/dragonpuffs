@@ -8,7 +8,7 @@ import sharp from 'sharp';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const RES = join(ROOT, 'assets/resources');
-const DIRS = ['ui/kit', 'ui/icon', 'ui/game', 'ui/bg', 'card', 'ui/decor'];
+const DIRS = ['ui/kit', 'ui/icon', 'ui/game', 'ui/bg', 'card', 'ui/decor', 'ui/a'];
 /** 目录里的 PNG（ui/decor 按空间分了子目录，往下找） */
 function pngs(dir) {
   if (!existsSync(dir)) return [];

@@ -1,0 +1,203 @@
+{
+  "_comment": "由 client/tools/art/import_ui_a.py 生成，不要手改：界面 A 正式切图（ui/a）里三宫格、九宫格部件的图尺寸和透明边（左 上 右 下，像素），和 skin.json 合在一起给 ui/kit.ts 摆皮",
+  "pieces": {
+    "a/btn_green": {
+      "kind": "plate",
+      "w": 477,
+      "h": 177,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/btn_yellow": {
+      "kind": "plate",
+      "w": 473,
+      "h": 175,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/btn_blue": {
+      "kind": "plate",
+      "w": 476,
+      "h": 177,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/btn_red": {
+      "kind": "plate",
+      "w": 475,
+      "h": 178,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/btn_violet": {
+      "kind": "plate",
+      "w": 475,
+      "h": 177,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/btn_gray": {
+      "kind": "plate",
+      "w": 479,
+      "h": 179,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/popup_frame": {
+      "kind": "nine",
+      "w": 684,
+      "h": 432,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/shop_card": {
+      "kind": "nine",
+      "w": 781,
+      "h": 354,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/ribbon_red": {
+      "kind": "plate",
+      "w": 507,
+      "h": 164,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/ribbon_violet": {
+      "kind": "plate",
+      "w": 508,
+      "h": 164,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/hud_counter": {
+      "kind": "plate",
+      "w": 431,
+      "h": 155,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/level_blue": {
+      "kind": "plate",
+      "w": 480,
+      "h": 155,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/level_red": {
+      "kind": "plate",
+      "w": 480,
+      "h": 155,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/level_violet": {
+      "kind": "plate",
+      "w": 482,
+      "h": 155,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/progress_track": {
+      "kind": "plate",
+      "w": 428,
+      "h": 137,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/progress_fill_gold": {
+      "kind": "plate",
+      "w": 375,
+      "h": 105,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/tab_active": {
+      "kind": "plate",
+      "w": 439,
+      "h": 166,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "a/tab_inactive": {
+      "kind": "plate",
+      "w": 434,
+      "h": 164,
+      "m": [
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  }
+}

@@ -89,6 +89,11 @@ function setRgb(c: Color, hexStr: string, a = 255): void {
 /** 按钮手感、弹窗动效（主题表 motion，默认照糖果屋） */
 export let MOTION: ThemeMotion = { ...THEME_MOTION };
 
+/** 界面 A 正式切图上的字：白字 + 同色系深描边（按钮自己有高光和下沿，字不再压一道实色） */
+function artInk(outline: string): Ink {
+  return { text: COLOR.white, accent: COLOR.white, glyph: null, outline: hex(outline) };
+}
+
 export function applyTheme(t: Theme, skin: { pieces: typeof SKIN_META }): void {
   const P = t.palette;
   MOTION = motionOf(t);
@@ -139,6 +144,24 @@ export function applyTheme(t: Theme, skin: { pieces: typeof SKIN_META }): void {
     'skin/f_node_purple': flat(B.purple),
     'skin/f_node_gray': flat(B.gray),
     'skin/f_node_orange': flat(B.yellow),
+    // 界面 A 正式切图（art/briefs/ui_restore_standard.md：粗圆字 + 同色系深描边）
+    'a/btn_green': artInk('#1f7a10'),
+    'a/btn_blue': artInk('#0d3ba8'),
+    'a/btn_yellow': artInk('#b45a00'),
+    'a/btn_red': artInk('#9a0f22'),
+    'a/btn_gray': artInk('#5d6280'),
+    'a/btn_violet': artInk('#4a1a9c'),
+    'a/ribbon_red': artInk('#8a0d1e'),
+    'a/ribbon_violet': artInk('#3e1590'),
+    'a/popup_frame': ON_DARK,
+    'a/shop_card': ON_DARK,
+    'a/hud_counter': ON_HUD,
+    'a/level_blue': artInk('#14287a'),
+    'a/level_red': artInk('#7a0d1e'),
+    'a/level_violet': artInk('#36127e'),
+    'a/key_blue': artInk('#0d3ba8'),
+    'a/key_green': artInk('#1f7a10'),
+    'a/key_red': artInk('#9a0f22'),
   };
 }
 
@@ -224,6 +247,15 @@ export function at(n: Node, x: number, y: number): Node {
 /** 普通图片。不给尺寸就按图的显示尺寸；只给宽就按比例。图还没读（卡面、背景）就先占位、读到再显示 */
 export function img(parent: Node | null, path: string, w?: number, h?: number, name = path): Node {
   path = IMG_ALIAS[path] ?? path;
+  // 正式切图的图标不是正方形：给了宽高就等比放进这个框（不压扁）
+  if (path.startsWith('a/') && w !== undefined && h !== undefined && !SKIN_META[path]) {
+    const f = peek(path);
+    if (f) {
+      const k = Math.min(w / f.originalSize.width, h / f.originalSize.height);
+      w = f.originalSize.width * k;
+      h = f.originalSize.height * k;
+    }
+  }
   const n = box(name, parent);
   const sp = n.addComponent(Sprite);
   sp.sizeMode = Sprite.SizeMode.CUSTOM;
@@ -356,13 +388,13 @@ const ALIAS: Record<string, [string, 'plate' | 'nine']> = {
   'kit/row_blue': ['skin/f_block', 'nine'],
   'kit/cell_gold': ['skin/f_block_gold', 'nine'],
   'kit/title_plate': ['skin/f_plate_blue', 'plate'],
-  'kit/btn_green': ['skin/j_btn_green', 'plate'],
-  'kit/btn_blue': ['skin/j_btn_blue', 'plate'],
-  'kit/btn_yellow': ['skin/j_btn_amber', 'plate'],
-  'kit/btn_red': ['skin/j_btn_red', 'plate'],
-  'kit/btn_gray': ['skin/j_btn_gray', 'plate'],
-  'kit/tag_red': ['skin/j_btn_red', 'plate'],
-  'kit/tag_amber': ['skin/j_btn_amber', 'plate'],
+  'kit/btn_green': ['a/btn_green', 'plate'],
+  'kit/btn_blue': ['a/btn_blue', 'plate'],
+  'kit/btn_yellow': ['a/btn_yellow', 'plate'],
+  'kit/btn_red': ['a/btn_red', 'plate'],
+  'kit/btn_gray': ['a/btn_gray', 'plate'],
+  'kit/tag_red': ['a/btn_red', 'plate'],
+  'kit/tag_amber': ['a/btn_yellow', 'plate'],
   'kit/slot': ['skin/f_slot', 'nine'],
   'kit/slot_warn': ['skin/f_slot_warn', 'nine'],
   'kit/bar_track': ['skin/f_bar_track', 'plate'],
@@ -372,13 +404,32 @@ const ALIAS: Record<string, [string, 'plate' | 'nine']> = {
   'kit/bar_blue': ['skin/f_bar_blue', 'plate'],
   'kit/bar_purple': ['skin/f_bar_purple', 'plate'],
   'kit/seg_bg': ['skin/f_bar_track_light', 'plate'],
-  'kit/seg_on': ['skin/j_btn_blue', 'plate'],
+  'kit/seg_on': ['a/btn_blue', 'plate'],
 };
 /** img() 用的名字 → 平面部件的图 */
 const IMG_ALIAS: Record<string, string> = {
-  'kit/round_green': 'skin/f_key_green',
-  'kit/round_red': 'skin/f_key_red',
-  'kit/round_blue': 'skin/f_key_blue',
+  'kit/round_green': 'a/key_green',
+  'kit/round_red': 'a/key_red',
+  'kit/round_blue': 'a/key_blue',
+  // 界面 A 的彩色图标（art/raw/ui_kit_ready/icons）
+  'icon/coin': 'a/icon_coin',
+  'icon/heart': 'a/icon_heart',
+  'icon/gift': 'a/icon_gift',
+  'icon/star': 'a/icon_star',
+  'icon/chest': 'a/icon_chest',
+  'icon/skill_pick': 'a/icon_skill_pick',
+  'icon/skill_shuffle': 'a/icon_skill_shuffle',
+  'icon/skill_bay': 'a/icon_skill_bay',
+  'icon/lock': 'a/lock',
+  'icon/avatar': 'a/x_avatar',
+  'icon/heart_inf': 'a/x_heart_inf',
+  'icon/kind_hard': 'a/x_kind_hard',
+  'icon/kind_boss': 'a/x_kind_boss',
+  'icon/first3': 'a/x_first3',
+  'icon/entry_levels': 'a/x_entry_levels',
+  'icon/chest_daily_open': 'a/x_chest_daily_open',
+  'icon/entry_signin': 'a/icon_calendar',
+  'icon/tab_shop': 'a/icon_shop',
   'kit/dot_red': 'skin/f_dot',
   'kit/orb': 'skin/j_orb',
   'kit/orb_small': 'skin/j_orb',
@@ -387,7 +438,7 @@ const IMG_ALIAS: Record<string, string> = {
   'kit/ic_x': 'skin/f_g_x',
   'kit/ic_plus': 'skin/f_g_plus',
   'kit/ic_gear': 'skin/f_g_gear',
-  'kit/ic_video': 'skin/f_g_video',
+  'kit/ic_video': 'a/icon_video',
   'kit/ic_check': 'skin/f_check',
   'kit/ic_music': 'skin/f_g_music',
   'kit/ic_sound': 'skin/f_g_sound',
@@ -785,12 +836,12 @@ export type BtnColor = 'green' | 'blue' | 'yellow' | 'red' | 'gray' | 'purple';
 
 
 const BTN_SKIN: Record<BtnColor, string> = {
-  green: 'skin/j_btn_green',
-  blue: 'skin/j_btn_blue',
-  yellow: 'skin/j_btn_amber',
-  red: 'skin/j_btn_red',
-  gray: 'skin/j_btn_gray',
-  purple: 'skin/j_btn_purple',
+  green: 'a/btn_green',
+  blue: 'a/btn_blue',
+  yellow: 'a/btn_yellow',
+  red: 'a/btn_red',
+  gray: 'a/btn_gray',
+  purple: 'a/btn_violet',
 };
 /** 按下时皮压暗到这个颜色 */
 const PRESSED = new Color(205, 205, 205, 255);
@@ -884,6 +935,11 @@ export function button(parent: Node | null, o: BtnOpts): Btn {
     setPlate(n, BTN_SKIN[c]);
     const face = n.getChildByName('face')?.getComponent(Sprite);
     if (face) face.color = pressed ? FACE_PRESSED : COLOR.white;
+    // 正式切图的按钮没有单独的顶面：按下时整张压暗一点，字照样下沉
+    else {
+      const sk = n.getChildByName('skin')?.getComponent(Sprite);
+      if (sk) sk.color = pressed ? FACE_PRESSED : COLOR.white;
+    }
     const k = PART_INK[BTN_SKIN[c]];
     if (k && inks.get(n) !== k) {
       inks.set(n, k);
@@ -953,7 +1009,7 @@ export function twoLines(b: Btn, main: string, sub: string, subIcon: string | nu
 
 /** 图标键（设置、加号、返回、关闭）：纯色圆角方块 + 底下一道粗边 + 白色图标；按下缩一点并压暗。fn 为 null 时只是个摆设（外面整块可点） */
 export function keyButton(parent: Node, color: 'blue' | 'green' | 'red', glyph: string, s: number, fn: (() => void) | null, glyphScale = 0.56): Node {
-  const n = img(parent, `skin/f_key_${color}`, s, s, 'key');
+  const n = img(parent, `a/key_${color}`, s, s, 'key');
   const g = img(n, glyph, s * glyphScale, s * glyphScale, 'glyph');
   // 面的中心比外框高半道下边
   g.setPosition(0, s * 0.055, 0);
