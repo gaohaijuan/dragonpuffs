@@ -267,7 +267,7 @@ UI_TERMS,用户协议,Terms of Service,使用條款,利用規約,이용약관,Nu
 H_ANALYTICS,数据统计,Statistics,數據統計,利用統計,이용 통계,Statistik,Statistiques,Estadísticas,Estatísticas,Statistiche,Статистика,İstatistikler
 UI_CONTACT,联系我们：%s,Contact us: %s,聯絡我們：%s,お問い合わせ：%s,문의: %s,Kontakt: %s,Contact : %s,Contacto: %s,Contato: %s,Contatti: %s,Связь: %s,İletişim: %s
 UI_ANALYTICS_ID,统计 ID：%s,Statistics ID: %s,統計 ID：%s,統計 ID：%s,통계 ID: %s,Statistik-ID: %s,ID statistiques : %s,ID de estadísticas: %s,ID de estatísticas: %s,ID statistiche: %s,ID статистики: %s,İstatistik kimliği: %s
-UI_DELETE_HINT,要删除统计数据，请把这个 ID 发邮件给我们,"To delete your statistics data, email us this ID",要刪除統計資料，請把這個 ID 寄給我們,統計データの削除は、このIDをメールで送ってね,통계 데이터를 지우려면 이 ID를 메일로 보내 주세요,Zum Löschen deiner Statistikdaten schick uns diese ID per E-Mail,"Pour supprimer tes statistiques, envoie-nous cet ID par e-mail","Para borrar tus estadísticas, envíanos este ID por correo","Para apagar suas estatísticas, envie este ID por e-mail","Per eliminare le statistiche, inviaci questo ID via e-mail","Чтобы удалить статистику, пришлите нам этот ID",İstatistiklerini silmek için bu kimliği bize e-postayla gönder
+UI_DELETE_HINT,要删除统计数据，请把这个 ID 发邮件给我们,Email us this ID to delete your data,要刪除統計資料，請把這個 ID 寄給我們,統計データの削除は、このIDをメールで送ってね,통계 데이터를 지우려면 이 ID를 메일로 보내 주세요,Zum Löschen deiner Statistikdaten schick uns diese ID per E-Mail,"Pour supprimer tes statistiques, envoie-nous cet ID par e-mail","Para borrar tus estadísticas, envíanos este ID por correo","Para apagar suas estatísticas, envie este ID por e-mail","Per eliminare le statistiche, inviaci questo ID via e-mail","Чтобы удалить статистику, пришлите нам этот ID",İstatistiklerini silmek için bu kimliği bize e-postayla gönder
 UI_RARITY_COMMON,普通,Common,普通,コモン,일반,Normal,Commun,Común,Comum,Comune,Обычная,Sıradan
 UI_RARITY_EPIC,史诗,Epic,史詩,エピック,영웅,Episch,Épique,Épico,Épico,Epico,Эпическая,Destansı
 UI_RARITY_LEGEND,传说,Legend,傳說,レジェンド,전설,Legendär,Légendaire,Legendario,Lendário,Leggendario,Легенда,Efsanevi
@@ -278,6 +278,7 @@ UI_ROPE_EMPTY,这一关已经加过绳了,Already added a string this level,這�
 UI_SETTINGS,设置,Settings,設定,設定,설정,Optionen,Réglages,Ajustes,Ajustes,Impostazioni,Настройки,Ayarlar
 UI_SIGNIN,签到,Daily Gift,簽到,ログボ,출석,Tagesbonus,Cadeau du jour,Regalo diario,Presente diário,Regalo del giorno,Подарок дня,Günlük hediye
 UI_SIGNIN_DAY,第 %d 天,Day %d,第 %d 天,%d日目,%d일차,Tag %d,Jour %d,Día %d,Dia %d,Giorno %d,День %d,%d. gün
+UI_SIGNIN_TODAY,今天,Today,今天,今日,오늘,Heute,Aujourd'hui,Hoy,Hoje,Oggi,Сегодня,Bugün
 UI_SKILL_FREE,FREE,FREE,FREE,FREE,FREE,GRATIS,OFFERT,GRATIS,GRÁTIS,GRATIS,FREE,BEDAVA
 UI_SKILL_TRY,新道具：%s,New booster: %s,新道具：%s,新アイテム：%s,새 아이템: %s,Neues Extra: %s,Nouveau bonus : %s,Nuevo potenciador: %s,Novo reforço: %s,Nuovo aiuto: %s,Новый бонус: %s,Yeni güçlendirici: %s
 UI_TAB_COLLECTION,收藏,Album,收藏,図鑑,도감,Album,Album,Álbum,Álbum,Album,Альбом,Albüm

@@ -1,14 +1,14 @@
 # 上架文案（Google Play 和 App Store）
 
-规矩见 `docs/06` 第 7 节：只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 = 关卡索引的 `total`，现在 100；道具、标签的叫法和游戏里一致，见 `i18n/strings.csv` 的 `H_SKILL_*`、`UI_TAG_SUPER`、`UI_SIGNIN`）。每种语言按当地休闲游戏的说法写，不直译。字数上限按各商店当时的规定，提交前在后台再核一次（`python3 tools/store/check_listing.py`）。
+规矩见 `docs/06` 第 7 节：只写游戏里真有的东西，不提任何别的游戏；数字跟着配置改（关卡数 = 关卡索引的 `total`，现在 116；道具、标签的叫法和游戏里一致，见 `i18n/strings.csv` 的 `H_SKILL_*`、`UI_TAG_SUPER`、`UI_SIGNIN`）。每种语言按当地休闲游戏的说法写，不直译。字数上限按各商店当时的规定，提交前在后台再核一次（`python3 tools/store/check_listing.py`）。
 
-> **2026-12-02 草稿**：名字 2026-12-02 定为 Dragon Loot（中文喷喷小龙，`docs/store/naming.md`）；题材小龙宝宝。商店标题品牌名用英文，简中、繁中用中文名（和图标下的名字一致）。收藏册、转盘、每日任务、每日挑战现在关着（`economy.json` 的 `features` = 99999），说明里不提；开了再加。
+> **2026-12-02 草稿**（同日改：雕像换成宝石宝物、关卡 116，宣传语和雕像那句不再提「小龙」雕像）：名字 2026-12-02 定为 Dragon Loot（中文喷喷小龙，`docs/store/naming.md`）；题材小龙宝宝。商店标题品牌名用英文，简中、繁中用中文名（和图标下的名字一致）。收藏册、转盘、每日任务、每日挑战现在关着（`economy.json` 的 `features` = 99999），说明里不提；开了再加。
 
 - 包名：`com.tengdagames.dragonloot`（建 Play 应用时定，定了不能改；代号 dragonpuffs 只在仓库内部用）
 - 名称：Dragon Loot（简中 喷喷小龙 / 繁中 噴噴小龍）；英文商店标题「Dragon Loot: Block Puzzle」（25 字符）
 - 类别：App Store「游戏 → 解谜」，副类别「休闲」；Google Play「解谜」
 - 内购：**首版没有**（用户 2026-12-02：首版只做广告收益，`game.json` 的 `iap.enabled = false`；第一次更新上免广告特权和新手礼包）；广告：有（AdMob，激励视频，玩家自己选看）
-- 上架图：还没出（美术方向没定）
+- 上架图：五个主题均为原创体素插画，使用各语言的底部短标题。12 种语言的手机海报和横幅定稿在 `store/posters/`，可上传尺寸在 `store/images/`。
 
 ---
 
@@ -23,7 +23,7 @@
 | Name | Dragon Loot: Block Puzzle |
 | Subtitle | Turn, tap and clear the statue |
 | Keywords | voxel,3d,color,match,sort,cube,brain,casual,relax,logic,perch,bubble,fun |
-| Promotional Text | A cupcake, a castle, a little dragon, all built from colorful blocks. Turn each statue, send the right dragons and puff it away block by block. |
+| Promotional Text | A crown, a castle, a treasure chest, all built from colorful blocks. Turn each statue, send the right dragons and puff it away block by block. |
 
 **Description**
 
@@ -38,7 +38,7 @@ How to play
 • In some levels, three dragons of one color merge into a big dragon and free two perches.
 
 What's inside
-• 100 hand-built statues, from a toadstool and a cupcake to a pirate ship and a pagoda.
+• 116 hand-built statues, from gems, crowns and treasure chests to a cupcake and a pirate ship.
 • Hard and Super Hard levels hide whole colors deep inside the statue.
 • Handy tools: Call any dragon from the nest, Shuffle the nest, or add a Perch.
 • Replay any level you've cleared, and drop by every day for a Daily Gift.
@@ -55,7 +55,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 | Name | 喷喷小龙：方块雕像 |
 | Subtitle | 转一转，点一点，喷光它 |
 | Keywords | 益智,解谜,休闲,消除,3D,立体,积木,配色,分类,烧脑,放松,栖位 |
-| Promotional Text | 纸杯蛋糕、城堡、小龙，全是彩色方块搭的。转动雕像，派对颜色的小龙，一块一块把它喷光。 |
+| Promotional Text | 皇冠、城堡、宝箱，全是彩色方块搭的。转动雕像，派对颜色的小龙，一块一块把它喷光。 |
 
 **Description**
 
@@ -70,7 +70,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 • 有的关里，三条同色小龙会合成一条大龙，一下腾出两个栖位。
 
 游戏里有什么
-• 100 座原创雕像，从蘑菇屋、纸杯蛋糕到海盗船和宝塔。
+• 116 座原创雕像：宝石、皇冠、宝箱，还有纸杯蛋糕和海盗船。
 • 难关和超难关会把整种颜色藏在雕像最里面。
 • 道具帮忙：点名叫出龙巢里任意一条小龙、洗牌重排龙巢、加一个栖位。
 • 过了的关随时能重玩，每天上线还能领签到奖励。
@@ -85,7 +85,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 | Name | 噴噴小龍：方塊雕像 |
 | Subtitle | 轉一轉、點一點，噴光它 |
 | Keywords | 益智,解謎,休閒,消除,3D,立體,積木,配色,分類,燒腦,紓壓,棲位 |
-| Promotional Text | 杯子蛋糕、城堡、小龍，全是彩色方塊堆成的。轉動雕像，派出對的小龍，一塊一塊把它噴光。 |
+| Promotional Text | 皇冠、城堡、寶箱，全是彩色方塊堆成的。轉動雕像，派出對的小龍，一塊一塊把它噴光。 |
 
 **Description**
 
@@ -100,7 +100,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 • 有些關卡裡，三條同色小龍會合體成一條大龍，一口氣空出兩個棲位。
 
 遊戲內容
-• 100 座原創雕像，從蘑菇屋、杯子蛋糕到海盜船和寶塔。
+• 116 座原創雕像：寶石、皇冠、寶箱，還有杯子蛋糕和海盜船。
 • 難關和超難關會把整種顏色藏在雕像最深處。
 • 道具幫忙：點名叫出龍巢裡任一條小龍、洗牌重排龍巢、多加一個棲位。
 • 過了的關卡隨時能重玩，每天上線還能領簽到獎勵。
@@ -115,7 +115,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 | Name | Dragon Loot：ブロック像パズル |
 | Subtitle | まわして、タップして、消しきろう |
 | Keywords | パズル,脳トレ,3D,ボクセル,色合わせ,仕分け,キューブ,暇つぶし,癒し,とまり木 |
-| Promotional Text | カップケーキもお城もドラゴンも、ぜんぶカラフルなブロックでできてる。像をまわして、ぴったりの色のドラゴンを送り出し、ひとつずつ消していこう。 |
+| Promotional Text | 王冠もお城も宝箱も、ぜんぶカラフルなブロックでできてる。像をまわして、ぴったりの色のドラゴンを送り出し、ひとつずつ消していこう。 |
 
 **Description**
 
@@ -130,7 +130,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 • ステージによっては、同じ色のドラゴンが3びきそろうと大きなドラゴンに合体し、とまり木が2つ空きます。
 
 ゲームの中身
-• キノコの家やカップケーキから、お城やドラゴンまで、オリジナルの像が100体。
+• 宝石や王冠、宝箱から、カップケーキや海賊船まで、オリジナルの像が116体。
 • ハードと超ハードのステージでは、ある色がまるごと像の奥深くにかくれています。
 • 便利なアイテム：巣のどのドラゴンでも呼べる「よぶ」、巣を並べ替える「シャッフル」、「とまり木+1」。
 • クリアしたステージはいつでも遊び直せます。毎日ログインでログボももらえます。
@@ -145,7 +145,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 | Name | Dragon Loot: 블록 조각상 |
 | Subtitle | 돌리고 누르고 싹 비워요 |
 | Keywords | 퍼즐,두뇌,3D,복셀,색깔,맞추기,분류,큐브,힐링,캐주얼,횃대 |
-| Promotional Text | 컵케이크도 성도 드래곤도 모두 알록달록한 블록으로 만들었어요. 조각상을 돌리고 알맞은 색의 드래곤을 보내 한 블록씩 없애 보세요. |
+| Promotional Text | 왕관도 성도 보물 상자도 모두 알록달록한 블록으로 만들었어요. 조각상을 돌리고 알맞은 색의 드래곤을 보내 한 블록씩 없애 보세요. |
 
 **Description**
 
@@ -160,7 +160,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 • 어떤 레벨에서는 같은 색 드래곤 셋이 큰 드래곤으로 합쳐지고 횃대 두 개가 비어요.
 
 게임 속에는
-• 버섯 집과 컵케이크부터 성과 드래곤까지, 직접 만든 조각상 100개.
+• 보석과 왕관, 보물 상자부터 컵케이크와 해적선까지, 직접 만든 조각상 116개.
 • 어려움, 매우 어려움 레벨에서는 한 가지 색이 통째로 조각상 깊숙이 숨어 있어요.
 • 편리한 아이템: 둥지의 아무 드래곤이나 불러오는 '부르기', 둥지를 섞는 '섞기', '횃대 +1'.
 • 깬 레벨은 언제든 다시 할 수 있고, 매일 출석하면 보상도 받아요.
@@ -175,7 +175,7 @@ Free to play. Contains optional rewarded video ads that you choose to watch for 
 | Name | Dragon Loot: Klötzchen-Puzzle |
 | Subtitle | Drehen, tippen, abräumen |
 | Keywords | puzzle,denkspiel,3d,voxel,farben,sortieren,würfel,knobeln,entspannen,logik,stange |
-| Promotional Text | Ein Cupcake, eine Burg, ein kleiner Drache – alles aus bunten Klötzchen. Dreh jede Statue, schick die richtigen Drachen los und puste sie Stück für Stück weg. |
+| Promotional Text | Eine Krone, eine Burg, eine Schatztruhe – alles aus bunten Klötzchen. Dreh jede Statue, schick die richtigen Drachen los und puste sie Stück für Stück weg. |
 
 **Description**
 
@@ -190,7 +190,7 @@ So wird gespielt
 • In manchen Leveln verschmelzen drei gleichfarbige Drachen zu einem großen und machen zwei Stangen frei.
 
 Was dich erwartet
-• 100 selbst gebaute Statuen – vom Pilzhaus und Cupcake bis zur Burg und dem kleinen Drachen.
+• 116 selbst gebaute Statuen – von Edelsteinen, Kronen und Schatztruhen bis zum Cupcake und Piratenschiff.
 • Schwere und superschwere Level verstecken ganze Farben tief im Inneren.
 • Praktische Helfer: Rufen holt jeden Drachen aus dem Nest, Mischen sortiert das Nest neu, Stange +1 gibt dir mehr Platz.
 • Geschaffte Level kannst du jederzeit wiederholen, und jeden Tag wartet ein Tagesbonus.
@@ -205,7 +205,7 @@ Kostenlos spielbar. Enthält optionale Belohnungsvideos, die du nur ansiehst, we
 | Name | Dragon Loot : Puzzle de blocs |
 | Subtitle | Tourne, touche, tout disparaît |
 | Keywords | casse-tête,3d,voxel,couleurs,trier,cube,réflexion,détente,logique,perchoir,jeu |
-| Promotional Text | Un cupcake, un château, un petit dragon : tout est fait de blocs colorés. Fais tourner chaque statue, envoie les bons dragons et fais-la disparaître bloc par bloc. |
+| Promotional Text | Une couronne, un château, un coffre au trésor : tout est fait de blocs colorés. Fais tourner chaque statue, envoie les bons dragons et fais-la disparaître bloc par bloc. |
 
 **Description**
 
@@ -220,7 +220,7 @@ Comment jouer
 • Dans certains niveaux, trois dragons de la même couleur fusionnent en un grand dragon et libèrent deux perchoirs.
 
 Au programme
-• 100 statues originales, de la maison champignon au cupcake, jusqu'au château et au petit dragon.
+• 116 statues originales, des pierres précieuses, couronnes et coffres au trésor jusqu'au cupcake et au bateau pirate.
 • Les niveaux difficiles et très difficiles cachent des couleurs entières au cœur de la statue.
 • Des bonus pratiques : Appeler n'importe quel dragon du nid, Mélanger le nid ou ajouter un Perchoir.
 • Rejoue les niveaux réussis quand tu veux, et reviens chaque jour pour ton cadeau du jour.
@@ -235,7 +235,7 @@ Gratuit. Contient des vidéos récompensées facultatives : tu choisis de les re
 | Name | Dragon Loot: Puzle de bloques |
 | Subtitle | Gira, toca y vacía la estatua |
 | Keywords | rompecabezas,3d,vóxel,colores,ordenar,cubo,mente,relax,lógica,percha,juego |
-| Promotional Text | Un cupcake, un castillo, un dragoncito: todo hecho de bloques de colores. Gira cada estatua, envía los dragones correctos y deshazla bloque a bloque. |
+| Promotional Text | Una corona, un castillo, un cofre del tesoro: todo hecho de bloques de colores. Gira cada estatua, envía los dragones correctos y deshazla bloque a bloque. |
 
 **Description**
 
@@ -250,7 +250,7 @@ Cómo se juega
 • En algunos niveles, tres dragones del mismo color se fusionan en uno grande y liberan dos perchas.
 
 Qué encontrarás
-• 100 estatuas originales, desde una casita seta y un cupcake hasta un castillo y un dragoncito.
+• 116 estatuas originales, desde gemas, coronas y cofres del tesoro hasta un cupcake y un barco pirata.
 • Los niveles difíciles y muy difíciles esconden colores enteros en lo más hondo de la estatua.
 • Ayudas útiles: Llamar a cualquier dragón del nido, Mezclar el nido o sumar una Percha.
 • Repite cuando quieras los niveles superados y entra cada día por tu regalo diario.
@@ -265,7 +265,7 @@ Gratis. Incluye vídeos con recompensa opcionales: tú decides si los ves.
 | Name | Dragon Loot: Quebra-blocos |
 | Subtitle | Gire, toque e limpe a estátua |
 | Keywords | quebra-cabeça,puzzle,3d,voxel,cores,separar,cubo,raciocínio,relaxar,lógica,poleiro |
-| Promotional Text | Um cupcake, um castelo, um dragãozinho: tudo feito de blocos coloridos. Gire cada estátua, mande os dragões certos e desmonte tudo bloco por bloco. |
+| Promotional Text | Uma coroa, um castelo, um baú do tesouro: tudo feito de blocos coloridos. Gire cada estátua, mande os dragões certos e desmonte tudo bloco por bloco. |
 
 **Description**
 
@@ -280,7 +280,7 @@ Como jogar
 • Em algumas fases, três dragões da mesma cor viram um dragão grande e liberam dois poleiros.
 
 O que tem no jogo
-• 100 estátuas originais, da casinha de cogumelo e do cupcake até o castelo e o dragãozinho.
+• 116 estátuas originais, de gemas, coroas e baús do tesouro até um cupcake e um navio pirata.
 • As fases difíceis e muito difíceis escondem cores inteiras bem no fundo da estátua.
 • Ajudinhas: Chamar qualquer dragão do ninho, Embaralhar o ninho ou ganhar mais um Poleiro.
 • Jogue de novo as fases que já passou e volte todo dia para pegar o presente diário.
@@ -295,7 +295,7 @@ Grátis. Tem vídeos com recompensa opcionais: você escolhe se quer assistir.
 | Name | Dragon Loot: Puzzle a blocchi |
 | Subtitle | Gira, tocca e svuota la statua |
 | Keywords | rompicapo,3d,voxel,colori,ordinare,cubo,logica,relax,mente,trespolo,gioco |
-| Promotional Text | Un cupcake, un castello, un draghetto: tutto fatto di blocchi colorati. Gira ogni statua, manda i draghi giusti e falla sparire blocco dopo blocco. |
+| Promotional Text | Una corona, un castello, un forziere: tutto fatto di blocchi colorati. Gira ogni statua, manda i draghi giusti e falla sparire blocco dopo blocco. |
 
 **Description**
 
@@ -310,7 +310,7 @@ Come si gioca
 • In alcuni livelli, tre draghi dello stesso colore si uniscono in un drago grande e liberano due trespoli.
 
 Cosa troverai
-• 100 statue originali, dalla casetta fungo al cupcake fino al castello e al draghetto.
+• 116 statue originali, da gemme, corone e forzieri fino a un cupcake e una nave pirata.
 • I livelli difficili e molto difficili nascondono interi colori nel cuore della statua.
 • Aiuti utili: Chiama qualsiasi drago dal nido, Mescola il nido o aggiungi un Trespolo.
 • Rigioca quando vuoi i livelli superati e passa ogni giorno per il regalo del giorno.
@@ -325,7 +325,7 @@ Gratis. Contiene video con premio facoltativi: scegli tu se guardarli.
 | Name | Dragon Loot: Блочные статуи |
 | Subtitle | Крути, жми и разбирай |
 | Keywords | головоломка,пазл,3d,воксели,цвета,сортировка,кубики,логика,релакс,мозг,жёрдочка |
-| Promotional Text | Капкейк, замок, маленький дракон — всё из разноцветных кубиков. Крути статую, отправляй нужных драконов и сдувай её кубик за кубиком. |
+| Promotional Text | Корона, замок, сундук с сокровищами — всё из разноцветных кубиков. Крути статую, отправляй нужных драконов и сдувай её кубик за кубиком. |
 
 **Description**
 
@@ -340,7 +340,7 @@ Gratis. Contiene video con premio facoltativi: scegli tu se guardarli.
 • На некоторых уровнях три дракона одного цвета сливаются в большого и освобождают две жёрдочки.
 
 Что внутри
-• 100 оригинальных статуй — от грибного домика и капкейка до замка и маленького дракона.
+• 116 оригинальных статуй — от самоцветов, корон и сундуков с сокровищами до капкейка и пиратского корабля.
 • На сложных и очень сложных уровнях целые цвета спрятаны глубоко внутри статуи.
 • Полезные бонусы: «Позвать» любого дракона из гнезда, «Перемешать» гнездо или «Жёрдочка +1».
 • Пройденные уровни можно переиграть, а каждый день ждёт подарок дня.
@@ -355,7 +355,7 @@ Gratis. Contiene video con premio facoltativi: scegli tu se guardarli.
 | Name | Dragon Loot: Blok Bulmaca |
 | Subtitle | Çevir, dokun, heykeli temizle |
 | Keywords | zeka,3d,voksel,renk,eşleştir,ayır,küp,rahatla,mantık,tünek,oyun |
-| Promotional Text | Bir kek, bir şato, minik bir ejderha; hepsi renkli bloklardan. Her heykeli çevir, doğru ejderhaları gönder ve blok blok yok et. |
+| Promotional Text | Bir taç, bir şato, bir hazine sandığı; hepsi renkli bloklardan. Her heykeli çevir, doğru ejderhaları gönder ve blok blok yok et. |
 
 **Description**
 
@@ -370,7 +370,7 @@ Nasıl oynanır
 • Bazı seviyelerde aynı renkten üç ejderha birleşip büyük bir ejderhaya dönüşür ve iki tüneği boşaltır.
 
 Neler var
-• Mantar evden keke, şatodan minik ejderhaya 100 özgün heykel.
+• Mücevherden taca, hazine sandığından keke ve korsan gemisine 116 özgün heykel.
 • Zor ve çok zor seviyeler, bütün bir rengi heykelin en derinine saklar.
 • Yardımcılar: Yuvadan istediğin ejderhayı Çağır, yuvayı Karıştır ya da bir Tünek daha ekle.
 • Geçtiğin seviyeleri istediğin zaman yeniden oyna, her gün günlük hediyeni al.
@@ -403,15 +403,15 @@ Neler var
 
 | 语言 | 简短说明 |
 |---|---|
-| en | Turn colorful block statues and send dragons to puff them away. 100 levels. |
-| zh_CN | 转动方块雕像，派同色小龙一块块喷光它。100 座雕像，越往里藏得越深。 |
-| zh_TW | 轉動方塊雕像，派同色小龍一塊塊噴光它。100 座雕像，越往裡藏得越深。 |
-| ja | ブロックの像をまわして、同じ色のドラゴンで消していこう！全100ステージ。 |
-| ko | 블록 조각상을 돌리고 같은 색 드래곤으로 하나씩 없애요. 100개 레벨! |
-| de | Dreh bunte Klötzchen-Statuen und lass Drachen sie wegpusten. 100 Level. |
-| fr | Tourne des statues de blocs et envoie des dragons les souffler. 100 niveaux. |
-| es | Gira estatuas de bloques y envía dragones a soplarlas. 100 niveles. |
-| pt | Gire estátuas de blocos e mande dragões soprarem tudo. 100 fases. |
-| it | Gira statue di blocchi e manda i draghi a soffiarle via. 100 livelli. |
-| ru | Крути статуи из кубиков и отправляй драконов сдувать их. 100 уровней. |
-| tr | Blok heykelleri çevir, ejderhaları gönder, hepsini üflet. 100 seviye. |
+| en | Turn colorful block statues and send dragons to puff them away. 116 levels. |
+| zh_CN | 转动方块雕像，派同色小龙一块块喷光它。116 座雕像，越往里藏得越深。 |
+| zh_TW | 轉動方塊雕像，派同色小龍一塊塊噴光它。116 座雕像，越往裡藏得越深。 |
+| ja | ブロックの像をまわして、同じ色のドラゴンで消していこう！全116ステージ。 |
+| ko | 블록 조각상을 돌리고 같은 색 드래곤으로 하나씩 없애요. 116개 레벨! |
+| de | Dreh bunte Klötzchen-Statuen und lass Drachen sie wegpusten. 116 Level. |
+| fr | Tourne des statues de blocs et envoie des dragons les souffler. 116 niveaux. |
+| es | Gira estatuas de bloques y envía dragones a soplarlas. 116 niveles. |
+| pt | Gire estátuas de blocos e mande dragões soprarem tudo. 116 fases. |
+| it | Gira statue di blocchi e manda i draghi a soffiarle via. 116 livelli. |
+| ru | Крути статуи из кубиков и отправляй драконов сдувать их. 116 уровней. |
+| tr | Blok heykelleri çevir, ejderhaları gönder, hepsini üflet. 116 seviye. |

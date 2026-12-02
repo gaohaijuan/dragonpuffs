@@ -71,9 +71,10 @@ export function signInPopup(changed: () => void): void {
     const cell = slice(p.body, today_ ? 'kit/cell_gold' : 'a/shop_card', w, 180, `day${i}`);
     // 上排 4 格；下排 3 格，第 7 天占两格宽。两排上下留的空一样
     at(cell, big ? 152 : row === 0 ? (col - 1.5) * 152 : -228 + col * 152, (row === 0 ? 185 : -11) + dy);
-    const dayPill = plate(cell, 'a/tab_inactive', Math.min(w - 20, 130), 42, 'dayPill');
+    // 今天能领的那格：顶牌换成红色「今天」（复测 1.3.9：只靠金色底认不出今天是哪格）
+    const dayPill = plate(cell, today_ ? 'a/btn_red' : 'a/tab_inactive', Math.min(w - 20, 130), 42, 'dayPill');
     at(dayPill, 0, 62);
-    const lbl = text(dayPill, tr('UI_SIGNIN_DAY', i + 1), 24);
+    const lbl = text(dayPill, today_ ? tr('UI_SIGNIN_TODAY') : tr('UI_SIGNIN_DAY', i + 1), 24);
     at(lbl.node, 0, 3);
     fit(lbl, Math.min(w - 20, 130) - 20, 24, 18);
     const [icon, amount] = dayIcon(d);

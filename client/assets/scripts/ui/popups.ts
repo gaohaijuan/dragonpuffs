@@ -344,9 +344,9 @@ export function confirmLeave(onLeave: () => void): void {
   const line = text(p.body, tr('H_LEAVE_LINE'), 32);
   at(line.node, 0, 30);
   const keep = button(p.body, { color: 'green', w: 480, h: 112, label: tr('H_KEEP_PLAYING'), fontSize: 44, onTap: () => p.close() });
-  at(keep.node, 0, -100);
+  at(keep.node, 0, -106);
   const leave = button(p.body, { color: 'blue', w: 400, h: 92, label: tr('H_LEAVE'), fontSize: 38, onTap: () => (p.close(), onLeave()) });
-  at(leave.node, 0, -222);
+  at(leave.node, 0, -238);
 }
 
 // ---------------------------------------------------------------- 年龄题

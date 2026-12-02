@@ -26,7 +26,7 @@ import { adNow, now, today } from '../services/clock';
 import { clearRun, clearRunLater, pendingRun } from '../services/run';
 import { gameplay } from '../ui/gameHost';
 import { tr } from '../ui/i18n';
-import { COLOR, at, box, button, fit, hex, img, plate, progressBar, rounded, text } from '../ui/kit';
+import { COLOR, at, box, button, fit, hex, img, keyButton, plate, progressBar, rounded, text } from '../ui/kit';
 import { levelKind, potsOf } from '../ui/levelKind';
 import { fadeTo } from '../ui/motion';
 import * as fx from '../ui/fx';
@@ -336,7 +336,8 @@ function slotPopup(g: PlayPage, id: string): void {
     g.refreshSkills();
     useSkill(g, id);
   };
-  let y = -40;
+  // 复测 1.3.9：两键整体再下移 30（定稿两键中心约在屏高 55%、64%）
+  let y = -70;
   if (hasAds) {
     const ad = button(p.body, {
       color: 'yellow',
@@ -766,7 +767,7 @@ function revivePopup(g: PlayPage): void {
   at(give.node, 0, y - 46);
 }
 
-/** 复活页的示意：四格栖位坐满小龙（正面图），第五格是新腾出来的空位、绿光呼吸 */
+/** 复活页的示意：四格栖位坐满小龙（正面图），第五格是新腾出来的空位：浅绿巢 + 绿色「+」、绿光呼吸 */
 function reviveStrip(parent: Node, y: number): void {
   const n = box('strip', parent, 520, 100);
   at(n, 0, y);
@@ -786,6 +787,10 @@ function reviveStrip(parent: Node, y: number): void {
       glow.setSiblingIndex(0);
       fx.breathe(glow, 0.12, 1);
       fx.breathe(pad, 0.06, 1);
+      // 复测 1.3.9：末格巢沿和前四格同色，缩小了看不出是新加的位置 → 巢染浅绿 + 中间一颗绿色「+」键
+      (pad.getComponent(Sprite) as Sprite).color = new Color(170, 255, 190, 255);
+      const plus = keyButton(n, 'green', 'kit/ic_plus', 54, null, 0.56);
+      at(plus, x, 8);
     }
   }
 }
@@ -869,7 +874,7 @@ function failPopup(g: PlayPage): void {
       ui.go(g.arg.daily ? 'daily' : 'home');
     },
   });
-  at(home.node, 0, -322);
+  at(home.node, 0, -346);
 }
 
 // ---------------------------------------------------------------- 过关
