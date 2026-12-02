@@ -98,7 +98,7 @@ function lockView(parent: Node, feature: string): void {
   text(pill, tr('H_UNLOCKS_AT', Features.unlockLevel(eco, feature)), 48).node.setPosition(40, 4, 0);
   const items = lockPrizes(feature);
   if (items.length) {
-    const panelY = artY - 450;
+    const panelY = artY - 500;
     // 深紫果冻面板 + 紫色标题牌，每样奖励一张小卡、数量写在浅紫牌上（效果图 ui_page_feature_lock）
     const cw = 230;
     const pw = Math.max(420, items.length * (cw + 20) + 40);

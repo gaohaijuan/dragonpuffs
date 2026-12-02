@@ -8,11 +8,22 @@ import { Screen } from './screen';
 
 type Table = Record<string, Record<string, string>>;
 
-const BAR_W = 520;
-const BAR_H = 36;
-const GREEN = new Color(76, 196, 62, 255);
-const TRACK = new Color(60, 32, 10, 150);
-const INK = new Color(91, 52, 22, 255);
+// 加载页在主题表读到之前就出来，颜色只能写在这里：和 assets/boot/bg.jpg 配（喷喷小龙：紫色云海，效果图 ui_page_loading）。
+// 新游戏换了启动背景就改这几个色
+const BAR_W = 560;
+const BAR_H = 60;
+/** 背景图读到之前的底色：取启动背景的主色，免得先闪一下别的颜色 */
+const FILL = new Color(150, 128, 226, 255);
+/** 进度条：深紫槽 + 浅紫边，金色果冻芯 + 上半截亮光 */
+const TRACK = new Color(52, 30, 140, 235);
+const TRACK_RIM = new Color(150, 120, 255, 255);
+const GOLD = new Color(255, 190, 30, 255);
+const GOLD_HI = new Color(255, 226, 120, 255);
+const INK = new Color(58, 28, 130, 255);
+/** 重试键：绿色果冻（效果图 ui_page_loading_retry） */
+const GREEN = new Color(70, 200, 40, 255);
+const GREEN_HI = new Color(150, 240, 110, 255);
+const GREEN_RIM = new Color(30, 120, 20, 255);
 const WHITE = Color.WHITE;
 /** 小提示几秒换一条 */
 const TIP_SECONDS = 3;
@@ -77,9 +88,9 @@ export class LoadingView {
   constructor(canvas: Node) {
     const root = node('loading', canvas, Screen.W, Screen.H);
     this.root = root;
-    // 底色先用蓝色，背景图读到再铺上
+    // 底色先用启动背景的主色，背景图读到再铺上
     const g0 = node('fill', root).addComponent(Graphics);
-    g0.fillColor = new Color(230, 160, 60, 255);
+    g0.fillColor = FILL;
     g0.rect(-Screen.W / 2, -Screen.H / 2, Screen.W, Screen.H);
     g0.fill();
 
@@ -90,7 +101,7 @@ export class LoadingView {
     this.barNode = node('bar', root, BAR_W, BAR_H);
     this.barNode.setPosition(0, midY - 400, 0);
     this.bar = this.barNode.addComponent(Graphics);
-    this.pct = label(this.barNode, '0%', 26, WHITE, INK);
+    this.pct = label(this.barNode, '0%', 34, WHITE, INK);
 
     this.tip = label(root, '', 30, WHITE, INK);
     this.tip.node.setPosition(0, midY - 470, 0);
@@ -192,11 +203,13 @@ export class LoadingView {
     f.setPosition(0, this.barNode.position.y, 0);
     this.fail = f;
     label(f, this.t('BOOT_FAIL'), 32, WHITE, INK).node.setPosition(0, 40, 0);
-    const btn = node('retry', f, 260, 96);
-    btn.setPosition(0, -60, 0);
+    const btn = node('retry', f, 380, 120);
+    btn.setPosition(0, -80, 0);
     const g = btn.addComponent(Graphics);
-    roundRect(g, -130, -48, 260, 96, GREEN);
-    label(btn, this.t('BOOT_RETRY'), 40, WHITE, new Color(30, 110, 30, 255));
+    roundRect(g, -190, -66, 380, 126, GREEN_RIM);
+    roundRect(g, -186, -56, 372, 112, GREEN);
+    roundRect(g, -150, 8, 300, 36, GREEN_HI);
+    label(btn, this.t('BOOT_RETRY'), 52, WHITE, GREEN_RIM);
     btn.on(Node.EventType.TOUCH_END, () => {
       this.hideFail();
       retry();
@@ -248,9 +261,17 @@ export class LoadingView {
   private drawBar(): void {
     const g = this.bar;
     g.clear();
+    const r = 5;
+    roundRect(g, -BAR_W / 2 - r, -BAR_H / 2 - r, BAR_W + r * 2, BAR_H + r * 2, TRACK_RIM);
     roundRect(g, -BAR_W / 2, -BAR_H / 2, BAR_W, BAR_H, TRACK);
-    const w = Math.max(BAR_H, BAR_W * this.shown);
-    if (this.shown > 0) roundRect(g, -BAR_W / 2, -BAR_H / 2, w, BAR_H, GREEN);
+    const in_ = 6;
+    const ih = BAR_H - in_ * 2;
+    const w = Math.max(ih, (BAR_W - in_ * 2) * this.shown);
+    if (this.shown > 0) {
+      roundRect(g, -BAR_W / 2 + in_, -BAR_H / 2 + in_, w, ih, GOLD);
+      // 上半截一道亮光（果冻感）
+      roundRect(g, -BAR_W / 2 + in_ + ih * 0.25, in_ * 0.2, Math.max(0, w - ih * 0.5), ih * 0.3, GOLD_HI);
+    }
     this.pct.string = `${Math.floor(this.shown * 100)}%`;
   }
 

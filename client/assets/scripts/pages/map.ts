@@ -70,7 +70,8 @@ export class MapPage extends Page {
 
   /** 一张章节卡（竖版）：整张局内背景当画面，上面章节名牌，下面一条关卡范围 + 进度 */
   private card(parent: Node, i: number, id: string, from: number, to: number, level: number, open: boolean, current: boolean): Node {
-    const n = slice(parent, 'kit/panel_blue', CARD_W, CARD_H, `sea${i}`);
+    // 紫色果冻卡框（效果图 ui_page_chapters）
+    const n = slice(parent, 'a/shop_card', CARD_W, CARD_H, `sea${i}`);
     // 画面：局内背景是 2:3 的竖图，四边留出卡的边
     const pw = CARD_W - 22;
     const ph = CARD_H - 30;

@@ -6,10 +6,10 @@ import { director } from 'cc';
 import { App } from '../services/app';
 import { ui } from '../ui/shell';
 import { closeAllPopups, popupCount } from '../ui/popup';
-import { agePopup, confirmLeave, giftPopup, helpPopup, languagePopup, livesPopup, needCoins, oddsPopup, privacyPopup, settingsPopup, switchLanguage } from '../ui/popups';
+import { agePopup, confirmLeave, giftPopup, rewardPopup, helpPopup, languagePopup, livesPopup, needCoins, oddsPopup, privacyPopup, settingsPopup, switchLanguage } from '../ui/popups';
 import { speedPopup } from '../ui/speedKey';
 import { signInPopup } from '../pages/signin';
-import { profilePopup } from '../pages/profile';
+import { avatarPicker, profilePopup } from '../pages/profile';
 import type { PlayPage } from '../pages/play';
 import * as Flow from '../pages/flow';
 import * as Store from '../services/store';
@@ -38,6 +38,13 @@ const POPUPS: Record<string, () => void> = {
   tipAmmo: () => Flow.qaPopups.tip('TIP_VOX_AMMO'),
   tipMerge: () => Flow.qaPopups.tip('TIP_VOX_MERGE'),
   speed: () => speedPopup(() => undefined),
+  avatar: () => avatarPicker(),
+  // 奖励弹窗（签到、宝箱开出来的那种）：金币 + 三样道具，带「看广告翻倍」
+  reward: () =>
+    void rewardPopup(
+      [{ icon: 'icon/coin', amount: '100' }, ...App.config.eco.skills.order.map((id) => ({ icon: `icon/skill_${id}`, amount: '×1' }))],
+      { double: { label: 'x2', onTap: () => undefined } },
+    ),
   // 功能解锁引导（主页上才有入口可指）
   unlock: () => (ui.page('home') as unknown as { unlockGuide(f: string[]): void }).unlockGuide(['signin']),
   // 局内才有：加栖位、道具补购

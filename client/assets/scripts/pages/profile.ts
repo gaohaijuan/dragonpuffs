@@ -75,7 +75,7 @@ export function profilePopup(): void {
 }
 
 /** 选头像：已拥有的收藏生物网格 + 第一格「默认」 */
-function avatarPicker(): void {
+export function avatarPicker(): void {
   const s = App.save.data;
   const owned = App.config.cards.filter((sp) => (s.cards[sp.id] ?? 0) > 0);
   const h = 900;
