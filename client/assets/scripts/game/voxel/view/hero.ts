@@ -92,7 +92,8 @@ export function sceneHero(parent: Node, w: number, h: number, art: string): Node
   opacity(halo).opacity = 120;
   const size = peek(art)?.originalSize;
   const ratio = size && size.height > 0 ? size.width / size.height : 1;
-  const pw = Math.min(w, h * ratio);
+  // 照定稿：这幅画几乎占满屏宽，上下可以稍微伸出主视觉区一点（上面是 logo 下沿的空、下面是章节条上面的空）
+  const pw = Math.min(w * 1.06, h * ratio * 1.18);
   const pic = img(root, art, pw, pw / ratio, 'pic');
   fx.popIn(pic, 0.05, 0.45);
   fx.delay(pic, 0.6, () => fx.bob(pic, 8, 3.4, 0));
