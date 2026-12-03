@@ -17,9 +17,13 @@
       "minAmmo": 8,
       "pass": 0.99,
       "deal": 0,
-      "cap": 60,
+      "cap": 100,
       "dragons": 6,
-      "bury": 0
+      "bury": 0,
+      "view": [
+        2,
+        9
+      ]
     },
     {
       "id": 2,
