@@ -156,11 +156,11 @@ export function projectPoint(x: number, y: number, z: number, yaw: number, pitch
 }
 
 /** 一个朝向的面在当前视角下的亮度（0–1，sRGB 感觉上的亮度）：环境光 + 漫反射，光从左上前方来（跟着相机，不跟着模型转）；背对相机返回 -1（整组不画） */
-export function faceLight(dir: number, yaw: number, pitch: number, light: readonly [number, number, number], ambient: number, diffuse: number): number {
+export function faceLight(dir: number, yaw: number, pitch: number, light: readonly [number, number, number], ambient: number, diffuse: number, cap = 1): number {
   const [nx, ny, nz] = DIRS[dir];
   const n = projectPoint(nx, ny, nz, yaw, pitch);
   if (n.z <= 0.02) return -1;
   const len = Math.hypot(light[0], light[1], light[2]) || 1;
   const d = (n.x * light[0] + n.y * light[1] + n.z * light[2]) / len;
-  return Math.min(1, ambient + diffuse * Math.max(0, d));
+  return Math.min(cap, ambient + diffuse * Math.max(0, d));
 }

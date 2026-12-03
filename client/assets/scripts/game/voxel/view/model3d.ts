@@ -25,6 +25,10 @@ export interface ModelLook {
   /** 糖果块（用户 2026-12-03：要首页宝箱那种一颗颗发亮的方块）：左上一团柔光高光的强度（0 = 没有）、四边一圈暗缝宽（占边长，0 = 没有） */
   gloss?: number;
   seam?: number;
+  /** 每个面从上往下的渐变（上亮下暗的幅度，0 = 没有；首页宝箱每颗方块都是这样） */
+  grad?: number;
+  /** 受光面最亮能到原色的几倍（> 1 时顶面会泛亮，像首页宝箱；默认 1） */
+  maxLight?: number;
 }
 
 export const DEFAULT_LOOK: ModelLook = {
@@ -79,6 +83,9 @@ function faceTexture(look: ModelLook): Texture2D {
         const r = Math.sqrt(dx * dx + dy * dy) / 0.26;
         if (r < 1) v += g * (1 - r * r);
       }
+      // 上亮下暗的渐变
+      const gr = look.grad ?? 0;
+      if (gr > 0) v *= 1 + gr * (0.5 - (y + 0.5) / s);
       // 四边一圈暗缝：每颗方块分得开
       const sw = (look.seam ?? 0) * s;
       if (sw > 0) {
@@ -195,7 +202,7 @@ export class VoxelModel {
     const L = this.look;
     for (let d = 0; d < this.faces.length; d++) {
       const f = this.faces[d];
-      const v = faceLight(d, yawDeg * RAD, pitchDeg * RAD, L.light, L.ambient, L.diffuse);
+      const v = faceLight(d, yawDeg * RAD, pitchDeg * RAD, L.light, L.ambient, L.diffuse, L.maxLight ?? 1);
       this.show(f, v >= 0 && f.data.indexCount > 0);
       if (v < 0 || Math.abs(v - f.light) < 0.002) continue;
       f.light = v;
