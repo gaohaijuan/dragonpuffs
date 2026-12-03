@@ -2,7 +2,7 @@
 //   点备选区每列最前面的小龙 → 飞上栖位 → 每隔 fire 秒朝「当前看得见的同色方块」喷一口；拖动雕像换角度；
 //   数字喷到 0 飞走腾位；三条同色合成一条；方块打光过关，栖位停满又谁都打不到就卡住。
 // 规则全在 rules/（瞬间完成），这里只按事件播动画：规则那边方块当场就没了，画面上等光球飞到才没（model3d 自己留一份格子）。
-import { Color, EventTouch, Label, Node, Tween, UITransform, Vec3, tween } from 'cc';
+import { Color, EventTouch, Label, Node, Texture2D, Tween, UITransform, Vec3, tween } from 'cc';
 import type { BotSkill, GameEvent, RoundResult, RoundStatus } from '../../../core/gameplay';
 import * as E from '../../../core/fx/easing';
 import { feedback, haptic, sound } from '../../../ui/feedback';
@@ -11,6 +11,7 @@ import type { GameHost, GameView, GoalView } from '../../../ui/gameHost';
 import { at, box, img, onTap, opacity, plate, rounded, text } from '../../../ui/kit';
 import { tr } from '../../../ui/i18n';
 import { jiggle, land } from '../../../ui/motion';
+import { peek } from '../../../ui/res';
 import { getTheme } from '../../../ui/theme';
 import { chooseDeploy } from '../rules/bot';
 import { PIECE_COLORS } from '../rules/level';
@@ -36,7 +37,7 @@ import {
   type VoxelState,
 } from '../rules/types';
 import { collectBack, fingerAt, flyAway, hatchShell, landDust, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
-import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
+import { DEFAULT_LOOK, VoxelModel, type ModelLook, type ModelTiles } from './model3d';
 import { UnitSprite, setBackArt, unitFrame, type EggLook, type Mood } from './unit';
 import { bayPad, paintPad, type PadState } from './stage';
 
@@ -66,6 +67,22 @@ interface Snap {
 const PITCH_MAX_DEG = PITCH_MIN_DEG + (PITCH_STEPS - 1) * STEP_DEG;
 
 /** 第 i 种方块颜色（主题表 pieces；主题表不够 12 种时用规则层的默认色） */
+/** 宝石块图集的图（ui/game/，进关前那一批里读好；首页的雕像自己先读） */
+export const GEM_BLOCKS = 'game/gem_blocks';
+
+/** 这一关雕像用的宝石块材质：图集 + 哪些颜色画成镶嵌宝石（关卡的 gems）。图集没读到返回 null（退回程序画的面） */
+export function blockTiles(lv: { gems?: string }): ModelTiles | null {
+  const tex = peek(GEM_BLOCKS)?.texture;
+  if (!(tex instanceof Texture2D)) return null;
+  const gems = new Uint8Array(COLOR_CHARS.length);
+  const marks = lv.gems ?? '';
+  for (let k = 0; k < marks.length; k++) {
+    const i = COLOR_CHARS.indexOf(marks[k]);
+    if (i >= 0) gems[i] = 1;
+  }
+  return { tex, gems };
+}
+
 export function pieceRgb(i: number): number {
   const list = getTheme().pieces;
   const hex = list[i] ?? PIECE_COLORS[i % PIECE_COLORS.length];
@@ -179,7 +196,7 @@ export class VoxelField implements GameView {
     for (let i = 0; i < COLOR_CHARS.length; i++) colors.push(pieceRgb(i));
     const extra: Partial<ModelLook> = typeof this.T.look === 'object' && this.T.look !== null ? (this.T.look as Partial<ModelLook>) : {};
     const look = { ...DEFAULT_LOOK, ...extra };
-    this.model = new VoxelModel(this.node, g, colors, cell, look);
+    this.model = new VoxelModel(this.node, g, colors, cell, look, blockTiles(this.level));
     at(this.model.node, a.x, this.modelY);
     this.model.setView(this.yawF, this.pitchF);
 

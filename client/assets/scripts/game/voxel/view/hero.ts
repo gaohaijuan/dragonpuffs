@@ -6,11 +6,11 @@ import { App } from '../../../services/app';
 import * as fx from '../../../ui/fx';
 import { at, box, img, onTap, opacity } from '../../../ui/kit';
 import { dragon } from './dragon';
-import { hasFrame } from '../../../ui/res';
+import { frameAsync, hasFrame } from '../../../ui/res';
 import { gridOf } from '../rules/rules';
 import { COLOR_CHARS, type VoxelLevel } from '../rules/types';
-import { pieceRgb } from './field';
-import { VoxelModel } from './model3d';
+import { GEM_BLOCKS, blockTiles, pieceRgb } from './field';
+import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
 import { unitFrame } from './unit';
 
 /** 转一圈多少秒、往下看多少度 */
@@ -40,7 +40,9 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
     model = null;
   });
   const cfg = App.config;
-  void cfg.loadLevel(Meta.levelFile(levelId, cfg.levelCount)).then((lv) => {
+  // 雕像的材质和局内同一套：宝石块图集 + tuning.json 的 look（原来这里用默认质感，和局内不是一个样）
+  const ready = Promise.all([cfg.loadLevel(Meta.levelFile(levelId, cfg.levelCount)), frameAsync(GEM_BLOCKS).catch(() => null)]);
+  void ready.then(([lv]) => {
     if (!root.isValid) return;
     const level = lv as VoxelLevel;
     const grid = gridOf(level);
@@ -57,7 +59,7 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
     (shadow.getComponent(Sprite) as Sprite).color = new Color(0, 0, 0, 255);
     opacity(shadow).opacity = 150;
     at(shadow, 0, -foot + cell * 0.2);
-    model = new VoxelModel(root, grid, colors, cell);
+    model = new VoxelModel(root, grid, colors, cell, { ...DEFAULT_LOOK, ...((cfg.tuning.look ?? {}) as Partial<ModelLook>) }, blockTiles(level));
     const m = model;
     m.setView(-30, PITCH);
     m.node.setScale(0.6, 0.6, 1);

@@ -12,6 +12,8 @@ export interface ModelSpec {
   name: string;
   size: [number, number, number];
   layers: string[][];
+  /** 画成镶嵌宝石的颜色（颜色字符连写；只管显示） */
+  gems?: string;
 }
 
 /** 第 1 关「蘑菇屋」：红伞盖带白点、白伞柄，伞盖里藏着一团金黄的芯 */
@@ -52,8 +54,8 @@ function hash(x: number, y: number, z: number, n: number): number {
   return ((h ^ (h >>> 15)) >>> 0) % n;
 }
 
-function spec(name: string, m: Canvas3): ModelSpec {
-  return { name, size: [m.sx, m.sy, m.sz], layers: m.layers() };
+function spec(name: string, m: Canvas3, gems?: string): ModelSpec {
+  return gems ? { name, size: [m.sx, m.sy, m.sz], layers: m.layers(), gems } : { name, size: [m.sx, m.sy, m.sz], layers: m.layers() };
 }
 
 /** 2「苹果」：红苹果，背面咬了一口露出果肉（转过去才看得见），棕柄绿叶 */
@@ -69,54 +71,43 @@ function apple(): ModelSpec {
 
 /**
  * 第 1 关「宝箱」：照首页 A 版浮岛上那只宝箱做（用户 2026-12-03：关卡从平面图吹出来的太扁、看不出是什么；
- * 要首页宝箱那种质感，上面的装饰也要有）。紫箱身外面再包一层装饰，**装饰都比箱身凸出一格**（首页宝箱的层次就在这）：
- * 两道 2 格宽的金竖箍从正面绕过顶面到背面、一圈金横箍（箱盖接缝）、八个角包青色角片、箍带上镶红宝石、
- * 正面金锁扣再凸一格、中间一颗红宝石；箱身里面一层金币（橙，藏色，「打穿外壳露出芯」），再往里是空的。
+ * 要首页宝箱那种质感，上面的装饰也要有）。紫箱身 13 × 9 × 7，装饰都比箱身凸出一格（首页宝箱的层次就在这）：
+ * 两道 2 格宽的金竖箍从正面绕过顶面到背面、腰上一圈金横箍、八个角各一颗 2×2×2 的青色角块（往外凸一格）、
+ * 正面横箍上两颗红宝石、中间 3×3 的金锁扣再凸一格、锁扣正中一颗红宝石；红色在这一关画成镶嵌宝石（gems）。
+ * 箱身里面一层金币（橙，藏色，「打穿外壳露出芯」），再往里是空的。
  */
 function chestBox(): ModelSpec {
-  const X = 13, Y = 10, Z = 10; // 箱身 x 1..11、y 0..8、z 1..8；外面一层（x 0 / 12、z 0 / 9、y 9）只放装饰；锁扣的宝石在 z = Z
-  const m = new Canvas3(X, Y, Z + 1);
-  const bx0 = 1, bx1 = X - 2, by1 = Y - 2, bz0 = 1, bz1 = Z - 2;
+  // 箱身 x 1..13、y 0..8、z 1..7；外面一层（x 0 / 14、z 0 / 8、y 9）只放装饰；锁扣在 z 8..9
+  const X = 15, Y = 10, Z = 10;
+  const m = new Canvas3(X, Y, Z);
+  const bx0 = 1, bx1 = 13, by1 = 8, bz0 = 1, bz1 = 7;
   box(m, bx0, 0, bz0, bx1, by1, bz1, '4');
-  // 箱盖前后两条棱削掉，成弧顶
-  box(m, bx0, by1, bz0, bx1, by1, bz0, '.');
-  box(m, bx0, by1, bz1, bx1, by1, bz1, '.');
   m.core('5');
   box(m, bx0 + 2, 2, bz0 + 2, bx1 - 2, by1 - 2, bz1 - 2, '.');
-  const isBody = (x: number, y: number, z: number) => x >= 0 && y >= 0 && z >= 0 && x < X && y < Y && z <= Z && m.get(x, y, z) !== '.';
-  const band = (x: number) => x === 3 || x === 4 || x === X - 5 || x === X - 4;
-  const nearX = (x: number) => x <= bx0 + 1 || x >= bx1 - 1;
-  const nearZ = (z: number) => z <= bz0 + 1 || z >= bz1 - 1;
-  const nearY = (y: number) => y <= 1 || y >= by1 - 1;
-  const deco: [number, number, number, string][] = [];
-  for (let y = 0; y < Y; y++)
-    for (let z = 0; z < Z; z++)
-      for (let x = 0; x < X; x++) {
-        if (m.get(x, y, z) !== '.') continue;
-        let c: string | null = null;
-        const front = z === bz1 + 1 && isBody(x, y, z - 1);
-        const back = z === bz0 - 1 && isBody(x, y, z + 1);
-        const side = (x === bx0 - 1 && isBody(x + 1, y, z)) || (x === bx1 + 1 && isBody(x - 1, y, z));
-        const top = y === by1 + 1 && isBody(x, y - 1, z);
-        if (front || back) {
-          if (nearX(x) && nearY(y)) c = '7';
-          else if (band(x)) c = front && y === 2 ? '0' : '2';
-          else if (y === 5) c = '2';
-        } else if (side) {
-          if (nearZ(z) && nearY(y)) c = '7';
-          else if (y === 5) c = '2';
-        } else if (top) {
-          if (nearX(x) && nearZ(z)) c = '7';
-          else if (band(x)) c = z === Math.floor((bz0 + bz1) / 2) ? '0' : '2';
-        }
-        if (c) deco.push([x, y, z, c]);
-      }
-  for (const [x, y, z, c] of deco) m.set(x, y, z, c);
-  // 正面锁扣：在横箍上再凸一格，中间一颗红宝石
-  box(m, 5, 4, bz1 + 1, X - 6, 6, bz1 + 1, '2');
-  box(m, 5, 4, bz1 + 2, X - 6, 6, bz1 + 2, '2');
-  m.set(6, 5, bz1 + 2, '0');
-  return spec('宝箱 Treasure Chest', m);
+  const BELT = 5;
+  // 金竖箍：正面 → 顶面 → 背面
+  for (const x of [4, 5, 9, 10]) {
+    box(m, x, 0, bz1 + 1, x, by1 + 1, bz1 + 1, '2');
+    box(m, x, by1 + 1, bz0 - 1, x, by1 + 1, bz1 + 1, '2');
+    box(m, x, 0, bz0 - 1, x, by1 + 1, bz0 - 1, '2');
+  }
+  // 金横箍：绕四面一圈
+  box(m, bx0 - 1, BELT, bz0 - 1, bx1 + 1, BELT, bz0 - 1, '2');
+  box(m, bx0 - 1, BELT, bz1 + 1, bx1 + 1, BELT, bz1 + 1, '2');
+  box(m, bx0 - 1, BELT, bz0 - 1, bx0 - 1, BELT, bz1 + 1, '2');
+  box(m, bx1 + 1, BELT, bz0 - 1, bx1 + 1, BELT, bz1 + 1, '2');
+  // 八个角的青色角块：2×2×2，朝外各凸一格（底下四个贴地，不往下凸）
+  for (const x of [bx0 - 1, bx1])
+    for (const z of [bz0 - 1, bz1]) {
+      box(m, x, 0, z, x + 1, 1, z + 1, '7');
+      box(m, x, by1, z, x + 1, by1 + 1, z + 1, '7');
+    }
+  // 正面横箍上的红宝石（竖箍和角之间）、锁扣
+  m.set(2, BELT, bz1 + 1, '0');
+  m.set(12, BELT, bz1 + 1, '0');
+  box(m, 6, BELT - 1, bz1 + 1, 8, BELT + 1, bz1 + 2, '2');
+  m.set(7, BELT, bz1 + 2, '0');
+  return spec('宝箱 Treasure Chest', m, '0');
 }
 
 /** 3「小黄鸭」：黄身子、橙嘴、黑眼睛 */

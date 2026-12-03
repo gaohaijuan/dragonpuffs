@@ -9,6 +9,8 @@ import sharp from 'sharp';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const RES = join(ROOT, 'assets/resources');
 const DIRS = ['ui/kit', 'ui/icon', 'ui/game', 'ui/bg', 'card', 'ui/decor', 'ui/a'];
+/** 保持真彩的图：宝石块图集（12 色 × 4 组渐变贴图挤在一张里，压成 256 色会出色带；docs/11「方块质感」） */
+const KEEP = new Set(['ui/game/gem_blocks.png']);
 /** 目录里的 PNG（ui/decor 按空间分了子目录，往下找） */
 function pngs(dir) {
   if (!existsSync(dir)) return [];
@@ -35,6 +37,7 @@ for (const d of DIRS) {
   // ui/bg 的缩略图在子目录 thumb/ 里，原来就不压（保持原样，只有 ui/decor 往下找）
   const files = d === 'ui/decor' ? pngs(join(RES, d)) : readdirSync(join(RES, d)).filter((f) => f.endsWith('.png')).map((f) => join(RES, d, f));
   for (const p of files) {
+    if (KEEP.has(p.slice(RES.length + 1).replace(/\\/g, '/'))) continue;
     const buf = readFileSync(p);
     before += buf.length;
     if (isPalette(buf)) {

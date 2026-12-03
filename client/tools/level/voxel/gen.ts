@@ -140,7 +140,7 @@ for (const row of table.levels) {
     row.cap = pick.cap;
     tuned = true;
   }
-  const { level, issues } = rules.fromParams({ ...row, cap: pick.cap, bury: pick.bury, size: model.size, layers: model.layers }, (row.id * 7919 + 13 + pick.seed * 104729) >>> 0);
+  const { level, issues } = rules.fromParams({ ...row, cap: pick.cap, bury: pick.bury, size: model.size, layers: model.layers, gems: model.gems }, (row.id * 7919 + 13 + pick.seed * 104729) >>> 0);
   for (const i of issues) console.log(`  ${i.level === 'error' ? '✗' : '!'} ${i.where}：${i.msg}`);
   if (!level) throw new Error(`第 ${row.id} 关没出出来`);
   const lv = level as VoxelLevel;

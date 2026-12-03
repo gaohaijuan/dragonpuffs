@@ -5,7 +5,7 @@
 import { Director, Material, MeshRenderer, Node, director, Texture2D, UIMeshRenderer, UITransform, Vec3, Vec4, Layers, gfx, utils } from 'cc';
 import type { Mesh, primitives } from 'cc';
 import type { Grid } from '../rules/types';
-import { DIRS, buildFaces, emptyFaceMesh, faceLight, maxQuadsOf, projectPoint, type FaceMesh } from './mesher';
+import { DIRS, buildFaces, emptyFaceMesh, faceLight, maxQuadsOf, projectPoint, type FaceMesh, type TileAtlas } from './mesher';
 
 export interface ModelLook {
   /** 光从哪来（屏幕坐标：x 右、y 上、z 朝相机），环境光、漫反射 */
@@ -43,6 +43,15 @@ export const DEFAULT_LOOK: ModelLook = {
   bevelDark: 0.8,
   faceBase: 0.9,
 };
+
+/** 宝石块图集的排法（art/briefs/blocks_gem.md 第 4 节：1024×1024，8 × 8 格，一格 128 = 112 的贴图 + 四周各 8 像素外延） */
+export const GEM_ATLAS: TileAtlas = { cols: 8, rows: 8, pad: 8 / 128 };
+
+/** 宝石块材质：图集贴图 + 哪些颜色画成镶嵌宝石（按颜色编号，1 = 是） */
+export interface ModelTiles {
+  tex: Texture2D;
+  gems?: Uint8Array | null;
+}
 
 const RAD = Math.PI / 180;
 
@@ -113,6 +122,8 @@ export class VoxelModel {
   private readonly spin: Node;
   private readonly faces: FaceNode[] = [];
   private readonly tex: Texture2D;
+  /** 贴图是不是自己建的（图集是公用的，不归自己销毁） */
+  private readonly ownTex: boolean;
   private readonly rgb: number[];
   /** 显示用的格子（自己的一份） */
   private readonly grid: Grid;
@@ -124,8 +135,9 @@ export class VoxelModel {
    * @param src 开局的格子（拷一份）
    * @param colors 调色板 0xRRGGBB
    * @param cell 一格在界面上多大（设计单位）
+   * @param tiles 宝石块图集（没读到就不给，退回程序画的面贴图）
    */
-  constructor(parent: Node, src: Grid, colors: readonly number[], private cell: number, private readonly look: ModelLook = DEFAULT_LOOK) {
+  constructor(parent: Node, src: Grid, colors: readonly number[], private cell: number, private readonly look: ModelLook = DEFAULT_LOOK, private readonly tiles: ModelTiles | null = null) {
     this.rgb = [];
     for (const c of colors) this.rgb.push(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
     this.grid = { sx: src.sx, sy: src.sy, sz: src.sz, cells: src.cells.slice() };
@@ -133,8 +145,9 @@ export class VoxelModel {
     this.tilt = this.uiNode('tilt', this.node);
     this.spin = this.uiNode('spin', this.tilt);
     this.tilt.setScale(cell, cell, cell);
-    this.tex = faceTexture(look);
-    const scale = 1 / toLinear(look.faceBase);
+    this.ownTex = !tiles;
+    this.tex = tiles ? tiles.tex : faceTexture(look);
+    const scale = tiles ? 1 : 1 / toLinear(look.faceBase);
     const maxQuads = maxQuadsOf(src);
     for (let d = 0; d < DIRS.length; d++) {
       const node = this.uiNode(`face${d}`, this.spin);
@@ -241,7 +254,7 @@ export class VoxelModel {
     this.dirty = false;
     for (let d = 0; d < this.faces.length; d++) {
       const f = this.faces[d];
-      buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, null, this.look.warm);
+      buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, null, this.look.warm, this.tiles ? GEM_ATLAS : null, this.tiles?.gems);
       const used = f.data.vertexCount;
       if (used === 0) {
         this.show(f, false);
@@ -316,7 +329,7 @@ export class VoxelModel {
    */
   destroy(): void {
     const faces = this.faces.slice();
-    const tex = this.tex;
+    const tex = this.ownTex ? this.tex : null;
     for (const f of faces) if (f.mr.isValid) f.mr.mesh = null;
     if (this.node.isValid) this.node.destroy();
     let frames = 0;
@@ -329,7 +342,7 @@ export class VoxelModel {
         f.mesh?.destroy();
         f.shared.destroy();
       }
-      tex.destroy();
+      tex?.destroy();
     };
     director.once(Director.EVENT_END_FRAME, release);
   }

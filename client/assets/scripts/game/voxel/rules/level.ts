@@ -144,6 +144,10 @@ function finish(raw: Record<string, unknown>, issues: ImportIssue[], where: stri
   if (reward && typeof reward === 'object') lv.reward = reward as { coins?: number };
   if (pass !== null) lv.pass = pass;
   if (Array.isArray(raw.solution)) lv.solution = raw.solution as number[];
+  if (typeof raw.gems === 'string' && raw.gems !== '') {
+    if (raw.gems.split('').some((ch) => !COLOR_CHARS.includes(ch))) err(`gems 只能写颜色字符：${raw.gems}`);
+    else lv.gems = raw.gems;
+  }
   const mech: string[] = [];
   // 机制名 = 说明弹窗的文案键 TIP_<名字大写>（TIP_VOX_MERGE）
   if (merge) mech.push('vox_merge');
@@ -354,6 +358,7 @@ export function levelToJson(lv: VoxelLevel): Record<string, unknown> {
   if (lv.reward) o.reward = lv.reward;
   if (lv.pass !== undefined) o.pass = lv.pass;
   if (lv.mechanics?.length) o.mechanics = lv.mechanics;
+  if (lv.gems) o.gems = lv.gems;
   if (lv.solution) o.solution = lv.solution;
   return o;
 }

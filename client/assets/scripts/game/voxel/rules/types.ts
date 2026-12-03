@@ -58,6 +58,8 @@ export interface VoxelLevel extends LevelBase {
   merge: boolean;
   /** 开局视角 [转几格, 俯仰第几格] */
   view: [number, number];
+  /** 这一关里画成「镶嵌宝石」的颜色（颜色字符连写，如 "0"）：只管显示，规则不看 */
+  gems?: string;
 }
 
 /** 射击位上的一台炮台 */

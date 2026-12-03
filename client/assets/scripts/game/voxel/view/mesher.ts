@@ -53,6 +53,16 @@ export function emptyFaceMesh(maxQuads: number): FaceMesh {
   };
 }
 
+/**
+ * 宝石块图集（art/briefs/blocks_gem.md）：cols × rows 格，一格四周留 pad（占一格的比例，防缩小时串色）。
+ * 每 2 行一组、一组里按颜色编号排：普通块、普通块顶面、镶嵌宝石、镶嵌宝石顶面
+ */
+export interface TileAtlas {
+  cols: number;
+  rows: number;
+  pad: number;
+}
+
 export function solidAt(g: Grid, x: number, y: number, z: number): boolean {
   if (x < 0 || y < 0 || z < 0 || x >= g.sx || y >= g.sy || z >= g.sz) return false;
   return g.cells[(y * g.sz + z) * g.sx + x] >= 0;
@@ -71,8 +81,10 @@ export function maxQuadsOf(g: Grid): number {
  * @param ao 遮蔽四档的亮度（最暗 → 不遮），如 [0.62, 0.78, 0.9, 1]
  * @param skip 不画的格子，可以不给
  * @param warm 遮蔽的暗处偏暖多少（0 = 纯灰）
+ * @param tiles 给了就用图集：颜色由贴图出（顶点色只留遮蔽），UV 指到这种颜色的那一格；朝上的面用顶面那一组
+ * @param gems 按颜色编号：1 = 这种颜色画成镶嵌宝石
  */
-export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: readonly number[], out: FaceMesh, skip?: Uint8Array | null, warm = 0): FaceMesh {
+export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: readonly number[], out: FaceMesh, skip?: Uint8Array | null, warm = 0, tiles?: TileAtlas | null, gems?: Uint8Array | null): FaceMesh {
   const [nx, ny, nz] = DIRS[dir];
   const [tu, tv] = TANGENTS[dir];
   const { sx, sy, sz, cells } = g;
@@ -99,6 +111,20 @@ export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: rea
         const ax = x + nx;
         const ay = y + ny;
         const az = z + nz;
+        let u0 = 0;
+        let v0 = 0;
+        let du = 1;
+        let dv = 1;
+        if (tiles) {
+          const group = (gems && gems[c] ? 2 : 0) + (dir === 2 ? 1 : 0);
+          u0 = ((c % tiles.cols) + tiles.pad) / tiles.cols;
+          v0 = (group * 2 + Math.floor(c / tiles.cols) + tiles.pad) / tiles.rows;
+          du = (1 - 2 * tiles.pad) / tiles.cols;
+          dv = (1 - 2 * tiles.pad) / tiles.rows;
+        }
+        const cr0 = tiles ? 1 : rgb[c * 3];
+        const cg0 = tiles ? 1 : rgb[c * 3 + 1];
+        const cb0 = tiles ? 1 : rgb[c * 3 + 2];
         for (let k = 0; k < 4; k++) {
           const [su, sv] = CORNERS[k];
           const s1 = solidAt(g, ax + tu[0] * su, ay + tu[1] * su, az + tu[2] * su) ? 1 : 0;
@@ -111,12 +137,12 @@ export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: rea
           P[v * 3 + 1] = oy + y + 0.5 + ny * 0.5 + (tu[1] * su + tv[1] * sv) * 0.5;
           P[v * 3 + 2] = oz + z + 0.5 + nz * 0.5 + (tu[2] * su + tv[2] * sv) * 0.5;
           // 遮蔽的暗也偏暖一点（和面的明暗同一个道理）
-          C[v * 4] = rgb[c * 3] * (warm > 0 ? Math.pow(lum[k], 1 - warm) : lum[k]);
-          C[v * 4 + 1] = rgb[c * 3 + 1] * lum[k];
-          C[v * 4 + 2] = rgb[c * 3 + 2] * (warm > 0 ? Math.pow(lum[k], 1 + warm) : lum[k]);
+          C[v * 4] = cr0 * (warm > 0 ? Math.pow(lum[k], 1 - warm) : lum[k]);
+          C[v * 4 + 1] = cg0 * lum[k];
+          C[v * 4 + 2] = cb0 * (warm > 0 ? Math.pow(lum[k], 1 + warm) : lum[k]);
           C[v * 4 + 3] = 1;
-          U[v * 2] = su > 0 ? 1 : 0;
-          U[v * 2 + 1] = sv > 0 ? 0 : 1;
+          U[v * 2] = u0 + (su > 0 ? du : 0);
+          U[v * 2 + 1] = v0 + (sv > 0 ? 0 : dv);
         }
         // 对角线朝亮的那一对切（不然遮蔽的渐变一边顺一边拧）
         const b = q * 4;

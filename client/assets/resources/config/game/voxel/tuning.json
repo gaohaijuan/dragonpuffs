@@ -57,7 +57,7 @@
     "light": [0.35, 0.6, 0.72],
     "ambient": 0.83,
     "diffuse": 0.36,
-    "maxLight": 1.18,
+    "maxLight": 1,
     "ao": [0.74, 0.85, 0.94, 1],
     "warm": 0.25,
     "texSize": 48,
