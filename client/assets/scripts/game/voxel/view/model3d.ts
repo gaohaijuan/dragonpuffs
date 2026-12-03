@@ -22,6 +22,9 @@ export interface ModelLook {
   bevelLight: number;
   bevelDark: number;
   faceBase: number;
+  /** 糖果块（用户 2026-12-03：要首页宝箱那种一颗颗发亮的方块）：左上一团柔光高光的强度（0 = 没有）、四边一圈暗缝宽（占边长，0 = 没有） */
+  gloss?: number;
+  seam?: number;
 }
 
 export const DEFAULT_LOOK: ModelLook = {
@@ -69,6 +72,19 @@ function faceTexture(look: ModelLook): Texture2D {
       let v = look.faceBase;
       if (tl > 0 && tl >= br) v = look.faceBase + (look.bevelLight - look.faceBase) * tl * tl;
       else if (br > 0) v = look.faceBase + (look.bevelDark - look.faceBase) * br * br;
+      // 左上一团柔光高光（离中心越近越亮）
+      const g = look.gloss ?? 0;
+      if (g > 0) {
+        const dx = (x + 0.5) / s - 0.34, dy = (y + 0.5) / s - 0.3;
+        const r = Math.sqrt(dx * dx + dy * dy) / 0.26;
+        if (r < 1) v += g * (1 - r * r);
+      }
+      // 四边一圈暗缝：每颗方块分得开
+      const sw = (look.seam ?? 0) * s;
+      if (sw > 0) {
+        const e = Math.min(x, y, s - 1 - x, s - 1 - y);
+        if (e < sw) v *= 0.62 + 0.38 * (e / sw);
+      }
       const o = (y * s + x) * 4;
       const c = Math.round(Math.max(0, Math.min(1, v)) * 255);
       px[o] = px[o + 1] = px[o + 2] = c;

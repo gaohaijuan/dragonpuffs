@@ -1074,6 +1074,7 @@ export class PlayPage extends Page implements GameHost {
     if (!v || this.tutorNode) return;
     const layer = box('tutor', this.fly, Screen.W * 2, Screen.H * 2);
     this.tutorNode = layer;
+    this.view?.quietHints?.(true);
     const shade = tint(layer, Screen.W * 2, Screen.H * 2, new Color(10, 16, 40, 170), 'shade');
     blockInput(shade);
     opacity(shade).opacity = 0;
@@ -1101,6 +1102,7 @@ export class PlayPage extends Page implements GameHost {
     this.tutor = '';
     this.tutorNode?.destroy();
     this.tutorNode = null;
+    this.view?.quietHints?.(false);
   }
 
   // ---------------------------------------------------------------- 续局现场

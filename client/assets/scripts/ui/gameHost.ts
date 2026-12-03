@@ -75,6 +75,8 @@ export interface GameView {
    * 玩家在最紧张的时候被救回来，才记得住它什么时候用（docs/01 1.6）
    */
   tutorReady?(id: string): boolean;
+  /** 外壳的强制教学压暗全屏时，玩法块自己的提示（小手、拖转提示）先收起来，免得同屏好几只手（1.5.0 实测 3 只） */
+  quietHints?(on: boolean): void;
   /** 提示一步（闲置提示） */
   hint(): void;
   /** 机器人替玩家走一步（./run.sh auto、录屏）；没步可走返回 false */
