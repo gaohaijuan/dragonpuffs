@@ -77,7 +77,7 @@ function apple(): ModelSpec {
  * 两道 3 格宽的金竖箍（在宽度的 1/4、3/4 处）从正面绕过盖顶到背面、腰上一圈 3 格高的金横箍、
  * 八个角各一颗 3×3×3 的青色角块（朝外凸一格）、竖箍和横箍交叉处各一颗 3×3 的红宝石、
  * 正面中间 7 格宽的圆角金锁扣再凸一格、锁扣上一颗 3×3 的红宝石；红色在这一关画成镶嵌宝石（gems，连成一片的合起来画一颗大宝石）。
- * 箱壁只有一层，里面是空的，箱底堆着一堆金币（橙，打穿箱壁才看得见）。
+ * 箱壁只有一层，里面是空的，箱底堆着一堆蓝、绿、粉的宝石（打穿箱壁才看得见；不用橙色金币，和金箍太近）。
  */
 function chestBox(): ModelSpec {
   // 箱身 x 1..23、y 0..12、z 1..11；盖顶 y 13；外面一层（x 0 / 24、z 0 / 12、y 14）只放装饰；锁扣在 z 12..13
@@ -87,10 +87,13 @@ function chestBox(): ModelSpec {
   box(m, bx0, 0, bz0, bx1, by1, bz1, '4');
   box(m, bx0 + 1, by1 + 1, bz0 + 1, bx1 - 1, by1 + 1, bz1 - 1, '4');
   box(m, bx0 + 1, 1, bz0 + 1, bx1 - 1, by1 - 1, bz1 - 1, '.');
-  // 箱底的金币堆
-  box(m, 4, 1, 3, 20, 1, 9, '5');
-  box(m, 6, 2, 4, 18, 2, 8, '5');
-  box(m, 8, 3, 5, 16, 3, 7, '5');
+  // 箱底的宝石堆：蓝、绿、粉三种宝石，2×2 一颗错开摆（相邻两颗不同色，各画成一颗大宝石），三层往上收
+  const pile = (x0: number, x1: number, y: number, z0: number, z1: number): void => {
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) m.set(x, y, z, '136'[(Math.floor((x - x0) / 2) + Math.floor((z - z0) / 2) + y) % 3]);
+  };
+  pile(4, 19, 1, 3, 8);
+  pile(6, 17, 2, 4, 7);
+  pile(8, 15, 3, 5, 6);
   const body = (x: number, y: number, z: number): boolean => m.get(x, y, z) === '4';
   const MID = 12, B0 = 7, B1 = 9;
   const STRAPS = [5, 6, 7, 17, 18, 19];
@@ -125,7 +128,7 @@ function chestBox(): ModelSpec {
   box(m, MID - 2, B0 - 1, F, MID + 2, B1 + 2, F + 1, '2');
   box(m, MID - 3, B0, F + 1, MID + 3, B1, F + 1, '2');
   box(m, MID - 1, B0, F + 1, MID + 1, B1, F + 1, '0');
-  return spec('宝箱 Treasure Chest', m, '0');
+  return spec('宝箱 Treasure Chest', m, '0136');
 }
 
 /** 3「小黄鸭」：黄身子、橙嘴、黑眼睛 */

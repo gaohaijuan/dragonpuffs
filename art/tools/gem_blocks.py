@@ -69,7 +69,7 @@ def registered_master(sheet, rect, inset):
 GEM_COLOR_RAMPS = {
     'red':    ('#760918', '#b40817', '#f52032', '#ff6577', '#fff5eb'),
     'blue':   ('#142e73', '#214ec5', '#287ef6', '#48bdff', '#e4f8ff'),
-    'yellow': ('#b5570a', '#ff9a14', '#ffb40a', '#ffcd2a', '#fff3a0'),
+    'yellow': ('#b04e08', '#ff9612', '#ffb60a', '#ffc820', '#fff3a0'),
     'green':  ('#075346', '#087b48', '#23af50', '#5dd95a', '#e4fbb1'),
     'purple': ('#3a1478', '#5a05b8', '#8408f2', '#b63dff', '#ffe3ff'),
     'orange': ('#963416', '#d0440c', '#ff8516', '#ffb932', '#fff0b9'),
@@ -271,7 +271,9 @@ def render_tile(master, name, kind):
         rgb += (255-rgb) * (.85*glint[..., None])
     if upward:
         rgb = lighten_top(rgb, geometry, name, tone, inset)
-    if name == 'yellow':
+    # 2026-12-03 实机对比后关掉：这一步把黄色整格的平均色相硬拉到 44°，边上是橙的，中间就被补成柠檬黄（实测中心 50°）；
+    # 首页宝箱的金色整体 41°，现在直接由色带定（中心约 43°）
+    if name == 'yellow' and False:
         # Adjust the midtones that set perceived gold hue; keep the seam and cream glint.
         weight = smoothstep(.006, .055, depth) * (1-smoothstep(.86, .98, tone))
         if upward:
