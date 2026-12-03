@@ -390,3 +390,6 @@ SPEED_TOAST_OFF,已恢复正常速度,Back to normal speed,已恢復正常速度
 UI_SPEED_OUT,2 倍时间用完了,2x time is up,2 倍時間用完了,2倍速の時間が終わった,2배속 시간이 끝났어요,2x-Zeit ist um,Temps x2 écoulé,Se acabó el x2,O x2 acabou,Tempo x2 finito,Время x2 вышло,2x süresi bitti
 SLOT_BUY_TITLE,多开一个栖位,One More Perch,多開一個棲位,とまり木をもう1つ,횃대 하나 더,Noch eine Stange,Un perchoir de plus,Una percha más,Mais um poleiro,Un trespolo in più,Ещё одна жёрдочка,Bir tünek daha
 SLOT_AD,+1 栖位,+1 Perch,+1 棲位,とまり木+1,횃대 +1,Stange +1,Perchoir +1,Percha +1,Poleiro +1,Trespolo +1,Жёрдочка +1,Tünek +1
+H_REVIVE_FREE,免费复活,Free Revive,免費復活,無料で復活,무료 부활,Gratis weiter,Reprise gratuite,Revivir gratis,Reviver grátis,Riprova gratis,Бесплатно,Ücretsiz canlan
+RETRY_GIFT_TITLE,送你一个道具,A Little Help,送你一個道具,プレゼント,선물이에요,Kleine Hilfe,Petit coup de pouce,Una ayudita,Uma ajudinha,Un aiutino,Небольшая помощь,Küçük bir yardım
+RETRY_GIFT_LINE,再试一次！格子快满的时候用上它,Try again! Use it when your slots are almost full,再試一次！格子快滿的時候用上它,もう一回！マスが埋まりそうな時に使ってね,다시 해 봐요! 칸이 꽉 차기 전에 써 보세요,"Nochmal! Nutze es, wenn die Plätze fast voll sind",Réessaie ! Utilise-le quand les cases sont presque pleines,¡Otra vez! Úsalo cuando los huecos estén casi llenos,Tente de novo! Use quando as vagas estiverem quase cheias,Riprova! Usalo quando i posti sono quasi pieni,"Ещё раз! Используй, когда места почти заняты",Tekrar dene! Yerler dolmak üzereyken kullan

@@ -980,6 +980,12 @@ export class VoxelField implements GameView {
     return null;
   }
 
+  /** 加栖位是救场道具：第一次教它要等快满预警亮起来（只剩 1 个空栖位、谁都收不到）的那一刻（docs/01 1.6）；别的道具一开局就教 */
+  tutorReady(id: string): boolean {
+    if (id !== 'bay') return true;
+    return this.warned >= 0 && !this.skillOff('bay');
+  }
+
   skillOff(id: string): boolean {
     if (id === 'pick') return freeBay(this.s) < 0 || !this.s.lanes.some((l) => l.length > 1);
     if (id === 'clear') return this.s.total === 0;

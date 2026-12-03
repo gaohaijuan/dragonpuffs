@@ -6,7 +6,7 @@ import { at, box, img } from '../../ui/kit';
 import { jiggle } from '../../ui/motion';
 import * as fx from '../../ui/fx';
 import { rules, saveCodec } from './rules/index';
-import type { VoxelLevel } from './rules/types';
+import { MAX_BAYS, type VoxelLevel } from './rules/types';
 import { VoxelField, unitImg } from './view/field';
 import { backdrop } from './view/stage';
 import { statueHero } from './view/hero';
@@ -67,6 +67,11 @@ export const gameplay: GameplayModule = {
     { id: 'bay', icon: 'icon/skill_bay' },
   ],
   createView: (host, level) => new VoxelField(host, level as VoxelLevel),
+  // 连输易化（docs/01 2.4）：每档开局多一个栖位（开在两端上方的广告格，到 7 个为止）
+  ease: (level, n) => {
+    const lv = level as VoxelLevel;
+    return { ...lv, bays: Math.min(MAX_BAYS, lv.bays + n) } as VoxelLevel;
+  },
   goalsOf: () => [],
   backdrop: (parent, w, h, kind, art) => backdrop(parent, w, h, kind, undefined, art),
   homeHero,

@@ -327,3 +327,124 @@ export function thicken(m: Canvas3): Canvas3 {
   for (const [x, y, z, col] of add) c.set(x, y, z, col);
   return c;
 }
+
+/** 配色时按这个顺序挑还没用过的颜色（相邻两种尽量不像） */
+const PART_PREF = ['0', '1', '2', '3', '4', '7', '6', '5', 'b', 'a', '8', '9'];
+
+export interface PartOpts {
+  /** 一共几种颜色（含藏色） */
+  colors: number;
+  /** 其中几种只在里面（表面一格都没有，剥开才露） */
+  hidden: number;
+  /** 每种颜色至少几块（太少的块并回邻居） */
+  minCells?: number;
+  /** 背面换色时只看 z 小于这个比例的格子（正面是 z 最大那一面） */
+  backAt?: number;
+}
+
+/**
+ * 按部位配色（docs/01 第 2.4 节，2026-12-03 用户：前期颜色要多，不能全靠一层包一层；参考游戏第 3–10 关 5–8 色、每关 1–3 种藏色）：
+ * 1. 里面（第 2 层起）切成几块（按空间就近分块，不是一圈圈），每块一种藏色 —— 藏色混着放，剥开哪边露哪种；
+ * 2. 表面还不够色时，先把大块颜色的背面（z 靠后那一半）换成另一种颜色 —— 不转过去看不到；
+ * 3. 再不够，把最大的那块表面颜色按上下切成两种。
+ * 结果固定（不用随机数）。返回最后几种颜色、藏色几种
+ */
+export function variegate(m: Canvas3, o: PartOpts): { colors: number; hidden: number } {
+  const minCells = o.minCells ?? 8;
+  const d = depthMap(m);
+  const idx = (x: number, y: number, z: number): number => (y * m.sz + z) * m.sx + x;
+  const used = new Set<string>();
+  for (const c of m.cells) if (c !== '.') used.add(c);
+  const fresh = (): string | null => {
+    const c = PART_PREF.find((k) => !used.has(k));
+    if (c) used.add(c);
+    return c ?? null;
+  };
+  // ---- 1. 藏色：第 2 层起的格子，按种子点就近分 hidden 块
+  const inside: [number, number, number][] = [];
+  m.fill((x, y, z, cur) => {
+    if (cur !== '.' && d[idx(x, y, z)] >= 2) inside.push([x, y, z]);
+    return null;
+  });
+  const wantHidden = Math.min(o.hidden, Math.floor(inside.length / minCells));
+  if (wantHidden > 0) {
+    // 种子：沿最长的轴均匀取（固定），每块一种新颜色
+    const span = [m.sx, m.sy, m.sz];
+    const ax = span.indexOf(Math.max(...span));
+    const sorted = inside.slice().sort((a, b) => a[ax] - b[ax] || a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    const seeds: [number, number, number][] = [];
+    for (let i = 0; i < wantHidden; i++) seeds.push(sorted[Math.floor(((i + 0.5) / wantHidden) * sorted.length)]);
+    const cols: string[] = [];
+    for (let i = 0; i < wantHidden; i++) {
+      const c = fresh();
+      if (c) cols.push(c);
+    }
+    for (const [x, y, z] of inside) {
+      let best = 0;
+      let bd = Infinity;
+      seeds.forEach((s, i) => {
+        // 竖直方向放大一点：块更像「上半截 / 下半截」，不是细条
+        const dd = (s[0] - x) ** 2 + 1.3 * (s[1] - y) ** 2 + (s[2] - z) ** 2;
+        if (dd < bd) {
+          bd = dd;
+          best = i;
+        }
+      });
+      if (cols[best]) m.set(x, y, z, cols[best]);
+    }
+  }
+  const count = (): Map<string, number> => {
+    const n = new Map<string, number>();
+    for (const c of m.cells) if (c !== '.') n.set(c, (n.get(c) ?? 0) + 1);
+    return n;
+  };
+  // ---- 2. 背面换色：表面格（第 1 层）里 z 靠后的那一半，大块颜色一种换一种新颜色
+  const back = Math.floor(m.sz * (o.backAt ?? 0.5));
+  const surfaceBig = (): string[] => {
+    const n = new Map<string, number>();
+    m.fill((x, y, z, cur) => {
+      if (cur !== '.' && d[idx(x, y, z)] === 1 && z < back) n.set(cur, (n.get(cur) ?? 0) + 1);
+      return null;
+    });
+    return [...n.entries()].filter(([, v]) => v >= minCells * 2).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k]) => k);
+  };
+  for (const from of surfaceBig()) {
+    if (count().size >= o.colors) break;
+    const to = fresh();
+    if (!to) break;
+    m.fill((x, y, z, cur) => (cur === from && d[idx(x, y, z)] === 1 && z < back ? to : null));
+  }
+  // ---- 3. 还不够：最大的表面颜色按上下切两半
+  for (let guard = 0; guard < 6 && count().size < o.colors; guard++) {
+    const n = new Map<string, number[]>();
+    m.fill((x, y, z, cur) => {
+      if (cur !== '.' && d[idx(x, y, z)] === 1) (n.get(cur) ?? n.set(cur, []).get(cur))?.push(y);
+      return null;
+    });
+    const big = [...n.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+    if (!big || big[1].length < minCells * 2) break;
+    const ys = big[1].slice().sort((a, b) => a - b);
+    const mid = ys[Math.floor(ys.length / 2)];
+    const to = fresh();
+    if (!to) break;
+    const from = big[0];
+    m.fill((x, y, z, cur) => (cur === from && d[idx(x, y, z)] === 1 && y > mid ? to : null));
+  }
+  // ---- 太少的颜色并回邻居里最多的那种（一种颜色少于 minCells 块，配不出一条像样的龙）
+  for (const [c, v] of count()) {
+    if (v >= minCells) continue;
+    m.fill((x, y, z, cur) => {
+      if (cur !== c) return null;
+      const nb = new Map<string, number>();
+      for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+        const k = m.get(x + dx, y + dy, z + dz);
+        if (k && k !== '.' && k !== c) nb.set(k, (nb.get(k) ?? 0) + 1);
+      }
+      const best = [...nb.entries()].sort((a, b) => b[1] - a[1])[0];
+      return best ? best[0] : null;
+    });
+  }
+  const hs = hiddenShare(m);
+  const all = count();
+  return { colors: all.size, hidden: [...all.keys()].filter((k) => !hs.surface.has(k)).length };
+}

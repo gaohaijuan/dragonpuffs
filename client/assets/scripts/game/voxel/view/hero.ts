@@ -93,27 +93,30 @@ function homeDuo(root: Node, level: VoxelLevel, side: number, footY: number): vo
 }
 
 /**
- * 结算页：这关出场的小龙飞进来（docs/01 第 3 节）。每种颜色一只（按出场顺序，最多 6 只），从下方沿弧线飞到雕像脚下，
- * 排成一道微笑弧（两头略高），落地压扁一下，挨个开心地扑翅（活的小龙，dragon.ts），之后自己呼吸、眨眼。footY = 雕像脚下（相对 root）
+ * 结算页：这关出场的小龙飞进来（docs/01 第 3 节）。每种颜色一只（按出场顺序，最多 6 只），从下方沿弧线飞到雕像四周，
+ * 落地压扁一下，挨个开心地扑翅（活的小龙，dragon.ts），之后自己呼吸、眨眼。
+ * 2026-12-03 用户：「过关页这 3 个金色圆饼可以换成下边的小龙」——小龙坐到原来 3 枚金币那道弧上（左下 → 顶上 → 右下，
+ * 和外壳 result.ts 的 ARC_FROM 215°、ARC_SPAN 250° 一样；外壳有结算主视觉时不再摆金币），雕像下面腾空。footY 不再用
  */
-function crewFlyIn(root: Node, level: VoxelLevel, side: number, footY: number): void {
+function crewFlyIn(root: Node, level: VoxelLevel, side: number, _footY: number): void {
   const colors: number[] = [];
   for (const u of level.queue) if (!colors.includes(u.color)) colors.push(u.color);
   const crew = colors.slice(0, 6).filter((c) => hasFrame(unitFrame(c)));
   const n = crew.length;
   if (n === 0) return;
-  // 排在收成弧线两端的金币下面（弧线底部留空的那段再往下），不和金币叠；结算页这里到奖励条之间有空
-  const s = side * (n > 4 ? 0.24 : 0.28);
-  const gap = Math.min(s * 1.0, (side * 1.15) / Math.max(1, n - 1));
-  const baseY = Math.min(footY - s * 0.55, -side * 0.58);
+  // root 是 ringR × 2.1 见方（result.ts），弧半径 = 原来金币那道弧，稍往外一点免得压住雕像
+  const r = (side / 2.1) * 1.06;
+  const s = side * (n > 4 ? 0.24 : 0.3);
+  const startY = -side * 0.95;
   crew.forEach((c, i) => {
-    const d = i - (n - 1) / 2;
-    const x = d * gap;
-    const y = baseY + Math.abs(d) * s * 0.14;
+    const deg = n > 1 ? 215 - (i * 250) / (n - 1) : 90;
+    const a = (deg * Math.PI) / 180;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
     // 活的小龙（dragon.ts）：落地后开心地扑一下翅膀，之后自己呼吸、眨眼、扑翅
     const pet = dragon(root, c, s, 'crew');
     const u = pet.node;
-    u.setPosition(x * 0.4, baseY - side * 0.55, 0);
+    u.setPosition(x * 0.4, startY, 0);
     u.setScale(0.5, 0.5, 1);
     const op = opacity(u);
     op.opacity = 0;

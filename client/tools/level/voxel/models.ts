@@ -2,7 +2,7 @@
 // 颜色编号：0 红 1 蓝 2 黄 3 绿 4 紫 5 橙 6 粉 7 青 8 白 9 炭黑 a 棕 b 青柠（和主题表 pieces 同序）。
 // 约定：雕像里常藏一个「芯」（外面看不见的颜色），打开才露出来。新雕像在 MODELS 里加一项，./run.sh level-gen 出题。
 
-import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, hiddenShare, inner, onionize, recolor, skin, stamp, stats, thicken } from './shapes';
+import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, hiddenShare, inner, onionize, recolor, skin, stamp, stats, thicken, variegate } from './shapes';
 import { BASE51 } from './models51';
 import { puff, readPixels } from './pixel';
 export { Canvas3 };
@@ -763,7 +763,7 @@ function train(): ModelSpec {
     box(m, x, 1, 9, x, 2, 9, '2');
   }
   inner(m, [[2, '5'], [3, '2']], (_x, _y, _z, cur) => cur === '0' || cur === '1');
-  return spec('小火车 Toy Train', m);
+  return spec('火车 Train', m);
 }
 
 /**
@@ -783,16 +783,19 @@ function theme(name: string, n: number, label: string): () => ModelSpec {
 // 用户定「雕像里不要有龙」：原第 40 关的小龙换成魔法书；
 // 换下来的 16 座原有雕像挪到第 101–116 关（加厚一圈，见 THICK）。原有的厚雕像留在难关号上
 const BASE: Record<number, () => ModelSpec> = {
-  1: theme('coin_star', 10, '星星金币 Star Coin'),
-  2: apple,
-  3: theme('ruby', 10, '红宝石 Ruby'),
-  4: theme('diamond', 10, '钻石 Diamond'),
-  5: toadstool,
-  6: theme('chest_closed', 10, '宝箱 Treasure Chest'),
-  7: theme('loot_sack', 12, '宝物袋 Loot Sack'),
+  // 2026-12-03 前 3 关重排（docs/01 2.4、4.2b）：第 1 关宝箱（里面藏金色 = 打穿外壳露出芯），第 2 关蘑菇屋（转过去看背面），
+  // 苹果挪到第 5 关；原第 1 关的星星金币先不用
+  1: theme('chest_closed', 10, '宝箱 Treasure Chest'),
+  2: toadstool,
+  3: theme('ruby', 12, '红宝石 Ruby'),
+  4: theme('diamond', 12, '钻石 Diamond'),
+  5: apple,
+  // 星星金币放大加厚放第 6 关仍是 100%（太扁、颜色全露在外面），2026-12-03 撤下；宝物袋挪到第 6 关，16 格宝箱挪到第 7 关
+  6: theme('loot_sack', 16, '宝物袋 Loot Sack'),
+  7: theme('chest_closed', 16, '宝箱 Treasure Chest'),
   8: balloon,
   9: snowman,
-  10: theme('heart_emerald', 10, '绿宝石心 Emerald Heart'),
+  10: theme('heart_emerald', 16, '绿宝石心 Emerald Heart'),
   11: lighthouse,
   12: theme('crown', 16, '皇冠 Crown'),
   13: theme('chest_open', 16, '打开的宝箱 Open Chest'),
@@ -881,6 +884,48 @@ const BASE: Record<number, () => ModelSpec> = {
   129: BASE51[80],
 };
 
+// 换位（后写的盖掉上面 BASE 里同号的）
+Object.assign(BASE, {
+  // 2026-12-03 用户：难的、块多的关用现实里的大物件（轮船难玩家觉得应该，瓜子难就觉得故意卡人）。
+  // 第 11–40 关的小宝物（皇冠、宝石、药瓶、金杯、水晶球、盾牌、神灯、钥匙、魔法书）换成大物件，小宝物缩到 12 格挪去后面的放松关（单号）
+  12: island,
+  45: theme('crown', 12, '皇冠 Crown'),
+  15: ufo,
+  47: theme('sapphire', 12, '蓝宝石 Sapphire'),
+  17: BASE51[73],
+  73: theme('potion_round', 12, '魔药瓶 Potion'),
+  21: train,
+  121: theme('goblet_gold', 12, '金杯 Gold Goblet'),
+  24: BASE51[80],
+  129: theme('crystal_ball', 12, '水晶球 Crystal Ball'),
+  27: BASE51[72],
+  127: theme('shield_gem', 12, '宝石盾牌 Gem Shield'),
+  30: BASE51[78],
+  78: theme('magic_lamp', 12, '神灯 Magic Lamp'),
+  33: BASE51[98],
+  98: theme('key_gold', 12, '金钥匙 Gold Key'),
+  40: theme('castle_tower', 20, '城堡塔 Castle Tower'),
+  // 风车扇叶薄、颜色全露在外面，怎么调都 100%：和第 62 关的木桶对调（大物件简单不要紧）
+  34: BASE51[62],
+  62: windmill,
+  // 第 05 批大物件（Codex 2026-12-03，20 格）：放到第 41 关以后原来是小东西的难关、超难关（小东西先不放，像素图留着给放松关）
+  44: theme('treasure_galleon', 20, '宝船 Treasure Galleon'),
+  48: theme('gem_lighthouse', 20, '宝石灯塔 Gem Lighthouse'),
+  52: theme('jungle_temple', 20, '宝藏神庙 Jungle Temple'),
+  56: theme('royal_carriage', 20, '金马车 Royal Carriage'),
+  // 第 60 关宝石城堡撤回（塔身细、颜色全露，3 列 + 加厚 + 10 色仍 93–100%，超难做不出）：第 60 关用回彩虹宝石
+  64: theme('gold_balloon', 20, '金色热气球 Gold Balloon'),
+  68: theme('treasure_train', 20, '运宝火车 Treasure Train'),
+  72: theme('crystal_tower', 20, '水晶塔 Crystal Tower'),
+  76: theme('royal_throne', 20, '王座 Royal Throne'),
+  80: theme('golden_palace', 20, '金顶宫殿 Golden Palace'),
+  84: theme('golden_pagoda', 20, '金宝塔 Golden Pagoda'),
+  88: theme('gem_gate', 20, '宝石城门 Gem Gate'),
+  92: theme('gold_airship', 20, '金飞艇 Gold Airship'),
+  112: theme('gem_clocktower', 20, '宝石钟楼 Gem Clock Tower'),
+  116: theme('gem_windmill', 20, '宝石风车 Gem Windmill'),
+});
+
 /**
  * 每关雕像至少要有几成藏色（只在里面的颜色；docs/01 第 2.3 节：难度主要靠它）：第 8 关起普通关 35%、难关 50%、超难 55%；
  * 不够的按 deepen 把里面换成表面没有的颜色。难关 / 超难关号和 gen.json 一致（4 的倍数里的难关、20 的倍数超难）
@@ -891,11 +936,25 @@ const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48, 52, 56, 64, 68, 72, 76,
  * 前面的浅雕像放在放松关（目标 ≥ 80%）不加厚；2026-12-02 换位：25↔27、33↔34、37↔42（深的进中等关、浅的进放松关）
  */
 // 第 101 关起挪过来的都是前期的浅雕像，一律加厚；2026-12-02 主题造型接进前 40 关后，挪到第 25、29、31、33、38 关的浅雕像（机器人、帆船、猫头鹰、金钥匙、蘑菇丛）随手玩 100%，也加厚
-const THICK = new Set([25, 29, 31, 33, 38, 43, 45, 47, 49, 119, 121, 129, ...Array.from({ length: 16 }, (_v, i) => 101 + i)]);
+// 2026-12-03 按部位配色后第 2、5、11、18、34 关（苹果、蘑菇屋、灯塔、火箭、风车，薄）随手玩还是 90–100%，也加厚
+const THICK = new Set([2, 5, 11, 12, 15, 18, 21, 24, 62, 25, 29, 31, 38, 43, 49, 119, ...Array.from({ length: 16 }, (_v, i) => 101 + i).filter((id) => ![112, 116].includes(id))]);
 const BOSS = new Set([20, 40, 60, 80, 100, 120]);
 export function hiddenMin(id: number): number {
   if (id < 8) return 0;
   return BOSS.has(id) ? 0.55 : HARD.has(id) ? 0.5 : 0.35;
+}
+
+/**
+ * 第 1–40 关按部位配色（shapes.ts 的 variegate；docs/01 第 2.4 节，用户 2026-12-03 定「照参考项目加颜色」）：[一共几色, 其中几种藏在里面]。
+ * 参考游戏第 1 关 3 色（外面两色、芯一色），第 3–10 关 5–8 色，第 1–28 关中位数 7 色，每关 1–4 种藏色。
+ * 这些关不再走下面的 deepen / onionize（一层包一层）
+ */
+const PARTS: Record<number, [number, number]> = { 1: [3, 1], 2: [4, 1], 3: [5, 1], 4: [5, 2], 5: [6, 2], 6: [6, 2], 7: [6, 2], 8: [7, 3], 9: [7, 2], 10: [6, 2] };
+// 第 05 批大物件放的难关、超难关也按部位配色（不走一层包一层）
+for (const id of [44, 48, 52, 56, 64, 68, 72, 76, 80, 84, 88, 92, 112, 116]) PARTS[id] = BOSS.has(id) ? [10, 4] : [9, 3];
+for (let id = 11; id <= 40; id++) {
+  const hard = HARD.has(id) || BOSS.has(id);
+  PARTS[id] = id <= 20 ? (hard ? [8, 3] : [7, 2]) : hard ? [9, 3] : [8, 2];
 }
 
 export const MODELS: Record<number, () => ModelSpec> = Object.fromEntries(
@@ -903,6 +962,14 @@ export const MODELS: Record<number, () => ModelSpec> = Object.fromEntries(
     Number(k),
     (): ModelSpec => {
       const spec = f();
+      const parts = PARTS[Number(k)];
+      if (parts) {
+        let c = new Canvas3(spec.size[0], spec.size[1], spec.size[2]);
+        spec.layers.forEach((rows, y) => rows.forEach((r, z) => [...r].forEach((ch, x) => c.set(x, y, z, ch))));
+        if (THICK.has(Number(k))) c = thicken(c);
+        variegate(c, { colors: parts[0], hidden: parts[1] });
+        return { ...spec, size: [c.sx, c.sy, c.sz], layers: c.layers() };
+      }
       const min = hiddenMin(Number(k));
       if (min <= 0) return spec;
       let c = new Canvas3(spec.size[0], spec.size[1], spec.size[2]);

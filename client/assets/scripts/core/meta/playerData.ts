@@ -37,7 +37,7 @@ export function create(eco: EconomyConfig): SaveData {
     daily: Daily.fresh(-1),
     ads: { interstitialAt: -100000.0, interstitialLevel: 0, rewardedAt: -100000.0 },
     seenTips: {},
-    fails: { level: 0, count: 0 },
+    fails: { level: 0, count: 0, gifted: false },
     playing: 0,
     tier: Ladder.fresh(),
     installDay: -1,

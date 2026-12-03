@@ -26,6 +26,7 @@ export function failLevel(save: SaveData, eco: EconomyConfig, levelId: number): 
   if (fails.level !== levelId) {
     fails.level = levelId;
     fails.count = 0;
+    fails.gifted = false;
   }
   fails.count += 1;
   save.streak.now = 0;

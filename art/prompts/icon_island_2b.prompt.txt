@@ -1,0 +1,4 @@
+Edit the supplied app icon (icon_island_2.png) and keep everything about the two baby dragons and the purple voxel treasure chest exactly as they are: same poses, faces, colours, size, position and crop. Only change these things:
+1. Background: replace the lavender gradient with a clean, bright, saturated sky-blue gradient (lighter cyan-blue near the top, a little deeper blue at the bottom edges), with a soft white glow behind the chest and a few small white sparkles. The blue must clearly separate from the purple chest, the turquoise dragon and the red dragon; keep the thin bright rim light on every subject.
+2. Remove all the small coloured gems from the grass; leave only a slim strip of lime grass at the bottom, no cloud.
+Square 1024 by 1024, full bleed to the edges, no rounded corners, no border, no text.

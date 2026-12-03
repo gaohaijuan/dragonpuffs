@@ -328,7 +328,13 @@ export interface EconomyConfig {
   toolMaxFree: number;
   dupeCoins: Record<Rarity, number>;
   freeCoin: { amount: number; daily: number };
+  /** 同一关（当前进度关）连输到这几个次数时各易化一档（玩法块 GameplayModule.ease 解释一档是什么；喷喷小龙 = 开局多一个栖位） */
   easeAfterFails: number[];
+  /**
+   * 新手保护期（docs/01 4.2b）：第 until 关（含）以前——每局第一次输时复活免费（freeRevive）；
+   * 在当前进度关输过再进，送 1 个道具（gift 里第一个已解锁的，同一关只送一次）。不给 = 没有
+   */
+  protect?: { until: number; freeRevive: boolean; gift: string[] };
   /** 双倍金币：第 from 关起、kinds 里这几种关首次通关，过关金币 ×2，每天最多 daily 次；不给 = 没有 */
   doubleCoins?: { from: number; kinds: string[]; daily: number };
   /** 存钱罐奖励关（docs/01 4.14，排序玩法）：第 from 关起每 every 关，首次打时一种只有一盆的颜色换成金币和存钱罐，收满通关多得 coins；不给 = 没有。底座默认关（from 很大） */

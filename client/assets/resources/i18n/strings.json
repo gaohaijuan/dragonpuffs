@@ -389,7 +389,10 @@
   "SPEED_TOAST_OFF": "已恢复正常速度",
   "UI_SPEED_OUT": "2 倍时间用完了",
   "SLOT_BUY_TITLE": "多开一个栖位",
-  "SLOT_AD": "+1 栖位"
+  "SLOT_AD": "+1 栖位",
+  "H_REVIVE_FREE": "免费复活",
+  "RETRY_GIFT_TITLE": "送你一个道具",
+  "RETRY_GIFT_LINE": "再试一次！格子快满的时候用上它"
  },
  "en": {
   "AGE_TITLE": "Your Age",
@@ -781,7 +784,10 @@
   "SPEED_TOAST_OFF": "Back to normal speed",
   "UI_SPEED_OUT": "2x time is up",
   "SLOT_BUY_TITLE": "One More Perch",
-  "SLOT_AD": "+1 Perch"
+  "SLOT_AD": "+1 Perch",
+  "H_REVIVE_FREE": "Free Revive",
+  "RETRY_GIFT_TITLE": "A Little Help",
+  "RETRY_GIFT_LINE": "Try again! Use it when your slots are almost full"
  },
  "zh_TW": {
   "AGE_TITLE": "你的年齡",
@@ -1173,7 +1179,10 @@
   "SPEED_TOAST_OFF": "已恢復正常速度",
   "UI_SPEED_OUT": "2 倍時間用完了",
   "SLOT_BUY_TITLE": "多開一個棲位",
-  "SLOT_AD": "+1 棲位"
+  "SLOT_AD": "+1 棲位",
+  "H_REVIVE_FREE": "免費復活",
+  "RETRY_GIFT_TITLE": "送你一個道具",
+  "RETRY_GIFT_LINE": "再試一次！格子快滿的時候用上它"
  },
  "ja": {
   "AGE_TITLE": "あなたの年齢",
@@ -1565,7 +1574,10 @@
   "SPEED_TOAST_OFF": "ふつうの速さにもどったよ",
   "UI_SPEED_OUT": "2倍速の時間が終わった",
   "SLOT_BUY_TITLE": "とまり木をもう1つ",
-  "SLOT_AD": "とまり木+1"
+  "SLOT_AD": "とまり木+1",
+  "H_REVIVE_FREE": "無料で復活",
+  "RETRY_GIFT_TITLE": "プレゼント",
+  "RETRY_GIFT_LINE": "もう一回！マスが埋まりそうな時に使ってね"
  },
  "ko": {
   "AGE_TITLE": "나이 선택",
@@ -1957,7 +1969,10 @@
   "SPEED_TOAST_OFF": "기본 속도로 돌아왔어요",
   "UI_SPEED_OUT": "2배속 시간이 끝났어요",
   "SLOT_BUY_TITLE": "횃대 하나 더",
-  "SLOT_AD": "횃대 +1"
+  "SLOT_AD": "횃대 +1",
+  "H_REVIVE_FREE": "무료 부활",
+  "RETRY_GIFT_TITLE": "선물이에요",
+  "RETRY_GIFT_LINE": "다시 해 봐요! 칸이 꽉 차기 전에 써 보세요"
  },
  "de": {
   "AGE_TITLE": "Dein Alter",
@@ -2349,7 +2364,10 @@
   "SPEED_TOAST_OFF": "Wieder normales Tempo",
   "UI_SPEED_OUT": "2x-Zeit ist um",
   "SLOT_BUY_TITLE": "Noch eine Stange",
-  "SLOT_AD": "Stange +1"
+  "SLOT_AD": "Stange +1",
+  "H_REVIVE_FREE": "Gratis weiter",
+  "RETRY_GIFT_TITLE": "Kleine Hilfe",
+  "RETRY_GIFT_LINE": "Nochmal! Nutze es, wenn die Plätze fast voll sind"
  },
  "fr": {
   "AGE_TITLE": "Ton âge",
@@ -2741,7 +2759,10 @@
   "SPEED_TOAST_OFF": "Retour à la vitesse normale",
   "UI_SPEED_OUT": "Temps x2 écoulé",
   "SLOT_BUY_TITLE": "Un perchoir de plus",
-  "SLOT_AD": "Perchoir +1"
+  "SLOT_AD": "Perchoir +1",
+  "H_REVIVE_FREE": "Reprise gratuite",
+  "RETRY_GIFT_TITLE": "Petit coup de pouce",
+  "RETRY_GIFT_LINE": "Réessaie ! Utilise-le quand les cases sont presque pleines"
  },
  "es": {
   "AGE_TITLE": "Tu edad",
@@ -3133,7 +3154,10 @@
   "SPEED_TOAST_OFF": "Velocidad normal",
   "UI_SPEED_OUT": "Se acabó el x2",
   "SLOT_BUY_TITLE": "Una percha más",
-  "SLOT_AD": "Percha +1"
+  "SLOT_AD": "Percha +1",
+  "H_REVIVE_FREE": "Revivir gratis",
+  "RETRY_GIFT_TITLE": "Una ayudita",
+  "RETRY_GIFT_LINE": "¡Otra vez! Úsalo cuando los huecos estén casi llenos"
  },
  "pt": {
   "AGE_TITLE": "Sua idade",
@@ -3525,7 +3549,10 @@
   "SPEED_TOAST_OFF": "Velocidade normal",
   "UI_SPEED_OUT": "O x2 acabou",
   "SLOT_BUY_TITLE": "Mais um poleiro",
-  "SLOT_AD": "Poleiro +1"
+  "SLOT_AD": "Poleiro +1",
+  "H_REVIVE_FREE": "Reviver grátis",
+  "RETRY_GIFT_TITLE": "Uma ajudinha",
+  "RETRY_GIFT_LINE": "Tente de novo! Use quando as vagas estiverem quase cheias"
  },
  "it": {
   "AGE_TITLE": "La tua età",
@@ -3917,7 +3944,10 @@
   "SPEED_TOAST_OFF": "Velocità normale",
   "UI_SPEED_OUT": "Tempo x2 finito",
   "SLOT_BUY_TITLE": "Un trespolo in più",
-  "SLOT_AD": "Trespolo +1"
+  "SLOT_AD": "Trespolo +1",
+  "H_REVIVE_FREE": "Riprova gratis",
+  "RETRY_GIFT_TITLE": "Un aiutino",
+  "RETRY_GIFT_LINE": "Riprova! Usalo quando i posti sono quasi pieni"
  },
  "ru": {
   "AGE_TITLE": "Ваш возраст",
@@ -4309,7 +4339,10 @@
   "SPEED_TOAST_OFF": "Обычная скорость",
   "UI_SPEED_OUT": "Время x2 вышло",
   "SLOT_BUY_TITLE": "Ещё одна жёрдочка",
-  "SLOT_AD": "Жёрдочка +1"
+  "SLOT_AD": "Жёрдочка +1",
+  "H_REVIVE_FREE": "Бесплатно",
+  "RETRY_GIFT_TITLE": "Небольшая помощь",
+  "RETRY_GIFT_LINE": "Ещё раз! Используй, когда места почти заняты"
  },
  "tr": {
   "AGE_TITLE": "Yaşın",
@@ -4701,6 +4734,9 @@
   "SPEED_TOAST_OFF": "Normal hıza döndü",
   "UI_SPEED_OUT": "2x süresi bitti",
   "SLOT_BUY_TITLE": "Bir tünek daha",
-  "SLOT_AD": "Tünek +1"
+  "SLOT_AD": "Tünek +1",
+  "H_REVIVE_FREE": "Ücretsiz canlan",
+  "RETRY_GIFT_TITLE": "Küçük bir yardım",
+  "RETRY_GIFT_LINE": "Tekrar dene! Yerler dolmak üzereyken kullan"
  }
 }

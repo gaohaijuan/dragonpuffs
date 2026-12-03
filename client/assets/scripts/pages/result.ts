@@ -114,7 +114,9 @@ export class ResultPage extends Page {
     const r = d.result;
     const cfg = App.config.ui.win;
     const T = (k: string) => Number(cfg[k] ?? 0);
-    const harvest = (d.items.length ? d.items : ['icon/coin', 'icon/coin', 'icon/coin']).slice(0, 16);
+    const coins3 = ['icon/coin', 'icon/coin', 'icon/coin'];
+    // 玩法块有结算主视觉时（喷喷小龙：小龙飞到雕像四周，用户 2026-12-03「3 个金色圆饼换成小龙」）不再摆默认的 3 枚金币；背景的飘落照样用金币
+    const harvest = (d.items.length ? d.items : gameplay().resultHero ? [] : coins3).slice(0, 16);
 
     // 背景：这一关所在章节的花园
     this.bg.destroyAllChildren();
@@ -134,9 +136,10 @@ export class ResultPage extends Page {
 
     // 结算广告：配了 finishAd只在难关有，看广告前先抽好奖励写在按钮上；没配就是底座的每关「领双倍」
     // 先抽（这一关有没有结算广告，难关才有），有了再问广告拉没拉到：offerAd 只在入口本该出现时记 ad_offer（docs/05 第 7 节）
-    const draw = eco.finishAd && r.rewarded && !quiet ? Settle.drawFinishAd(eco, levelKind(d.level), Skills.unlockedIds(eco, s.level), new Rng(Date.now() >>> 0)) : null;
+    const draw = eco.finishAd && r.rewarded ? Settle.drawFinishAd(eco, levelKind(d.level), Skills.unlockedIds(eco, s.level), new Rng(Date.now() >>> 0)) : null;
     const prize = draw && offerAd('rv_finish') ? draw : null;
-    const hasAd = eco.finishAd ? prize !== null : r.rewarded && !quiet && r.coins > 0 && offerAd('rv_double_coin');
+    // 「看广告 ×2」从第 1 关就有（用户 2026-12-03：测试发现第 1 关就给翻倍，点广告的比例更高）；quiet 只管横幅
+    const hasAd = eco.finishAd ? prize !== null : r.rewarded && r.coins > 0 && offerAd('rv_double_coin');
     const extraCoins = prize ? (prize.kind === 'coins' ? prize.amount : 0) : hasAd ? r.coins : 0;
 
     // ---- 版式（从下往上量）：按钮一排 → 下一关 → 奖励条；从上往下：木牌 → 星星 → 一行小字；中间剩下的都给花环
@@ -148,7 +151,8 @@ export class ResultPage extends Page {
     // 撑满（用户 2026-12-03「界面不够饱满」）：木牌、花环区、下一关键都放大一档
     const plaqueW = 640;
     const plaqueH = (plaqueW * 288) / 900;
-    const plaqueY = Screen.top - 40 - plaqueH / 2;
+    // 上面留出放大的「第几关」（用户 2026-12-03：Lv.5 太小）
+    const plaqueY = Screen.top - 62 - plaqueH / 2;
     const starY = plaqueY - plaqueH / 2 - 26;
     const noteY = starY - 86;
     const roomTop = noteY - 30;
@@ -191,10 +195,11 @@ export class ResultPage extends Page {
     const plaque = plate(c, 'a/ribbon_red', plaqueW, plaqueH * 0.62, 'plaque');
     at(plaque, 0, plaqueY);
     const title = text(plaque, tr('WIN_TITLE'), 56, { color: COLOR.white, outline: hex('#8A0D1E'), outlineWidth: 6 });
-    at(title.node, 0, 6);
+    // 丝带图的正面带子在图的上 80%（下沿是垂下来的两条尾巴），字按带子居中，不按整张图（用户 2026-12-03：「通关成功」没居中）
+    at(title.node, 0, 6 + plaqueH * 0.62 * 0.09);
     fit(title, plaqueW * 0.66, 56, 34);
-    const lv = text(plaque, tr('UI_LEVEL', d.level), 26, { color: COLOR.white, outline: COLOR.navy, outlineWidth: 4 });
-    at(lv.node, 0, plaqueH * 0.31 + 16);
+    const lv = text(plaque, tr('UI_LEVEL', d.level), 44, { color: COLOR.white, outline: COLOR.navy, outlineWidth: 6 });
+    at(lv.node, 0, plaqueH * 0.31 + 34);
 
     // 星星挂在木牌下沿：灰色星位先在，金星依次点亮
     const got = d.stars ? d.stars.stars : 3;
@@ -580,7 +585,7 @@ export class ResultPage extends Page {
     });
 
     // 常驻：花瓣雨——这一关收的几种花，小小的、半透明，从上往下飘，边飘边转、左右摆
-    const rain = harvest;
+    const rain = harvest.length ? harvest : coins3;
     let k = 0;
     const drop = () => {
       if (!petals.isValid || !petals.activeInHierarchy) return;

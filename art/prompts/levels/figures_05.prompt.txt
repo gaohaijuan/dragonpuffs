@@ -1,0 +1,29 @@
+Create one 1536 by 1536 square production sheet with 16 different large treasure buildings and vehicles. Use the supplied batch 03 sheet as a visual reference for its rounded, solid silhouettes, hard flat colour boundaries, generous cell spacing and cheerful proportions. Lay out an invisible, equally spaced four-by-four grid of 384-pixel square cells. Centre each complete object within its own cell, with its longest dimension occupying 78–82% of the cell. Keep clear, uninterrupted magenta gutters. All sixteen objects have equal visual weight.
+
+These shapes will be converted into sculptures only 16–20 voxels wide. Make them broad, compact and built from large connected masses. Exaggerate the details that identify each silhouette: three big sails, three castle towers, staggered domes, distinct temple steps, four windmill blades, locomotive chimney and tender, clock face. Give supporting masts, columns and basket connectors at least one tenth of the object's width. Use very few bold geometric jewel shapes as inlays. Use orthographic front elevations, with exact flat broadside elevations for the vehicles described in profile. Show a single elevation on a common level baseline inside each cell; avoid perspective and visible side planes. Keep walls, decks and cabins visually solid. No animals, dragons, people, vegetation, rider, ground, water, smoke, scenery or thin rigging. No labels, numerals, grid lines, frames, outlines, gradients, highlights, shading, texture or shadows.
+
+The background and open gaps must be entirely solid #FF00FF. Each object uses just 3–5 flat swatches from this palette: red #E62739, blue #2E86F5, yellow #FFD62B, green #22B14C, purple #8A3FE6, orange #FF8A1C, pink #FF9CC6, cyan #25C9D6, cream #F7F2E8, charcoal #2D3048, brown #7D4526, lime #A6D934. Keep adjacent patches clearly distinct. Arrange the objects in strict reading order.
+
+Top row, left to right:
+1. A treasure galleon in broadside profile: deep brown hull with a yellow gold rail and ruby inlays, three billowing cream sails, thick brown masts with a blue gem on the highest one.
+2. A frontal gem castle: three stout round towers, taller middle tower, three purple tower roofs, cream curtain walls, brown central gate and a bold gem set in each tower.
+3. A wide blue palace with one large round gold dome and two smaller flanking domes, a row of thick entrance columns across the front.
+4. A green stepped jungle temple: five broad stepped tiers narrowing to a squat shrine with one dark doorway, one large ruby on its front.
+
+Second row, left to right:
+5. A broad red-and-cream striped lighthouse on solid blue rocks, crowned by a large yellow gemstone lamp.
+6. A gold royal coach in profile: plump pumpkin-shaped yellow carriage body, big cyan window, two large wheels and a small broad gold crown on the roof, unhitched.
+7. A royal throne seen head-on: high red backrest, thick golden frame and armrests, three large jewels across the top.
+8. A hot-air balloon: large yellow-and-purple vertically striped envelope, a single belt of jewels and a brown basket attached below with chunky connectors.
+
+Third row, left to right:
+9. A windmill with a stout pink tower, exactly four broad cream blades in an X and one large blue sapphire for a hub.
+10. A steam locomotive and its single attached tender seen broadside: red boiler, gold trim, a thick short chimney, big wheels and a tender full of yellow coins.
+11. A tall, sturdy cyan crystal tower with a few large yellow windows and one enormous purple crystal forming its crown.
+12. A five-storey gold pagoda: five distinct broad red eaves over yellow walls, successively smaller upwards, one large green jewel at the peak.
+
+Bottom row, left to right:
+13. A monumental city gate: thick charcoal stone wall, broad brown wooden arched door with a ring of alternating ruby, blue and green jewel blocks.
+14. A gold airship in profile: horizontally elongated orange envelope clasped by broad yellow bands, two chunky tail fins and a blue gondola attached below.
+15. A four-wheeled wooden treasure wagon shown broadside, with two prominent near-side wheel discs. Its bed carries one oversized open chest overflowing with gold coins and large coloured gems. Keep the open chest silhouette distinct from the locomotive tender.
+16. A blue clock tower with a dominant cream clock face in a thick yellow bezel, two bold hands without numbers, a short pointed red roof and a jewel at the tip.

@@ -247,6 +247,10 @@ export class PlayPage extends Page implements GameHost {
       if (this.run && this.run.game !== App.rules.id) this.run = null;
       if (this.arg.resume && !this.run) this.arg.resume = false;
       this.lv = await config.loadLevel(Meta.levelFile(id, config.levelCount));
+      // 同一关连输易化（docs/01 2.4）：续局按现场还原、每日挑战不易化
+      const easeMod = gameplay();
+      const ease = this.arg.daily || this.arg.resume ? 0 : Meta.easeFor(save.data, config.eco, id);
+      if (ease > 0 && easeMod.ease) this.lv = easeMod.ease(this.lv, ease);
       // 局内图：先等整批，再查漏；场地必需的（game/）漏了单独再读，两次还没有就回主页（不开一个缺图的场地）
       const need = gameFrames(language());
       await loadFrames(need).catch(() => undefined);

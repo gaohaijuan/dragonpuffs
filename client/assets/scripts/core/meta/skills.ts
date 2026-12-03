@@ -99,6 +99,29 @@ export function grantGift(save: SaveData, eco: EconomyConfig, levelId: number): 
   return ids;
 }
 
+/**
+ * 新手保护期「输了再进送道具」（docs/01 4.2b）：第 protect.until 关（含）以前，在当前进度关输过（含中途离开）再进这一关，
+ * 送 1 个 protect.gift 里第一个已解锁的道具（卡住多半是栖位满了，所以加栖位排第一；没解锁的不送——没学过的道具送了也不会用）。
+ * 同一关只送一次（换关清零）。送了返回道具 id，没送返回 null
+ */
+export function retryGift(save: SaveData, eco: EconomyConfig, levelId: number): string | null {
+  const p = eco.protect;
+  if (!p || levelId !== save.level || levelId > p.until) return null;
+  const f = save.fails;
+  if (f.level !== levelId || f.count < 1 || f.gifted) return null;
+  const id = p.gift.find((g) => ids(eco).includes(g) && isUnlocked(eco, g, levelId));
+  if (!id) return null;
+  add(save, id, 1);
+  f.gifted = true;
+  return id;
+}
+
+/** 新手保护期：这一局第一次输时复活免费（docs/01 4.2b）；revives = 这一局已经复活了几次 */
+export function freeRevive(eco: EconomyConfig, levelId: number, revives: number): boolean {
+  const p = eco.protect;
+  return !!p && p.freeRevive && levelId > 0 && levelId <= p.until && revives === 0;
+}
+
 export interface UseResult {
   ok: boolean;
   free: boolean;

@@ -21,6 +21,8 @@ interface GenRow {
   bury?: number;
   view?: [number, number];
   pass?: number;
+  /** 至少几条龙（cap 只在 方块数 / dragons 以下挑；参考游戏第 3–10 关 12–27 条） */
+  dragons?: number;
   coins?: number;
   /** 发牌种子的偏移（自动挑出来的，写回 gen.json；不叫 seed：fromParams 把 seed 当成整个种子） */
   deal?: number;
@@ -46,7 +48,9 @@ function tune(row: GenRow, model: { size: [number, number, number]; layers: stri
   let cubes = 0;
   for (const l of model.layers) for (const r of l) for (const ch of r) if (ch !== '.') cubes++;
   const capMin = Math.max(10, Math.ceil(cubes / 60));
-  const caps = [60, 48, 40, 32, 26, 22, 18, 15, 12, 10].filter((c) => c >= capMin);
+  const capMax = row.dragons ? Math.max(capMin, Math.floor(cubes / row.dragons)) : 60;
+  const caps = [60, 48, 40, 32, 26, 22, 18, 15, 12, 10, 8, 6].filter((c) => c >= capMin && c <= capMax);
+  if (caps.length === 0 || caps[0] < capMax) caps.unshift(Math.min(60, capMax));
   if (caps.length === 0) caps.push(capMin);
   const BURY = [0, 0.3, 0.6, 0.9];
   let best = { bury: 0, seed: 0, cap: caps[0], err: Infinity, rate: 0 };

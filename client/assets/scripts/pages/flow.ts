@@ -179,6 +179,9 @@ export function onLevelStart(g: PlayPage): void {
   if (g.arg.daily) return;
   const lvl = g.arg.level;
   const tips: string[] = [];
+  // 新手保护期：这一关输过再进，送 1 个道具（docs/01 4.2b）；续局不送
+  const gift = g.moved ? null : Skills.retryGift(s, App.config.eco, lvl);
+  if (gift) App.save.write();
   g.tutor = '';
   // 这一关要弹的说明（shell_ui.json 的 tips：关卡号 → 文案键，逗号隔开）
   const extra = App.config.ui.tips[String(lvl)];
@@ -201,7 +204,15 @@ export function onLevelStart(g: PlayPage): void {
       show(i + 1);
     });
   };
-  fx.delay(g.node, App.config.ui.tutorial.delay, () => show(0));
+  fx.delay(g.node, App.config.ui.tutorial.delay, () => {
+    if (!gift) return show(0);
+    g.paused = true;
+    giftPopup([gift], 1, () => {
+      g.paused = false;
+      g.refreshSkills();
+      show(0);
+    }, 'RETRY_GIFT_TITLE', 'RETRY_GIFT_LINE');
+  });
 }
 
 /** 一条说明：上面一张图（玩法块拼的配图，没有就用星星），下面一句话，「知道了」 */
@@ -230,6 +241,7 @@ export function checkTutorial(g: PlayPage): void {
     g.tutor = '';
     return;
   }
+  if (g.view.tutorReady && !g.view.tutorReady(id)) return;
   const s = App.save.data;
   PlayerData.markTip(s, `skill_${id}`);
   App.save.write();
@@ -630,9 +642,10 @@ function revivePopup(g: PlayPage): void {
   const cfg = App.config.ui.lose;
   const list = cfg.reviveCoinsBy && cfg.reviveCoinsBy.length > 0 ? cfg.reviveCoinsBy : [cfg.reviveCoins];
   const price = list[Math.min(g.revives, list.length - 1)];
-  const byAd = g.adRevived < (cfg.reviveAds ?? 1) && offerAd('rv_revive');
-  // 失败礼包（docs/11 第 4 节第 3 条）：有内购、到了 from 关才有；金币不够时它顶到主按钮的位置
-  const offer = g.arg.daily ? undefined : Store.visible('fail', g.arg.level)[0];
+  const free = !g.arg.daily && Skills.freeRevive(App.config.eco, g.arg.level, g.revives);
+  const byAd = !free && g.adRevived < (cfg.reviveAds ?? 1) && offerAd('rv_revive');
+  // 失败礼包（docs/11 第 4 节第 3 条）：有内购、到了 from 关才有；金币不够时它顶到主按钮的位置；免费复活时不卖
+  const offer = g.arg.daily || free ? undefined : Store.visible('fail', g.arg.level)[0];
   const short = App.save.data.coins < price;
   const extra = offer ? 176 : 0;
   const top = extra / 2;
@@ -674,80 +687,88 @@ function revivePopup(g: PlayPage): void {
     sfx('revive');
     g.refreshSkills();
   };
-  const coins = button(p.body, {
-    color: 'green',
-    w: byAd ? 360 : 500,
-    h: byAd ? 92 : 116,
-    icon: 'icon/coin',
-    label: String(price),
-    onTap: () => {
-      if (App.save.data.coins < price) {
-        needCoins(price);
-        return;
-      }
-      if (!spend(price)) return;
-      // spend 只查够不够、不扣钱（道具、生命的扣款在 core 里），复活没有 core 函数，在这里扣
-      App.save.data.coins -= price;
-      App.save.write();
-      done('coins');
-    },
-  });
   let y = -52 + top;
-  const placeCoins = (): void => {
-    const ch = byAd ? 92 : 116;
-    at(coins.node, 0, y - ch / 2);
-    y -= ch + 20;
-  };
-  const placeOffer = (): void => {
-    if (!offer) return;
-    const card = failOfferCard(p.body, offer, () => {
-      void (async () => {
-        ui.busy(true);
-        let r: Store.BuyOutcome;
-        try {
-          r = await Store.buy(offer, 'fail');
-        } finally {
-          ui.busy(false);
+  if (free) {
+    // 新手保护期（docs/01 4.2b）：这一局第一次输，免费继续，不出广告和金币
+    const fb = button(p.body, { color: 'green', w: 500, h: 116, fontSize: 40, label: tr('H_REVIVE_FREE'), onTap: () => done('free') });
+    at(fb.node, 0, y - 58);
+    y -= 116 + 20;
+    fx.breathe(fb.node, 0.035, 1.2);
+  } else {
+    const coins = button(p.body, {
+      color: 'green',
+      w: byAd ? 360 : 500,
+      h: byAd ? 92 : 116,
+      icon: 'icon/coin',
+      label: String(price),
+      onTap: () => {
+        if (App.save.data.coins < price) {
+          needCoins(price);
+          return;
         }
-        if (r.status === 'ok') {
-          ui.toast(tr('IAP_THANKS'));
-          ui.refresh();
-          done('iap');
-        } else if (r.status === 'cancel') ui.toast(tr('IAP_CANCELLED'));
-        else if (r.status === 'pending') ui.toast(tr('IAP_PENDING'));
-        else if (r.status === 'error') ui.toast(tr('IAP_FAILED'));
-      })();
-    });
-    at(card, 0, y - 78);
-    y -= 156 + 20;
-  };
-  // 定稿：看广告继续是主按钮（首版只靠广告收入），金币在它下面
-  if (byAd) {
-    const ad = button(p.body, {
-      color: 'yellow',
-      w: 500,
-      h: 116,
-      fontSize: 40,
-      icon: 'kit/ic_video',
-      label: tr('H_REVIVE_AD'),
-      onTap: async () => {
-        if (!(await watchAd('rv_revive'))) return;
-        rewardGranted('rv_revive');
-        done('ad');
+        if (!spend(price)) return;
+        // spend 只查够不够、不扣钱（道具、生命的扣款在 core 里），复活没有 core 函数，在这里扣
+        App.save.data.coins -= price;
+        App.save.write();
+        done('coins');
       },
     });
-    at(ad.node, 0, y - 58);
-    y -= 116 + 20;
-    fx.breathe(ad.node, 0.035, 1.2);
+    const placeCoins = (): void => {
+      const ch = byAd ? 92 : 116;
+      at(coins.node, 0, y - ch / 2);
+      y -= ch + 20;
+    };
+    const placeOffer = (): void => {
+      if (!offer) return;
+      const card = failOfferCard(p.body, offer, () => {
+        void (async () => {
+          ui.busy(true);
+          let r: Store.BuyOutcome;
+          try {
+            r = await Store.buy(offer, 'fail');
+          } finally {
+            ui.busy(false);
+          }
+          if (r.status === 'ok') {
+            ui.toast(tr('IAP_THANKS'));
+            ui.refresh();
+            done('iap');
+          } else if (r.status === 'cancel') ui.toast(tr('IAP_CANCELLED'));
+          else if (r.status === 'pending') ui.toast(tr('IAP_PENDING'));
+          else if (r.status === 'error') ui.toast(tr('IAP_FAILED'));
+        })();
+      });
+      at(card, 0, y - 78);
+      y -= 156 + 20;
+    };
+    // 定稿：看广告继续是主按钮（首版只靠广告收入），金币在它下面
+    if (byAd) {
+      const ad = button(p.body, {
+        color: 'yellow',
+        w: 500,
+        h: 116,
+        fontSize: 40,
+        icon: 'kit/ic_video',
+        label: tr('H_REVIVE_AD'),
+        onTap: async () => {
+          if (!(await watchAd('rv_revive'))) return;
+          rewardGranted('rv_revive');
+          done('ad');
+        },
+      });
+      at(ad.node, 0, y - 58);
+      y -= 116 + 20;
+      fx.breathe(ad.node, 0.035, 1.2);
+    }
+    if (offer && short) {
+      placeOffer();
+      placeCoins();
+    } else {
+      placeCoins();
+      placeOffer();
+    }
+    if (!byAd) fx.breathe(coins.node, 0.035, 1.2);
   }
-  if (offer && short) {
-    placeOffer();
-    placeCoins();
-  } else {
-    placeCoins();
-    placeOffer();
-  }
-  if (!byAd) fx.breathe(coins.node, 0.035, 1.2);
   const give = button(p.body, {
     color: 'gray',
     w: 300,
@@ -760,7 +781,9 @@ function revivePopup(g: PlayPage): void {
         p.close();
         failPopup(g);
       };
-      if (Lives.enabled(App.config.eco) && !g.arg.daily) confirmLeave(leave);
+      // 前几关、无限生命期间输了不扣命（Lives.lose），就不提醒「−1」
+      const eco = App.config.eco;
+      if (Lives.enabled(eco) && !g.arg.daily && g.arg.level > eco.lives.freeUntilLevel && !Lives.isUnlimited(App.save.data, now())) confirmLeave(leave);
       else leave();
     },
   });

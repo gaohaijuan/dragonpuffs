@@ -70,6 +70,11 @@ export interface GameView {
   /** 这个道具现在用了没效果吗（道具键变灰）；不给 = 都有效果 */
   skillOff?(id: string): boolean;
   cancelSkill(): void;
+  /**
+   * 新道具的强制教学现在开始合不合适（可选；不写 = 一开局能用就教）。救场型道具（加栖位）等快卡住的那一刻再教：
+   * 玩家在最紧张的时候被救回来，才记得住它什么时候用（docs/01 1.6）
+   */
+  tutorReady?(id: string): boolean;
   /** 提示一步（闲置提示） */
   hint(): void;
   /** 机器人替玩家走一步（./run.sh auto、录屏）；没步可走返回 false */
@@ -116,6 +121,11 @@ export interface GameplayModule {
   /** 道具（顺序 = 道具栏顺序；数量、价格、解锁在 economy.json 的 skills） */
   skills: SkillDef[];
   createView(host: GameHost, level: LevelBase): GameView;
+  /**
+   * 连输易化（可选，docs/01 2.4）：同一关连输到 economy.easeAfterFails 的次数时，开局前把关卡换成易化 n 档的版本（返回新对象，别改传进来的）。
+   * 不写 = 这个玩法不易化。喷喷小龙：每档开局多一个栖位
+   */
+  ease?(level: LevelBase, n: number): LevelBase;
   /** 这一关开局时的目标（局内页先按它排好目标面板，再建场地）；空数组 = 玩法自己在场地里画目标（不要目标面板） */
   goalsOf(level: LevelBase): GoalView[];
   /** 结算页飞进花环的东西（过关收成的那几样，按局面）：返回图的键（局内页结束时问场地）；不给 = 用金币 */

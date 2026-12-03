@@ -81,7 +81,7 @@ describe('生命', () => {
     assert.equal(Meta.settleAbandoned(s, ECO, NOW), true);
     assert.equal(s.lives.count, before - 1);
     assert.equal(s.playing, 0);
-    assert.deepEqual(s.fails, { level: 30, count: 1 });
+    assert.deepEqual(s.fails, { level: 30, count: 1, gifted: false });
     assert.equal(Meta.settleAbandoned(s, ECO, NOW), false);
     assert.equal(s.lives.count, before - 1);
     s.playing = ECO.lives.freeUntilLevel;
@@ -96,6 +96,65 @@ describe('生命', () => {
     assert.equal(Lives.lose(s, ECO_ON, 30, true, NOW), true);
     Lives.grantUnlimited(s, 600, NOW);
     assert.equal(Lives.lose(s, ECO_ON, 30, true, NOW + 10), false);
+  });
+});
+
+describe('新手保护期（docs/01 4.2b）', () => {
+  const P = ECO.protect;
+
+  it('配了保护期：前 until 关不扣命，和保护期一样长', () => {
+    assert.ok(P);
+    assert.equal(ECO.lives.freeUntilLevel, P.until);
+  });
+
+  it('输了再进送 1 个已解锁的道具，同一关只送一次；换关清零', () => {
+    assert.ok(P);
+    const bay = Skills.unlockLevel(ECO, P.gift[0]);
+    const lvl = Math.min(P.until, bay + 1);
+    const s = fresh(ECO, lvl);
+    assert.equal(Skills.retryGift(s, ECO, lvl), null, '没输过不送');
+    Meta.failLevel(s, ECO, lvl);
+    const before = Skills.count(s, P.gift[0]);
+    assert.equal(Skills.retryGift(s, ECO, lvl), P.gift[0]);
+    assert.equal(Skills.count(s, P.gift[0]), before + 1);
+    Meta.failLevel(s, ECO, lvl);
+    assert.equal(Skills.retryGift(s, ECO, lvl), null, '同一关只送一次');
+    s.level = lvl + 1;
+    Meta.failLevel(s, ECO, lvl + 1);
+    assert.equal(s.fails.gifted, false);
+    if (lvl + 1 <= P.until) assert.equal(Skills.retryGift(s, ECO, lvl + 1), P.gift[0]);
+  });
+
+  it('道具还没解锁的关、保护期以后、重玩旧关都不送', () => {
+    assert.ok(P);
+    const first = Math.min(...P.gift.map((id) => Skills.unlockLevel(ECO, id)));
+    if (first > 1) {
+      const s = fresh(ECO, first - 1);
+      Meta.failLevel(s, ECO, first - 1);
+      assert.equal(Skills.retryGift(s, ECO, first - 1), null);
+    }
+    const late = fresh(ECO, P.until + 1);
+    Meta.failLevel(late, ECO, P.until + 1);
+    assert.equal(Skills.retryGift(late, ECO, P.until + 1), null);
+    const old = fresh(ECO, P.until);
+    Meta.failLevel(old, ECO, P.until);
+    assert.equal(Skills.retryGift(old, ECO, P.until - 1), null);
+  });
+
+  it('每局第一次输复活免费，第二次起照常；保护期以后、每日挑战（关号 0）不免费', () => {
+    assert.ok(P);
+    assert.equal(Skills.freeRevive(ECO, 1, 0), P.freeRevive);
+    assert.equal(Skills.freeRevive(ECO, P.until, 1), false);
+    assert.equal(Skills.freeRevive(ECO, P.until + 1, 0), false);
+    assert.equal(Skills.freeRevive(ECO, 0, 0), false);
+  });
+
+  it('同一关连输 2 次、4 次各易化一档', () => {
+    const s = fresh(ECO, 12);
+    assert.equal(Meta.easeFor(s, ECO, 12), 0);
+    const got = [1, 2, 3, 4].map(() => Meta.failLevel(s, ECO, 12));
+    assert.deepEqual(got, [0, 1, 1, 2]);
+    assert.equal(Meta.easeFor(s, ECO, 13), 0);
   });
 });
 

@@ -533,8 +533,8 @@ export function livesPopup(onChange?: () => void): void {
 // ---------------------------------------------------------------- 道具礼包（docs/01）
 
 /** 第一次过了礼包关：每种道具各送几个，并告诉玩家从下一关起道具要用库存或金币了。关掉后接着 onDone */
-export function giftPopup(ids: string[], count: number, onDone: () => void): void {
-  const p = openPopup({ w: 620, h: 470, title: tr('GIFT_TITLE'), onClose: onDone });
+export function giftPopup(ids: string[], count: number, onDone: () => void, titleKey = 'GIFT_TITLE', lineKey = 'GIFT_LINE'): void {
+  const p = openPopup({ w: 620, h: 470, title: tr(titleKey), onClose: onDone });
   // 三枚道具果冻键 + 下面浅紫数量牌（效果图 ui_page_booster_pack）
   ids.forEach((id, i) => {
     const x = (i - (ids.length - 1) / 2) * 180;
@@ -545,7 +545,7 @@ export function giftPopup(ids: string[], count: number, onDone: () => void): voi
     at(pill, x, 22);
     at(text(pill, `×${count}`, 30).node, 0, 3);
   });
-  const line = text(p.body, tr('GIFT_LINE'), 30, { width: 540 });
+  const line = text(p.body, tr(lineKey), 30, { width: 540 });
   at(line.node, 0, -50);
   const ok = button(p.body, { color: 'green', w: 400, h: 108, label: tr('GOT_IT'), fontSize: 46, onTap: () => p.close() });
   at(ok.node, 0, -150);
