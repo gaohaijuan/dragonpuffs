@@ -100,6 +100,14 @@ export class Config {
   }
 
   /** 读一关（config/game/<玩法 id>/levels/level_XXXX.json），按玩法规则校验；读过的留着 */
+  /** 调试用：把第 slot 关临时换成另一份关卡文件（样板关，编号 900 起，不在索引里）；只改内存，刷新就还原 */
+  async swapLevel(slot: number, fileId: number): Promise<void> {
+    const raw = await loadJson<unknown>(`${this.dir}/levels/${levelFileName(fileId)}`);
+    const { level, issues } = this.rules.parseLevel(raw);
+    if (!level) throw new Error(`第 ${fileId} 关的数据不对：${issues.map((i) => i.msg).join('；')}`);
+    this.levelCache.set(slot, level);
+  }
+
   async loadLevel(id: number): Promise<LevelBase> {
     const hit = this.levelCache.get(id);
     if (hit) return hit;

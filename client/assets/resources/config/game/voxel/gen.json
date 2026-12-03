@@ -17,13 +17,9 @@
       "minAmmo": 8,
       "pass": 0.99,
       "deal": 0,
-      "cap": 100,
+      "cap": 49,
       "dragons": 6,
-      "bury": 0,
-      "view": [
-        3,
-        9
-      ]
+      "bury": 0
     },
     {
       "id": 2,
@@ -1599,6 +1595,24 @@
       "bury": 0.6,
       "deal": 0,
       "cap": 40
+    }
+  ],
+  "samples": [
+    {
+      "id": 900,
+      "kind": "normal",
+      "cols": 2,
+      "bays": 5,
+      "merge": false,
+      "minAmmo": 8,
+      "pass": 0.99,
+      "deal": 0,
+      "cap": 100,
+      "bury": 0,
+      "view": [
+        3,
+        9
+      ]
     }
   ]
 }

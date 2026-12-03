@@ -126,6 +126,11 @@ export function install(query: Record<string, string>, debug: boolean): void {
       closeAllPopups();
       return popupCount();
     },
+    /** 进样板关（docs/11「宝石块材质」；编号 900 起，不在主线里）：临时把它换到第 1 关的位置再进第 1 关，刷新页面就还原 */
+    playSample: (fileId = 900) => {
+      void App.config.swapLevel(1, fileId).then(() => (window as unknown as { __game: { playLevel: (n: number) => unknown } }).__game.playLevel(1));
+      return fileId;
+    },
     /** 进第 n 关 */
     playLevel: (n: number) => {
       closeAllPopups();

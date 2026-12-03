@@ -6,7 +6,7 @@ import { cubesOf } from '../../../assets/scripts/game/voxel/rules/level';
 import type { VoxelLevel } from '../../../assets/scripts/game/voxel/rules/types';
 import { mergeIndex } from '../../../assets/scripts/core/levels/table';
 import { GAME_CONFIG, findSolution, measure, parseArgs, readIndex, rules, selectGame, writeIndex, writeLevel } from '../common';
-import { MODELS } from './models';
+import { MODELS, SAMPLE_FROM } from './models';
 
 selectGame('voxel');
 
@@ -34,7 +34,7 @@ const { pos, opt } = parseArgs(process.argv.slice(2));
 const TRIALS = opt.fast ? 12 : 30;
 const file = join(GAME_CONFIG, 'gen.json');
 if (!existsSync(file)) throw new Error(`没有出题参数表：${file}`);
-const table = JSON.parse(readFileSync(file, 'utf8')) as { pace: { normal: number; hard: number; boss: number }; hardEvery: number; bossEvery: number; levels: GenRow[] };
+const table = JSON.parse(readFileSync(file, 'utf8')) as { pace: { normal: number; hard: number; boss: number }; hardEvery: number; bossEvery: number; levels: GenRow[]; samples?: GenRow[] };
 const from = pos[0] ? Number(pos[0]) : 1;
 const to = pos[1] ? Number(pos[1]) : Infinity;
 
@@ -116,7 +116,8 @@ const LOOSE = 0.12;
 const out: VoxelLevel[] = [];
 const done = new Set<number>();
 let tuned = false;
-for (const row of table.levels) {
+// samples：样板关（编号 900 起，不进主线和索引；拿来把模型质感做对，docs/11「宝石块材质」）。参数写死，不自动挑
+for (const row of [...table.levels, ...(table.samples ?? [])]) {
   if (row.id < from || row.id > to || (only && !only.has(row.id))) continue;
   done.add(row.id);
   const make = MODELS[row.id];
@@ -124,7 +125,7 @@ for (const row of table.levels) {
   const model = make();
   // 没写 bury 的关：按目标过关率（随手玩的机器人）自动挑 cap、bury 和发牌种子，写回 gen.json（--fast 少打几局；--retune 全部重挑）
   let pick = { bury: row.bury, seed: row.deal ?? 0, cap: row.cap };
-  if ((row.bury === undefined || opt.retune) && row.pass !== undefined) {
+  if ((row.bury === undefined || opt.retune) && row.pass !== undefined && row.id < SAMPLE_FROM) {
     let t = tune(row, model);
     const want = row.pass;
     while (t.rate > want + LOOSE) {
@@ -174,6 +175,6 @@ ix.game = 'voxel';
 ix.pace = table.pace;
 ix.hardEvery = table.hardEvery;
 ix.bossEvery = table.bossEvery;
-const merged = mergeIndex(ix, out.map((lv) => ({ id: lv.id, kind: lv.kind, pass: lv.pass, mechanics: lv.mechanics })));
+const merged = mergeIndex(ix, out.filter((lv) => lv.id < SAMPLE_FROM).map((lv) => ({ id: lv.id, kind: lv.kind, pass: lv.pass, mechanics: lv.mechanics })));
 writeIndex(merged);
 console.log(`写了 ${out.length} 关，索引共 ${merged.total} 关`);
