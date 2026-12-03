@@ -14,14 +14,15 @@ import { jiggle, land } from '../../../ui/motion';
 import { getTheme } from '../../../ui/theme';
 import { chooseDeploy } from '../rules/bot';
 import { PIECE_COLORS } from '../rules/level';
-import { anyFielded, apply, bestView, canRevive, exposure, fielded, freeBay, newState, queued, result, revive, rngStep, setView, sightOf } from '../rules/rules';
+import { anyFielded, apply, bestView, canRevive, exposure, fielded, freeBay, newState, result, revive, rngStep, setView, sightOf } from '../rules/rules';
 import { pitchDeg, pitchStepOf, yawDeg, yawStepOf } from '../rules/sight';
 import {
   COLOR_CHARS,
+  DEFAULT_BAYS,
   MAX_BAYS,
   MAX_SPARE,
   MOVE_BAY,
-  MOVE_SHUFFLE,
+  MOVE_CLEAR,
   MOVE_TICK,
   PITCH_MIN_DEG,
   PITCH_STEPS,
@@ -36,7 +37,7 @@ import {
 } from '../rules/types';
 import { collectBack, fingerAt, flyAway, hatchShell, landDust, mergeBurst, popCube, puff, swipeHint } from './fieldFx';
 import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
-import { UnitSprite, setBackArt, type EggLook, type Mood } from './unit';
+import { UnitSprite, setBackArt, unitFrame, type EggLook, type Mood } from './unit';
 import { bayPad, paintPad, type PadState } from './stage';
 
 interface Shot {
@@ -72,7 +73,10 @@ export function pieceRgb(i: number): number {
 }
 
 /** 卡到只剩 1 个空位时，按这个顺序提示能救场的道具（docs/11 第 3 节） */
-const RESCUE = ['bay', 'pick', 'shuffle'];
+const RESCUE = ['bay', 'pick', 'clear'];
+
+/** 下排一排几个巢（开局的 5 个，docs/11 第 2 节）；多开的第 6、7 个在下排两端的正上方，上排中间是备用排 */
+const ROW = DEFAULT_BAYS;
 
 export class VoxelField implements GameView {
   readonly node: Node;
@@ -154,10 +158,11 @@ export class VoxelField implements GameView {
     // ui_page_game 量：9:16 下栖位中心约 46%、三排蛋约 58 / 67 / 76%，原来分别低了 6 和 2–3 个百分点）
     const lanesH = this.U + (this.rows - 1) * this.rowGap + 18;
     this.lanesTop = bottom + this.num('lanesLift', 0) + lanesH;
-    this.baySize = Math.min(this.num('bay', 112), (a.w - 24) / MAX_BAYS - 14);
+    // 下排一排 5 个巢（用户 2026-12-03：一排 5 个、放大）；上排两端的广告格和中间的备用排压在雕像下沿两边，只让出一部分高度
+    this.baySize = Math.min(this.num('bay', 132), (a.w - 24) / ROW - 14);
     const baysH = this.baySize + 26;
     this.baysY = this.lanesTop + this.num('bayGap', 0) + baysH / 2;
-    const modelBottom = this.lanesTop + this.num('bayGap', 0) + baysH + 8;
+    const modelBottom = this.baysY + this.baySize * (0.5 + this.num('topRowShare', 0.4)) + 8;
     const modelTop = top - 6;
     this.modelY = (modelTop + modelBottom) / 2;
     this.modelH = modelTop - modelBottom;
@@ -207,9 +212,9 @@ export class VoxelField implements GameView {
       at(tag.node, last.x + this.U * 0.36, last.y - this.U * 0.3);
       this.moreTags.push(tag);
     }
-    // 六只巢下面一条石台（docs/11 7.1；定稿 ui_page_game_nests_v2.png）
+    // 下排五只巢下面一条石台（docs/11 7.1；定稿 ui_page_game_nests_v2.png）
     const l0 = this.bayPos(0);
-    const l1 = this.bayPos(MAX_BAYS - 1);
+    const l1 = this.bayPos(ROW - 1);
     const ledgeH = this.baySize * 0.36;
     const ledge = plate(this.padLayer, 'a/nest_ledge', l1.x - l0.x + this.baySize * 1.3, ledgeH, 'ledge');
     at(ledge, this.host.area.x, this.baysY - this.baySize * 0.62);
@@ -277,8 +282,9 @@ export class VoxelField implements GameView {
       const p = this.bayPos(b);
       at(u.node, p.x, p.y);
       u.setDocked(this.mirrorBay(b), false);
-      u.setNest(this.baySize);
-      if (unit.size > 1) u.node.setScale(this.bigScale(), this.bigScale(), 1);
+      u.setNest(this.baySize / this.nestK());
+      const k = this.nestK() * (unit.size > 1 ? this.bigScale() : 1);
+      u.node.setScale(k, k, 1);
       this.bayUnits[b] = u;
     });
     this.s.spare.forEach((unit, j) => {
@@ -300,21 +306,35 @@ export class VoxelField implements GameView {
     return this.num('mergeScale', 1.22);
   }
 
+  /** 坐巢的龙比备选区的蛋放大多少：龙高 ≈ 巢宽 × nestUnit（巢放大了，龙跟着大，用户 2026-12-03） */
+  private nestK(): number {
+    return Math.max(1, (this.baySize * this.num('nestUnit', 1.35)) / this.U);
+  }
+
   /** 右半边的栖位：小龙背面图镜像，侧身朝中间的雕像（背面图本身朝右上） */
   private mirrorBay(b: number): boolean {
     return this.bayPos(b).x > this.host.area.x + 1;
   }
 
+  /** 第 b 个栖位：0–4 下排一排；5、6 是多开的两格，在下排最左、最右那只的正上方（先开左边） */
   private bayPos(b: number): { x: number; y: number } {
-    const gap = Math.min(this.baySize + 14, (this.host.area.w - 16) / MAX_BAYS);
-    return { x: this.host.area.x + (b - (MAX_BAYS - 1) / 2) * gap, y: this.baysY };
+    const gap = Math.min(this.baySize + 16, (this.host.area.w - 16) / ROW);
+    if (b >= ROW) {
+      const under = b === ROW ? 0 : ROW - 1;
+      return { x: this.bayPos(under).x, y: this.topRowY() };
+    }
+    return { x: this.host.area.x + (b - (ROW - 1) / 2) * gap, y: this.baysY };
   }
 
-  /** 备用排第 j 格：栖位正上方一排小一号的位置，贴着雕像底边 */
+  /** 上排（两端的广告格、中间的备用排）的高度 */
+  private topRowY(): number {
+    return this.baysY + this.baySize * this.num('topRowUp', 1.08);
+  }
+
+  /** 备用排第 j 格：上排中间 3 格（夹在两端的广告格之间），小一号 */
   private sparePos(j: number): { x: number; y: number } {
-    const gap = Math.min(this.baySize + 14, (this.host.area.w - 16) / MAX_SPARE) * 0.86;
-    const y = this.baysY + this.baySize * 0.5 + this.U * this.spareScale() * 0.5 + 6;
-    return { x: this.host.area.x + (j - (MAX_SPARE - 1) / 2) * gap, y };
+    const first = Math.round((ROW - MAX_SPARE) / 2);
+    return { x: this.bayPos(first + j).x, y: this.topRowY() - this.baySize * 0.1 };
   }
 
   private spareScale(): number {
@@ -424,12 +444,13 @@ export class VoxelField implements GameView {
     if (this.clock - (this.lastTap[c] ?? -9) < this.num('tapGap', 0.25)) return;
     this.lastTap[c] = this.clock;
     const skill = this.pending;
+    // 清色：点哪颗蛋就清哪种颜色
+    if (skill?.id === 'clear') return this.clearPick(this.level.queue[lane[k]].color);
     if (skill && k > 0) {
       // 点名道具：后排的也能叫出来；真能叫才扣次数
       if (freeBay(this.s) < 0) return this.reject(c, k);
       if (!skill.pay()) return this.cancelSkill();
-      this.pending = null;
-      this.host.targetHint(null);
+      this.cancelSkill();
       this.send(pickMove(c, k), false);
       return;
     }
@@ -496,10 +517,8 @@ export class VoxelField implements GameView {
           this.playRevive((e.moved as { from: number; to: number }[] | undefined) ?? []);
           feedback('success', 0.4);
           break;
-        case 'shuffle':
-          this.layoutLanes(true);
-          feedback('success', 0.3);
-          this.mark(0.3);
+        case 'clear':
+          this.playClear(e.color as number, e.cells as number[], e.units as { slot: number; id: number }[], e.queued as number[]);
           break;
         case 'lost':
           for (let b = 0; b < this.s.bays.length; b++) this.padState(b, 'warn');
@@ -631,13 +650,14 @@ export class VoxelField implements GameView {
     }
     const go = (): void => {
       if (!u.node.isValid) return;
-      // 空中扇翅膀（活的小龙），落进巢收起
+      // 空中扇翅膀（活的小龙），落进巢收起；飞的途中放大到坐巢的大小
       u.fly(true);
-      tween(u.node).to(dur, { scale: new Vec3(1, 1, 1) }).start();
+      const nk = this.nestK();
+      tween(u.node).to(dur, { scale: new Vec3(nk, nk, 1) }).start();
       // 飞到一半转身：背面朝玩家、脸朝雕像（docs/01 第 3 节）
       fx.delay(u.node, dur * 0.4, () => u.node.isValid && u.setDocked(this.mirrorBay(bay), true));
       // 落进巢：前沿在快落地时叠上来（飞行途中不挡）
-      fx.delay(u.node, dur * 0.85, () => u.node.isValid && u.setNest(this.baySize));
+      fx.delay(u.node, dur * 0.85, () => u.node.isValid && u.setNest(this.baySize / this.nestK()));
       fx.flyArc(u.node, p.x, p.y, dur, this.U * 0.5, 'quadOut', () => {
         if (!u.node.isValid) return;
         u.fly(false);
@@ -674,7 +694,7 @@ export class VoxelField implements GameView {
         })
         .start();
     });
-    const big = this.bigScale();
+    const big = this.bigScale() * this.nestK();
     fx.delay(this.node, wait + slide, () => {
       if (!keep.node.isValid) return;
       keep.size = size;
@@ -890,7 +910,8 @@ export class VoxelField implements GameView {
   private showRotateHint(): void {
     this.clearHint();
     const w = Math.min(300, this.host.area.w * 0.45);
-    this.hintNode = swipeHint(this.tipLayer, this.host.area.x, this.modelY - this.modelH * 0.18, w, tr('VOX_HINT_ROTATE'));
+    // 放在雕像中间偏上：上排中间是复活的备用排，放低了字压在备用排的龙上
+    this.hintNode = swipeHint(this.tipLayer, this.host.area.x, this.modelY + this.modelH * 0.02, w, tr('VOX_HINT_ROTATE'));
   }
 
   // ---------------------------------------------------------------- GameView
@@ -941,12 +962,18 @@ export class VoxelField implements GameView {
     if (id === 'pick') {
       this.pending = { id, pay };
       this.host.targetHint('SKILL_TARGET_PICK');
+      this.glowPickable(true);
       return 'target';
     }
-    const m = id === 'shuffle' ? MOVE_SHUFFLE : id === 'bay' ? MOVE_BAY : -1;
-    if (m < 0) return 'UI_SKILL_NO_EFFECT';
+    if (id === 'clear') {
+      this.pending = { id, pay };
+      this.host.targetHint('SKILL_TARGET_CLEAR');
+      this.showPalette();
+      return 'target';
+    }
+    if (id !== 'bay') return 'UI_SKILL_NO_EFFECT';
     if (!pay()) return null;
-    const ev = apply(this.s, m);
+    const ev = apply(this.s, MOVE_BAY);
     this.play(ev);
     this.host.onEvents(ev, false);
     this.host.skillsChanged();
@@ -955,7 +982,7 @@ export class VoxelField implements GameView {
 
   skillOff(id: string): boolean {
     if (id === 'pick') return freeBay(this.s) < 0 || !this.s.lanes.some((l) => l.length > 1);
-    if (id === 'shuffle') return queued(this.s) < 2;
+    if (id === 'clear') return this.s.total === 0;
     if (id === 'bay') return this.s.bays.length >= MAX_BAYS;
     return true;
   }
@@ -963,6 +990,136 @@ export class VoxelField implements GameView {
   cancelSkill(): void {
     this.pending = null;
     this.host.targetHint(null);
+    this.glowPickable(false);
+    this.hidePalette();
+  }
+
+  /** 点名等着点目标时：后排看得见的蛋全亮起来（不再半透明，数字照样藏着）、一跳一跳（用户 2026-12-03：原来点了像没反应） */
+  private glowing: UnitSprite[] = [];
+
+  private glowPickable(on: boolean): void {
+    for (const u of this.glowing) {
+      if (!u.node.isValid) continue;
+      Tween.stopAllByTarget(u.body);
+      u.body.setScale(1, 1, 1);
+    }
+    this.glowing = [];
+    if (!on) {
+      this.layoutLanes(false);
+      return;
+    }
+    this.s.lanes.forEach((lane) => {
+      for (let k = 1; k < Math.min(lane.length, this.rows); k++) {
+        const u = this.units.get(lane[k]);
+        if (!u?.node.isValid) continue;
+        // 不再半透明，但数字照样不露（只有第一排显示数字，docs/01 第 3 节）
+        opacity(u.node).opacity = 255;
+        const d = k * 0.08;
+        tween(u.body)
+          .delay(d)
+          .repeatForever(
+            tween(u.body)
+              .to(0.22, { scale: new Vec3(1.1, 1.1, 1) }, { easing: E.outQuad })
+              .to(0.28, { scale: new Vec3(1, 1, 1) }, { easing: E.inQuad })
+              .delay(0.25),
+          )
+          .start();
+        this.glowing.push(u);
+      }
+    });
+  }
+
+  /** 清色的选色条：场地上方一排还剩的颜色（每色一条小龙），点一条就清这种颜色 */
+  private palette: Node | null = null;
+
+  private showPalette(): void {
+    this.hidePalette();
+    const colors: number[] = [];
+    for (let c = 0; c < this.s.left.length; c++) if (this.s.left[c] > 0) colors.push(c);
+    const cell = Math.min(this.num('paletteCell', 104), (this.host.area.w - 40) / Math.max(1, colors.length));
+    const w = cell * colors.length + 24;
+    const h = cell + 24;
+    const bar = box('palette', this.tipLayer, w, h);
+    const bg = rounded(bar, w, h, h * 0.3, new Color(30, 20, 60, 255), 200, 'bg');
+    bg.setSiblingIndex(0);
+    // 放在栖位行和雕像之间偏上：不挡备选区（蛋也能点来选色）
+    at(bar, this.host.area.x, this.modelY - this.modelH * 0.36);
+    colors.forEach((c, i) => {
+      const x = (i - (colors.length - 1) / 2) * cell;
+      const d = img(bar, unitFrame(c), cell * 0.92, cell * 0.92, `c${c}`);
+      at(d, x, 0);
+      fx.popIn(d, i * 0.03, 0.25);
+      onTap(d, () => this.clearPick(c), { press: 0.9 });
+    });
+    fx.popIn(bar, 0, 0.2);
+    this.palette = bar;
+  }
+
+  private hidePalette(): void {
+    if (this.palette?.isValid) this.palette.destroy();
+    this.palette = null;
+  }
+
+  /** 选定了要清的颜色：真清得掉才扣次数 */
+  private clearPick(color: number): void {
+    const skill = this.pending;
+    if (!skill || skill.id !== 'clear' || this.host.isPaused() || this.s.status !== 'playing') return;
+    if (this.s.left[color] <= 0) return;
+    if (!skill.pay()) return this.cancelSkill();
+    this.cancelSkill();
+    const ev = apply(this.s, MOVE_CLEAR + color);
+    if (ev.length === 0) return;
+    this.clearHint();
+    this.play(ev);
+    this.host.onEvents(ev, true);
+    this.host.skillsChanged();
+  }
+
+  /**
+   * 清色（docs/01 1.6）：一圈大光环从雕像中心散开，这种颜色的方块在 0.5–1.2 秒里错开着一块块炸成亮片；
+   * 栖位、备用排上这种颜色的龙欢呼着飞走，备选区里这种颜色的蛋缩没，后面的往前补
+   */
+  private playClear(color: number, cells: number[], units: { slot: number; id: number }[], queued: number[]): void {
+    const rgb = pieceRgb(color);
+    feedback('big', 0.5, this.host.stage);
+    sound('fly', 0, 0.8);
+    fx.ring(this.shotLayer, this.host.area.x, this.modelY, this.modelH * 0.1, this.modelH * 0.7, undefined, 0.5);
+    const spread = Math.min(this.num('clearMax', 1.2), Math.max(this.num('clearMin', 0.5), cells.length * 0.01));
+    const chips = this.num('sweepChips', 160);
+    let last = 0;
+    cells.forEach((cell, i) => {
+      const jitter = (((i * 2654435761) >>> 0) % 1000) / 1000;
+      const wait = 0.15 + jitter * spread;
+      last = Math.max(last, wait);
+      fx.delay(this.node, wait, () => {
+        if (!this.node.isValid || !this.model.has(cell)) return;
+        const p = this.model.placeCell(cell);
+        this.model.remove(cell);
+        this.gone++;
+        if (i < chips) popCube(this.shotLayer, p.x, p.y, rgb, this.model.cellSize, i % 3 === 0 ? 1 : 0);
+        if (i % 6 === 0) sound('pop1', Math.min(6, Math.floor(i / 6)), 0.5);
+      });
+    });
+    for (const { slot } of units) {
+      const u = this.unitAt(slot);
+      if (!u) continue;
+      this.setUnitAt(slot, null);
+      u.setNest(null);
+      fx.delay(this.node, 0.2, () => u.node.isValid && flyAway(u, this.shotLayer, rgb, () => undefined));
+    }
+    for (const qi of queued) {
+      const u = this.units.get(qi);
+      this.units.delete(qi);
+      if (!u?.node.isValid) continue;
+      if (u.node.active) puff(this.shotLayer, u.node.position.x, u.node.position.y, () => ({ x: this.host.area.x, y: this.modelY }), rgb, this.U * 0.3, 0.35, () => undefined);
+      tween(u.node)
+        .to(0.18, { scale: new Vec3(0, 0, 1) }, { easing: E.inBack() })
+        .call(() => u.node.destroy())
+        .start();
+    }
+    fx.delay(this.node, 0.2, () => this.node.isValid && this.layoutLanes(true));
+    if (units.some((x) => x.slot >= SPARE_SLOT)) fx.delay(this.node, 0.5, () => this.node.isValid && this.updateLedge());
+    this.mark(last + 0.6);
   }
 
   /** 闲着不点：有龙等着换角度就提示转一转，不然指一条该派的龙 */

@@ -8,11 +8,11 @@ export const MAX_COLORS = 12;
 export const MAX_SIDE = 24;
 /** 备选区最多几列 */
 export const MAX_COLS = 5;
-/** 射击位：开局默认几个、加位道具和复活最多加到几个 */
-export const DEFAULT_BAYS = 4;
-export const MAX_BAYS = 6;
-/** 备用排（复活用，docs/01 1.7）：最多几格、一次复活挪几条龙上去；事件里备用排第 i 格写成 SPARE_SLOT + i */
-export const MAX_SPARE = 6;
+/** 射击位：开局默认几个（一排）、加位道具和复活最多加到几个（多的开在下排两端的正上方，docs/01 1.2） */
+export const DEFAULT_BAYS = 5;
+export const MAX_BAYS = 7;
+/** 备用排（复活用，docs/01 1.7）：上排中间几格、一次复活挪几条龙上去；事件里备用排第 i 格写成 SPARE_SLOT + i */
+export const MAX_SPARE = 3;
 export const REVIVE_MOVE = 3;
 export const SPARE_SLOT = 100;
 /** 一台炮台最多带多少发 */
@@ -98,7 +98,7 @@ export interface VoxelState {
   /** 下一台合并炮台的编号 */
   nextId: number;
   revived: number;
-  /** 洗牌用的随机数状态（mulberry32），存在局面里 */
+  /** 随机数状态（mulberry32），存在局面里（原来给洗牌用；洗牌 2026-12-03 换成清色，留着不动老存档） */
   rng: number;
   status: 'playing' | 'won' | 'lost';
 }
@@ -113,8 +113,8 @@ export const MOVE_AUTO = 51;
 export const MOVE_BAY = 90;
 /** 复活给的射击位 */
 export const MOVE_REVIVE = 91;
-/** 备选区洗牌（道具） */
-export const MOVE_SHUFFLE = 92;
+/** 清色道具：MOVE_CLEAR + 颜色编号（60–71） */
+export const MOVE_CLEAR = 60;
 /** 转视角：MOVE_VIEW + 俯仰格 * 64 + 转格 */
 export const MOVE_VIEW = 100;
 /** 调炮道具：把第 c 列第 k 台（k ≥ 1，不是最前面的）直接叫出来 = MOVE_PICK + c * PICK_STRIDE + k（一列最多 999 台，不会串列） */
@@ -124,6 +124,7 @@ export const PICK_STRIDE = 1000;
 export const isDeploy = (m: number): boolean => m >= 0 && m < MAX_COLS;
 export const isView = (m: number): boolean => m >= MOVE_VIEW && m < MOVE_VIEW + PITCH_STEPS * 64;
 export const isPick = (m: number): boolean => m >= MOVE_PICK;
+export const isClear = (m: number): boolean => m >= MOVE_CLEAR && m < MOVE_CLEAR + MAX_COLORS;
 export const viewMove = (yaw: number, pitch: number): number => MOVE_VIEW + pitch * 64 + yaw;
 export const pickMove = (col: number, k: number): number => MOVE_PICK + col * PICK_STRIDE + k;
 

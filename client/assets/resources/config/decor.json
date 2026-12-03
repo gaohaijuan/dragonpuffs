@@ -7,7 +7,7 @@
       "unlock": { "level": 6 },
       "w": 700,
       "h": 860,
-      "reward": { "coins": 300, "skills": { "shuffle": 1, "bay": 1 } },
+      "reward": { "coins": 300, "skills": { "clear": 1, "bay": 1 } },
       "slots": [
         {
           "id": "painting",

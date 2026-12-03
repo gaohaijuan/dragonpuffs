@@ -132,6 +132,11 @@ const G = {
   pick:
     '<g><path transform="translate(-76 -96) scale(0.6)" d="M70 30 C70 10 104 10 104 30 V150 L120 110 C126 92 156 98 150 120 L150 132 C158 116 186 122 182 144 L182 156 C190 142 214 150 210 172 L196 250 C188 290 150 310 110 306 C70 302 46 280 36 250 L10 170 C4 150 30 138 44 156 L70 196 Z" fill="#fff"/>' +
     '<path d="M0 -32 Q5 -5 32 0 Q5 5 0 32 Q-5 5 -32 0 Q-5 -5 0 -32 Z" transform="translate(54 -64)" fill="#ffd34d"/><path d="M0 -15 Q2 -2 15 0 Q2 2 0 15 Q-2 2 -15 0 Q-2 -2 0 -15 Z" transform="translate(-74 -44)" fill="#ffd34d"/></g>',
+  // 清色：大泡泡里装着同色的小方块（一种颜色一口全收）
+  clear:
+    '<g><circle cx="10" cy="-6" r="86" fill="#fff" fill-opacity="0.28" stroke="#fff" stroke-width="14"/><circle cx="-26" cy="-46" r="16" fill="#fff" fill-opacity="0.85"/>' +
+    '<g fill="#ffd34d"><rect x="-30" y="-20" width="36" height="36" rx="9"/><rect x="18" y="-50" width="36" height="36" rx="9"/><rect x="30" y="4" width="36" height="36" rx="9"/><rect x="-16" y="28" width="36" height="36" rx="9"/></g>' +
+    '<circle cx="-82" cy="74" r="14" fill="#fff" fill-opacity="0.8"/><circle cx="-104" cy="96" r="9" fill="#fff" fill-opacity="0.7"/></g>',
   bay: '<g><path d="M-98 16 V44 C-98 68 -62 84 -26 84 C10 84 46 68 46 44 V16 Z" fill="#fff" fill-opacity="0.6"/><ellipse cx="-26" cy="16" rx="72" ry="34" fill="#fff"/><path d="M56 -92 V-24 M22 -58 H90" stroke="#ffd34d" stroke-width="22" stroke-linecap="round"/></g>',
 };
 
@@ -191,6 +196,7 @@ export function iconPieces(t: Theme): Piece[] {
     ['skill_rope', 384, t.buttons.green, G.rope],
     ['skill_fill', 384, t.buttons.purple, G.fill],
     ['skill_pick', 384, t.buttons.blue, G.pick],
+    ['skill_clear', 384, t.buttons.purple, G.clear],
     ['skill_bay', 384, t.buttons.green, G.bay],
   ];
   for (const [name, size, color, glyph] of entries) {

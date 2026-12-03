@@ -14,13 +14,14 @@ import {
   MOVE_BAY,
   MOVE_PICK,
   MOVE_REVIVE,
-  MOVE_SHUFFLE,
+  MOVE_CLEAR,
   MOVE_TICK,
   MOVE_VIEW,
   PICK_STRIDE,
   PITCH_STEPS,
   YAW_STEPS,
   colorOfChar,
+  isClear,
   isDeploy,
   isPick,
   isView,
@@ -448,24 +449,40 @@ export function addBay(s: VoxelState, revive: boolean): GameEvent[] {
   return [{ type: 'bay', bays: s.bays.length }];
 }
 
-/** 洗牌道具：备选区剩下的炮台打乱重排（每列还是原来那么多台） */
-export function shuffle(s: VoxelState): GameEvent[] {
-  if (s.status !== 'playing') return [];
-  const all: number[] = [];
-  for (const l of s.lanes) for (const i of l) all.push(i);
-  if (all.length < 2) return [];
-  for (let j = all.length - 1; j > 0; j--) {
-    const [a, r] = rngStep(s.rng);
-    s.rng = a;
-    const k = Math.floor(r * (j + 1));
-    const t = all[j];
-    all[j] = all[k];
-    all[k] = t;
+/**
+ * 清色道具（docs/01 1.6）：这种颜色的方块全部收走（不看视角），栖位、备用排、备选区里这种颜色的龙一起离场。
+ * 每种颜色「龙的数量合计 = 剩下的方块数」，两边一起归零，别的颜色不受影响。没有这种颜色的方块返回 []
+ */
+export function clearColor(s: VoxelState, color: number): GameEvent[] {
+  if (s.status !== 'playing' || color < 0 || color >= MAX_COLORS || s.left[color] <= 0) return [];
+  const cells: number[] = [];
+  const g = s.grid.cells;
+  for (let i = 0; i < g.length; i++) {
+    if (g[i] !== color) continue;
+    g[i] = -1;
+    cells.push(i);
   }
-  let n = 0;
-  s.lanes = s.lanes.map((l) => all.slice(n, (n += l.length)));
+  s.total -= s.left[color];
+  s.shots += s.left[color];
+  s.left[color] = 0;
+  const units: { slot: number; id: number }[] = [];
+  for (const [slot, u] of fielded(s)) {
+    if (u.color !== color) continue;
+    clearAt(s, slot);
+    units.push({ slot, id: u.id });
+  }
+  const queuedIds: number[] = [];
+  s.lanes = s.lanes.map((l) =>
+    l.filter((qi) => {
+      if (s.level.queue[qi].color !== color) return true;
+      queuedIds.push(qi);
+      return false;
+    }),
+  );
   s.version++;
-  return [{ type: 'shuffle', lanes: s.lanes.map((l) => l.slice()) }];
+  const ev: GameEvent[] = [{ type: 'clear', color, cells, units, queued: queuedIds }];
+  checkEnd(s, ev);
+  return ev;
 }
 
 /** 走一步（一步 = 一个数，写法见 types.ts）；走不了返回 [] */
@@ -475,7 +492,7 @@ export function apply(s: VoxelState, m: number): GameEvent[] {
   if (m === MOVE_AUTO) return autoRun(s);
   if (m === MOVE_BAY) return addBay(s, false);
   if (m === MOVE_REVIVE) return revive(s);
-  if (m === MOVE_SHUFFLE) return shuffle(s);
+  if (isClear(m)) return clearColor(s, m - MOVE_CLEAR);
   if (isPick(m)) return pick(s, Math.floor((m - MOVE_PICK) / PICK_STRIDE), (m - MOVE_PICK) % PICK_STRIDE);
   if (isView(m)) return setView(s, (m - MOVE_VIEW) % 64, Math.floor((m - MOVE_VIEW) / 64));
   return [];

@@ -8,7 +8,7 @@
   "BOOT_TIP_2": "数字是还能打几块，打完就让出位置",
   "BOOT_TIP_3": "位置满了？加一个位置",
   "BOOT_TIP_4": "三个同色的会合成一个大的",
-  "BOOT_TIP_5": "点名可以叫出后排的",
+  "BOOT_TIP_5": "用手套可以拿出后排的",
   "BOOT_TIP_6": "连击越高金币越多",
   "BOOT_TIP_7": "每天来签到领奖励",
   "BOOT_TIP_8": "收集卡片能集齐整本收藏册"
@@ -22,7 +22,7 @@
   "BOOT_TIP_2": "The number shows how many blocks it can still pop",
   "BOOT_TIP_3": "Slots full? Add one more",
   "BOOT_TIP_4": "Three of a color merge into a big one",
-  "BOOT_TIP_5": "Use Call to bring one from the back",
+  "BOOT_TIP_5": "Use the Glove to grab one from the back",
   "BOOT_TIP_6": "Bigger combos, more coins",
   "BOOT_TIP_7": "Sign in daily for rewards",
   "BOOT_TIP_8": "Collect cards to finish an album"
@@ -36,7 +36,7 @@
   "BOOT_TIP_2": "數字是還能打幾塊，打完就讓出位置",
   "BOOT_TIP_3": "位置滿了？加一個位置",
   "BOOT_TIP_4": "三個同色的會合成一個大的",
-  "BOOT_TIP_5": "點名可以叫出後排的",
+  "BOOT_TIP_5": "用手套可以拿出後排的",
   "BOOT_TIP_6": "連擊越高金幣越多",
   "BOOT_TIP_7": "每天來簽到領獎勵",
   "BOOT_TIP_8": "收集卡片能集齊整本收藏冊"
@@ -50,7 +50,7 @@
   "BOOT_TIP_2": "数字はあと何個けせるか",
   "BOOT_TIP_3": "いっぱい？枠をふやそう",
   "BOOT_TIP_4": "同じ色が3つで大きく合体",
-  "BOOT_TIP_5": "「よぶ」でうしろの子も出せる",
+  "BOOT_TIP_5": "「てぶくろ」でうしろの子も出せる",
   "BOOT_TIP_6": "コンボが長いほどコインが増える",
   "BOOT_TIP_7": "毎日ログインでボーナス",
   "BOOT_TIP_8": "カードを集めて図鑑をコンプ"
@@ -64,7 +64,7 @@
   "BOOT_TIP_2": "숫자는 남은 블록 수예요",
   "BOOT_TIP_3": "자리가 꽉 찼나요? 하나 더!",
   "BOOT_TIP_4": "같은 색 3개가 하나로 합쳐져요",
-  "BOOT_TIP_5": "부르기로 뒤쪽도 꺼낼 수 있어요",
+  "BOOT_TIP_5": "장갑으로 뒤쪽도 꺼낼 수 있어요",
   "BOOT_TIP_6": "콤보가 길수록 코인이 늘어나요",
   "BOOT_TIP_7": "매일 출석하고 보상 받기",
   "BOOT_TIP_8": "카드를 모아 도감을 완성해요"
@@ -78,7 +78,7 @@
   "BOOT_TIP_2": "Die Zahl zeigt, wie viele Blöcke noch gehen",
   "BOOT_TIP_3": "Alles voll? Noch ein Platz!",
   "BOOT_TIP_4": "Drei gleiche Farben verschmelzen",
-  "BOOT_TIP_5": "Mit „Rufen“ holst du hintere",
+  "BOOT_TIP_5": "Mit „Handschuh“ holst du hintere",
   "BOOT_TIP_6": "Größere Combos, mehr Münzen",
   "BOOT_TIP_7": "Hol dir jeden Tag deinen Bonus",
   "BOOT_TIP_8": "Sammle Karten für volle Alben"
@@ -92,7 +92,7 @@
   "BOOT_TIP_2": "Le chiffre = blocs restants à éclater",
   "BOOT_TIP_3": "Plus de place ? Ajoutes-en une !",
   "BOOT_TIP_4": "Trois de même couleur fusionnent",
-  "BOOT_TIP_5": "« Appeler » fait venir ceux du fond",
+  "BOOT_TIP_5": "« Gant » fait venir ceux du fond",
   "BOOT_TIP_6": "Plus de combo, plus de pièces",
   "BOOT_TIP_7": "Reviens chaque jour pour ton cadeau",
   "BOOT_TIP_8": "Collectionne les cartes pour finir un album"
@@ -106,7 +106,7 @@
   "BOOT_TIP_2": "El número indica cuántos bloques le quedan",
   "BOOT_TIP_3": "¿Sin espacio? ¡Añade uno!",
   "BOOT_TIP_4": "Tres del mismo color se fusionan",
-  "BOOT_TIP_5": "Con «Llamar» sacas los de atrás",
+  "BOOT_TIP_5": "Con «Guante» sacas los de atrás",
   "BOOT_TIP_6": "Más combo, más monedas",
   "BOOT_TIP_7": "Entra cada día por tu regalo",
   "BOOT_TIP_8": "Colecciona cartas para completar álbumes"
@@ -120,7 +120,7 @@
   "BOOT_TIP_2": "O número mostra quantos blocos ainda faltam",
   "BOOT_TIP_3": "Sem espaço? Adicione mais um!",
   "BOOT_TIP_4": "Três da mesma cor se juntam",
-  "BOOT_TIP_5": "Use «Chamar» para trazer os de trás",
+  "BOOT_TIP_5": "Use «Luva» para trazer os de trás",
   "BOOT_TIP_6": "Mais combo, mais moedas",
   "BOOT_TIP_7": "Volte todo dia para ganhar presentes",
   "BOOT_TIP_8": "Junte cartas para completar álbuns"
@@ -134,7 +134,7 @@
   "BOOT_TIP_2": "Il numero indica quanti blocchi restano",
   "BOOT_TIP_3": "Tutto pieno? Aggiungi un posto!",
   "BOOT_TIP_4": "Tre dello stesso colore si uniscono",
-  "BOOT_TIP_5": "Con «Chiama» prendi quelli dietro",
+  "BOOT_TIP_5": "Con «Guanto» prendi quelli dietro",
   "BOOT_TIP_6": "Più combo, più monete",
   "BOOT_TIP_7": "Torna ogni giorno per il regalo",
   "BOOT_TIP_8": "Raccogli carte per completare gli album"
@@ -148,7 +148,7 @@
   "BOOT_TIP_2": "Число — сколько блоков ещё можно сбить",
   "BOOT_TIP_3": "Нет места? Добавь ещё одно!",
   "BOOT_TIP_4": "Три одного цвета сливаются в одного",
-  "BOOT_TIP_5": "«Позвать» достанет задних",
+  "BOOT_TIP_5": "«Перчатка» достанет задних",
   "BOOT_TIP_6": "Больше комбо — больше монет",
   "BOOT_TIP_7": "Заходи каждый день за подарком",
   "BOOT_TIP_8": "Собирай карты, чтобы заполнить альбом"
@@ -162,7 +162,7 @@
   "BOOT_TIP_2": "Sayı, kalan blok sayısıdır",
   "BOOT_TIP_3": "Yer kalmadı mı? Bir tane ekle!",
   "BOOT_TIP_4": "Üç aynı renk birleşir",
-  "BOOT_TIP_5": "“Çağır” ile arkadakileri al",
+  "BOOT_TIP_5": "“Eldiven” ile arkadakileri al",
   "BOOT_TIP_6": "Kombo büyüdükçe altın artar",
   "BOOT_TIP_7": "Her gün gel, hediyeni al",
   "BOOT_TIP_8": "Kart topla, albümü tamamla"

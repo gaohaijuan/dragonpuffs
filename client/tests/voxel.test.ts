@@ -24,9 +24,8 @@ import {
   queued,
   result,
   revive,
-  rngStep,
   setView,
-  shuffle,
+  clearColor,
   tick,
 } from '../assets/scripts/game/voxel/rules/rules';
 import { PITCH_COS, PITCH_SIN, YAW_COS, YAW_SIN, pitchDeg, pitchStepOf, sightAt, towardCamera, yawDeg, yawStepOf } from '../assets/scripts/game/voxel/rules/sight';
@@ -38,7 +37,7 @@ import {
   MOVE_AUTO,
   MOVE_BAY,
   MOVE_REVIVE,
-  MOVE_SHUFFLE,
+  MOVE_CLEAR,
   MOVE_TICK,
   PITCH_STEPS,
   REVIVE_MOVE,
@@ -459,17 +458,18 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     assert.equal(t.status, 'playing');
   });
 
-  it('加栖位：一次加一个，最多 6 个；备选区空了不值得复活', () => {
-    const s = newState(mk(WALL, [[0, 9]]));
-    assert.deepEqual(addBay(s, false), [{ type: 'bay', bays: 5 }]);
-    assert.deepEqual(apply(s, MOVE_BAY), [{ type: 'bay', bays: 6 }]);
-    assert.equal(MAX_BAYS, 6);
+  it('加栖位：一次加一个，从 5 个最多加到 7 个；备选区空了不值得复活', () => {
+    const s = newState(mk(WALL, [[0, 9]], { bays: 5 }));
+    assert.deepEqual(addBay(s, false), [{ type: 'bay', bays: 6 }]);
+    assert.deepEqual(apply(s, MOVE_BAY), [{ type: 'bay', bays: 7 }]);
+    assert.equal(MAX_BAYS, 7);
+    assert.equal(MAX_SPARE, 3);
     assert.deepEqual(addBay(s, false), []);
     assert.deepEqual(apply(s, MOVE_BAY), []);
-    assert.equal(s.bays.length, 6);
-    assert.deepEqual(s.bays, [null, null, null, null, null, null]);
+    assert.equal(s.bays.length, 7);
+    assert.deepEqual(s.bays, [null, null, null, null, null, null, null]);
 
-    const full = newState(mk(SHELL, [[1, 1]], { bays: 6 }));
+    const full = newState(mk(SHELL, [[1, 1]], { bays: 7 }));
     deploy(full, 0);
     assert.equal(full.status, 'lost');
     assert.equal(canRevive(full), false, '备选区空了：挪了也收不到');
@@ -504,32 +504,36 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     assert.equal(REVIVE_MOVE, 3);
   });
 
-  it('洗牌：每列还是原来那么多条、龙一条不少；同一个种子洗出来一样', () => {
-    const q: [number, number][] = [[0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 3]];
-    const lv = mk(WALL, q, { cols: 3 });
-    const a = newState(lv);
-    const b = newState(lv);
-    assert.deepEqual(a.lanes, [[0, 3, 6], [1, 4], [2, 5]]);
-    const ev = shuffle(a);
-    assert.deepEqual(types(ev), ['shuffle']);
-    assert.deepEqual(ev[0].lanes, a.lanes);
-    assert.deepEqual(a.lanes.map((l) => l.length), [3, 2, 2]);
-    assert.deepEqual(sorted(a.lanes[0].concat(a.lanes[1], a.lanes[2])), [0, 1, 2, 3, 4, 5, 6]);
-    shuffle(b);
-    assert.deepEqual(b.lanes, a.lanes);
-    // 种子 7 洗出来就是这个顺序（随机数全是整数运算，各端一样；改了洗牌算法这里跟着改，rules.version 加一）
-    assert.deepEqual(a.lanes, [[3, 2, 4], [0, 1], [6, 5]]);
-    assert.deepEqual(rngStep(1), [1831565814, 0.6270739405881613]);
-    // 接着洗是另一个顺序（随机数状态存在局面里）；换个种子也不一样
-    shuffle(a);
-    assert.notDeepEqual(a.lanes, b.lanes);
-    const c = newState({ ...lv, seed: 8 });
-    shuffle(c);
-    assert.notDeepEqual(c.lanes, b.lanes);
-    // 已经上了栖位的不参加；剩不到两条洗不了
-    const few = newState(mk(WALL, [[0, 4], [0, 5]]));
-    deploy(few, 0);
-    assert.deepEqual(shuffle(few), []);
+  it('清色：这种颜色的方块全部收走、场上和备选区里这种颜色的龙一起离场，别的颜色不动、关卡照样解得完', () => {
+    // SHELL：外壳 26 块颜色 0、芯 1 块颜色 1。备选区 [0:10] [1:1] [0:16]，先派第 0 列（颜色 0）上栖位
+    const s = newState(mk(SHELL, [[0, 10], [1, 1], [0, 16]], { cols: 2 }));
+    deploy(s, 0);
+    const ev = clearColor(s, 0);
+    assert.deepEqual(types(ev), ['clear']);
+    assert.equal(ev[0].color, 0);
+    assert.equal((ev[0].cells as number[]).length, 26, '看不看得见都收');
+    assert.deepEqual(ev[0].units, [{ slot: 0, id: 0 }]);
+    assert.deepEqual(ev[0].queued, [2]);
+    assert.deepEqual(s.lanes, [[], [1]]);
+    assert.equal(s.left[0], 0);
+    assert.equal(s.total, 1);
+    assert.equal(s.shots, 26);
+    assert.ok(s.bays.every((u) => u === null));
+    // 芯露出来了：派颜色 1 收完过关
+    deploy(s, 1);
+    autoRun(s);
+    assert.equal(s.status, 'won');
+    // 没有这种颜色的方块、局已结束：走不了，局面不动
+    const t = newState(mk(WALL, [[0, 9]]));
+    const before = shot(t);
+    assert.deepEqual(clearColor(t, 3), []);
+    assert.deepEqual(apply(t, MOVE_CLEAR + 3), []);
+    assert.equal(shot(t), before);
+    // 清掉最后一种颜色直接赢；备用排上的同色龙也走
+    const w = newState(mk(WALL, [[0, 9]]));
+    w.spare = [{ id: 900, color: 0, ammo: 0, size: 1 }];
+    assert.deepEqual(types(apply(w, MOVE_CLEAR)), ['clear', 'won']);
+    assert.deepEqual(w.spare, [null]);
   });
 
   it('点名：把一列里不在最前面的那条直接叫上栖位，后面的往前补', () => {
@@ -553,7 +557,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
         assert.deepEqual([s.yaw, s.pitch], [y, p]);
       }
     assert.equal(seen.size, YAW_STEPS * PITCH_STEPS);
-    for (const m of [MOVE_TICK, MOVE_AUTO, MOVE_BAY, MOVE_REVIVE, MOVE_SHUFFLE]) {
+    for (const m of [MOVE_TICK, MOVE_AUTO, MOVE_BAY, MOVE_REVIVE, MOVE_CLEAR, MOVE_CLEAR + 11]) {
       assert.ok(!isDeploy(m) && !isView(m) && !isPick(m), `道具 / 齐射 ${m}`);
       assert.ok(!seen.has(m));
     }
@@ -563,7 +567,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     }
   });
 
-  it('一步写成一个数：派龙、点名、加栖位、洗牌、转视角、一轮、自动喷到停，apply 走出来和直接调一样', () => {
+  it('一步写成一个数：派龙、点名、加栖位、转视角、一轮、自动喷到停，apply 走出来和直接调一样', () => {
     // 3×5×1 的墙 15 块，15 条龙各 1 口，5 列
     const q: [number, number][] = [];
     for (let i = 0; i < 15; i++) q.push([0, 1]);
@@ -571,10 +575,6 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     assert.deepEqual(apply(s, 2), [{ type: 'deploy', col: 2, k: 0, bay: 0, id: 2, color: 0, ammo: 1 }]);
     assert.deepEqual(apply(s, pickMove(3, 2)), [{ type: 'deploy', col: 3, k: 2, bay: 1, id: 13, color: 0, ammo: 1 }]);
     assert.deepEqual(apply(s, MOVE_BAY), [{ type: 'bay', bays: 5 }]);
-    const sh = apply(s, MOVE_SHUFFLE);
-    assert.deepEqual(types(sh), ['shuffle']);
-    assert.deepEqual(sh[0].lanes, s.lanes);
-    assert.deepEqual(s.lanes.map((l) => l.length), [3, 3, 2, 2, 3]);
     assert.deepEqual(apply(s, viewMove(BACK[0], BACK[1])), [{ type: 'view', yaw: 24, pitch: 6 }]);
     assert.deepEqual(types(apply(s, MOVE_TICK)), ['shots', 'leave', 'leave']);
     assert.equal(s.total, 13);
@@ -583,7 +583,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     assert.equal(s.total, 12);
     // 不认识的数、够不着的列：走不了，局面不动
     const before = shot(s);
-    for (const m of [5, 49, 60, 99, 1999, -1, 3.5]) assert.deepEqual(apply(s, m), [], `apply(${m})`);
+    for (const m of [5, 49, 59, 99, 1999, -1, 3.5]) assert.deepEqual(apply(s, m), [], `apply(${m})`);
     assert.equal(shot(s), before);
     const two = newState(mk(WALL, [[0, 4], [0, 5]], { cols: 2 }));
     assert.deepEqual(apply(two, 4), [], '只有 2 列');
@@ -618,7 +618,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     assert.equal(c.level, s.level, '关卡只读，共用一份');
     apply(c, MOVE_TICK);
     apply(c, 1);
-    apply(c, MOVE_SHUFFLE);
+    apply(c, MOVE_CLEAR);
     apply(c, MOVE_BAY);
     apply(c, viewMove(9, 3));
     assert.notEqual(shot(c), before);
@@ -636,14 +636,14 @@ describe('体素玩法：局面规则（rules.ts）', () => {
     const once = (): { ev: string; cells: number[]; status: string } => {
       const s = newState(lv);
       const ev: GameEvent[][] = [];
-      // 中间插一轮手动的、转一次视角、洗一次牌：不只是机器人那两种步
-      ev.push(apply(s, moves[0]), apply(s, MOVE_TICK), apply(s, viewMove(30, 2)), apply(s, MOVE_TICK), apply(s, MOVE_SHUFFLE));
+      // 中间插一轮手动的、转一次视角：不只是机器人那两种步
+      ev.push(apply(s, moves[0]), apply(s, MOVE_TICK), apply(s, viewMove(30, 2)), apply(s, MOVE_TICK));
       for (let i = 1; i < moves.length && s.status === 'playing'; i++) ev.push(apply(s, isDeploy(moves[i]) ? legalMoves(s)[0] : moves[i]));
       return { ev: JSON.stringify(ev), cells: Array.from(s.grid.cells), status: s.status };
     };
     const a = once();
     assert.deepEqual(once(), a);
-    assert.ok(a.ev.includes('"shots"') && a.ev.includes('"shuffle"'));
+    assert.ok(a.ev.includes('"shots"'));
   });
 
   // ---- 下面几条是测试时发现、已修好的规则层问题（守着别再犯）
@@ -715,7 +715,7 @@ describe('体素玩法：局面规则（rules.ts）', () => {
 describe('体素玩法：关卡格式和自动配队（level.ts）', () => {
   const GOOD = { id: 3, size: [2, 2, 1], layers: [['01'], ['0.']], cols: 2, queue: [[0, 2], [1, 1]] };
 
-  it('好的关卡读得进来，没写的字段补默认值（4 个栖位、开合并、默认视角、种子按关号）', () => {
+  it('好的关卡读得进来，没写的字段补默认值（5 个栖位、开合并、默认视角、种子按关号）', () => {
     const r = parseLevel(GOOD);
     assert.deepEqual(r.issues, []);
     assert.deepEqual(r.level, {
@@ -726,7 +726,7 @@ describe('体素玩法：关卡格式和自动配队（level.ts）', () => {
       layers: [['01'], ['0.']],
       cols: 2,
       queue: [{ color: 0, ammo: 2 }, { color: 1, ammo: 1 }],
-      bays: 4,
+      bays: 5,
       merge: true,
       view: [5, 10],
       mechanics: ['vox_merge'],
@@ -757,7 +757,7 @@ describe('体素玩法：关卡格式和自动配队（level.ts）', () => {
     assert.ok(errs({ ...GOOD, queue: [[0, 2], [1, 0]] }).some((m) => m.includes('queue[1]')), '口数至少 1');
     assert.ok(errs({ ...GOOD, queue: [[0, 2], [12, 1]] }).some((m) => m.includes('queue[1]')), '颜色 0–11');
     assert.ok(errs({ ...GOOD, layers: [['..'], ['..']], queue: [[0, 1]] }).some((m) => m.includes('一块方块都没有')));
-    assert.ok(errs({ ...GOOD, bays: 7 }).some((m) => m.includes('bays')));
+    assert.ok(errs({ ...GOOD, bays: 8 }).some((m) => m.includes('bays')));
     assert.ok(errs({ ...GOOD, cols: 6 }).some((m) => m.includes('cols')));
     assert.ok(errs({ ...GOOD, view: [48, 0] }).some((m) => m.includes('view[0]')));
     assert.ok(errs({ ...GOOD, pass: 1.5 }).some((m) => m.includes('pass')));

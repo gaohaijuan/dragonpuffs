@@ -1,5 +1,5 @@
 {
- "_comment": "外壳的经济数值（docs/01 外围系统）。道具是本作（voxel 玩法）的三个：pick 点名（巢里任意一条小龙直接叫出来）、shuffle 洗牌（龙巢重排）、bay 加栖位（这一关多一个栖位），解锁关照参考游戏的解锁顺序（第 6、9、12 关）；过关金币普通 : 难关 : 超难 = 40 : 80 : 120（docs/11 第 4 节，1 : 2 : 3），道具 600 / 300 / 900，金币账见 docs/01 4.1 末尾（eco-sim 有广告 / 无广告各跑过）；每关结算都能看广告 ×2（adCoinMultiplier），不做难关结算广告抽奖（底座的 finishAd 去掉）；其余数值还是底座排序玩法那一套没动（过关金币 coinsPerPot 只对有目标盆数的玩法生效，本作按 levelCoins / 关卡的 reward.coins）。可选系统默认关（数值留着、单测照测）：特殊挑战（features.challenge）、计时无尽（features.endless）、存钱罐（piggy.from）、IQ 分（iq.from）、主题轮换（themes.from）设成 99999 = 关；要开改成真实关号",
+ "_comment": "外壳的经济数值（docs/01 外围系统）。道具是本作（voxel 玩法）的三个：pick 点名（巢里任意一条小龙直接叫出来）、clear 清色（一种颜色的方块和龙一起清掉，2026-12-03 替换洗牌）、bay 加栖位（这一关多一个栖位），解锁关照参考游戏的解锁顺序（第 6、9、12 关）；过关金币普通 : 难关 : 超难 = 40 : 80 : 120（docs/11 第 4 节，1 : 2 : 3），道具 600 / 900 / 900，金币账见 docs/01 4.1 末尾（eco-sim 有广告 / 无广告各跑过）；每关结算都能看广告 ×2（adCoinMultiplier），不做难关结算广告抽奖（底座的 finishAd 去掉）；其余数值还是底座排序玩法那一套没动（过关金币 coinsPerPot 只对有目标盆数的玩法生效，本作按 levelCoins / 关卡的 reward.coins）。可选系统默认关（数值留着、单测照测）：特殊挑战（features.challenge）、计时无尽（features.endless）、存钱罐（piggy.from）、IQ 分（iq.from）、主题轮换（themes.from）设成 99999 = 关；要开改成真实关号",
  "coinsPerPot": 10,
  "levelCoins": 40,
  "challengeCoins": 80,
@@ -7,17 +7,17 @@
  "adCoinMultiplier": 2,
  "toolAdGrant": {
   "pick": 1,
-  "shuffle": 1,
+  "clear": 1,
   "bay": 1
  },
  "toolStart": {
   "pick": 0,
-  "shuffle": 0,
+  "clear": 0,
   "bay": 0
  },
  "toolPrice": {
   "pick": 600,
-  "shuffle": 300,
+  "clear": 900,
   "bay": 900
  },
  "_slotCoinsComment": "加栖位（docs/01 1.6）：不吃免费（skills.paidOnly），没库存弹它自己的窗：主按钮看广告 +1（rv_slot），次按钮金币，这一关第 1 次 300、第 2 次 600；第 3 关解锁时送 1 个当教学",
@@ -119,7 +119,7 @@
     "weight": 40,
     "coins": 300,
     "tools": {
-     "shuffle": 1,
+     "clear": 1,
      "pick": 1
     }
    },
@@ -132,7 +132,7 @@
    {
     "weight": 40,
     "tools": {
-     "shuffle": 2,
+     "clear": 2,
      "pick": 1
     }
    }
@@ -240,14 +240,14 @@
  "skills": {
   "order": [
    "pick",
-   "shuffle",
+   "clear",
    "bay"
   ],
   "grantOnUnlock": 2,
   "freePerDay": 1,
   "freeDaily": 1,
-  "freeLevelUntil": 14,
-  "freeAllUntil": 10,
+  "freeLevelUntil": 0,
+  "freeAllUntil": 0,
   "gift": {
    "after": 14,
    "count": 1
@@ -480,7 +480,7 @@
  "features": {
   "signin": 3,
   "skill_pick": 6,
-  "skill_shuffle": 9,
+  "skill_clear": 9,
   "skill_bay": 3,
   "levelSelect": 5,
   "album": 99999,

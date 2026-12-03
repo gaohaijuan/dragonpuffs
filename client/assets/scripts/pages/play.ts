@@ -43,7 +43,7 @@ export interface PlayArg {
 
 const SKILL_S = 148;
 /** 道具键底座的颜色（art/briefs/ui_restore_standard.md：点名蓝、洗牌紫、加栖位绿） */
-const SKILL_BASE: Record<string, string> = { pick: 'blue', shuffle: 'purple', bay: 'green' };
+const SKILL_BASE: Record<string, string> = { pick: 'blue', clear: 'purple', bay: 'green' };
 const SKILL_GAP = 30;
 const BADGE_H = 38;
 /** 道具名的描边（深紫，和界面 A 的白字深描边一致） */
@@ -81,6 +81,8 @@ interface SkillKey {
   plus: Node;
   lock: Node;
   name: Node;
+  /** 还有免费次时的绿色小牌 */
+  freeTag: Node;
 }
 
 export class PlayPage extends Page implements GameHost {
@@ -540,7 +542,7 @@ export class PlayPage extends Page implements GameHost {
     const S = SKILL_S;
     const node = box(id, this.hud, S, S);
     at(node, x, y);
-    // 界面 A 定稿的果冻底座（art/raw/ui_kit_ready/extra）：点名蓝、洗牌紫、加栖位绿，其它道具用蓝
+    // 界面 A 定稿的果冻底座（art/raw/ui_kit_ready/extra）：点名蓝、清色紫、加栖位绿，其它道具用蓝
     img(node, `a/power_base_${SKILL_BASE[id] ?? 'blue'}`, S * 1.08, S * 1.08, 'base');
     const icon = img(node, `icon/skill_${id}`, S * 0.62, S * 0.62, 'icon');
     at(icon, 0, S * 0.03);
@@ -555,16 +557,23 @@ export class PlayPage extends Page implements GameHost {
     at(count.node, 0, 2);
     const plus = keyButton(node, 'green', 'kit/ic_plus', 46, null, 0.56);
     at(plus, S / 2 - 12, -S / 2 + 14);
+    // 还有免费次：左上角另挂一块绿色小牌（库存数照样写在右下角，用户 2026-12-03：买了的数量要看得见）
+    const freeTag = plate(node, 'a/btn_green', BADGE_H * 2, BADGE_H, 'free');
+    const freeLabel = text(freeTag, tr('UI_SKILL_FREE'), 20, { outline: new Color(24, 110, 40, 255), outlineWidth: 3 });
+    at(freeLabel.node, 0, 2);
+    fit(freeLabel, BADGE_H * 2 - 14, 20, 12);
+    resizePlate(freeTag, Math.max(BADGE_H * 1.6, Math.round(textWidth(freeLabel) + 22)), BADGE_H);
+    at(freeTag, -S / 2 + 22, S / 2 - 12);
     const lock = box('lock', node, S, S);
     at(img(lock, 'kit/ic_lock', 44, 44, 'icon'), 0, 8);
     const lockLabel = text(lock, tr('H_ENTRY_LOCKED', Skills.unlockLevel(App.config.eco, id)), 22);
     at(lockLabel.node, 0, -S / 2 - 4);
     fit(lockLabel, S + 10, 22, 14);
     onTap(node, () => Flow.useSkill(this, id), { press: 0.9 });
-    this.skills.set(id, { node, icon, count, badge, plus, lock, name });
+    this.skills.set(id, { node, icon, count, badge, plus, lock, name, freeTag });
   }
 
-  /** 技能键：没解锁灰 + 锁；有库存写数量，免费写「免费」，没有了换绿色加号（点了去买）；正在瞄准的那个呼吸；现在没效果的变灰 */
+  /** 技能键：没解锁灰 + 锁；右下角一直写库存数，没有了换绿色加号（点了去买）；还有免费次时左上角挂「免费」；正在瞄准的那个呼吸；现在没效果的变灰 */
   refreshSkills(): void {
     const save = App.save.data;
     const eco = App.config.eco;
@@ -578,9 +587,10 @@ export class PlayPage extends Page implements GameHost {
       v.name.active = unlocked;
       const n = Skills.count(save, id);
       const free = this.skillFree(id);
-      v.badge.active = unlocked && (n > 0 || free);
+      v.badge.active = unlocked && n > 0;
       v.plus.active = unlocked && n <= 0 && !free;
-      v.count.string = free ? tr('UI_SKILL_FREE') : String(Math.min(n, App.config.ui.badgeCap));
+      v.freeTag.active = unlocked && free;
+      v.count.string = String(Math.min(n, App.config.ui.badgeCap));
       fit(v.count, SKILL_S - 26, 24, 16);
       const bw = Math.max(BADGE_H * 1.15, Math.round(textWidth(v.count) + 22));
       resizePlate(v.badge, bw, BADGE_H);

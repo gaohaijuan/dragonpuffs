@@ -79,7 +79,9 @@ describe('加栖位不吃免费（docs/01 1.6，skills.paidOnly）', () => {
     assert.equal(Skills.freeAvailable(s, 'bay', ECO), false);
     assert.equal(Skills.maxPerLevel(ECO, 3, 'bay'), Infinity, '不受免费期每关次数限制（6 个栖位封顶）');
     const t = fresh(ECO, 9);
-    assert.equal(Skills.canUse(t, ECO, 'shuffle', 0, 9, 0), '', '洗牌在全免费期照旧免费');
+    t.tools.clear = 1;
+    assert.equal(Skills.canUse(t, ECO, 'clear', 0, 9, 0), '', '清色有库存就能用');
+    assert.equal(ECO.skills.freeAllUntil, 0, '本作不送前几关全免费（docs/01 4.3）');
   });
 
   it('加栖位金币价按这一关第几次：300、600', () => {

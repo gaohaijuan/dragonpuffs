@@ -41,7 +41,7 @@ const to = pos[1] ? Number(pos[1]) : Infinity;
  * cap 越小龙越多、越容易堵住栖位；bury 越大越把后用的龙往前埋。从易到难试，过关率掉到目标以下就停，取离目标最近的；
  * 随手玩至少能过（出题时还要找到参考解，找不到报错）。龙最多约 60 条（太多一关点不完）
  */
-function tune(row: GenRow, model: { size: [number, number, number]; layers: string[][] }): { bury: number; seed: number; cap: number } {
+function tune(row: GenRow, model: { size: [number, number, number]; layers: string[][] }): { bury: number; seed: number; cap: number; rate: number } {
   const want = row.pass ?? 0.8;
   let cubes = 0;
   for (const l of model.layers) for (const r of l) for (const ch of r) if (ch !== '.') cubes++;
@@ -102,20 +102,35 @@ function tune(row: GenRow, model: { size: [number, number, number]; layers: stri
     }
   }
   console.log(`  第 ${row.id} 关挑了 cap ${best.cap} · bury ${best.bury} · 种子 ${best.seed}（随手 ${(best.rate * 100).toFixed(0)}%，目标 ${(want * 100).toFixed(0)}%）`);
-  return { bury: best.bury, seed: best.seed, cap: best.cap };
+  return { bury: best.bury, seed: best.seed, cap: best.cap, rate: best.rate };
 }
 
+// --only 11,15,18：范围里只出这几关（别的关原样不动，几个进程可以同时跑不同的关）
+const only = typeof opt.only === 'string' ? new Set(opt.only.split(',').map(Number)) : null;
+/** 挑完还比目标松这么多：先少一列、再关合并，重挑（2026-12-03 栖位 4 → 5 后开合并的关几乎全是 100%） */
+const LOOSE = 0.12;
 const out: VoxelLevel[] = [];
+const done = new Set<number>();
 let tuned = false;
 for (const row of table.levels) {
-  if (row.id < from || row.id > to) continue;
+  if (row.id < from || row.id > to || (only && !only.has(row.id))) continue;
+  done.add(row.id);
   const make = MODELS[row.id];
   if (!make) throw new Error(`第 ${row.id} 关没有雕像（tools/level/voxel/models.ts 的 MODELS）`);
   const model = make();
   // 没写 bury 的关：按目标过关率（随手玩的机器人）自动挑 cap、bury 和发牌种子，写回 gen.json（--fast 少打几局；--retune 全部重挑）
   let pick = { bury: row.bury, seed: row.deal ?? 0, cap: row.cap };
   if ((row.bury === undefined || opt.retune) && row.pass !== undefined) {
-    pick = tune(row, model);
+    let t = tune(row, model);
+    const want = row.pass;
+    while (t.rate > want + LOOSE) {
+      if ((row.cols ?? 2) > 3) row.cols = (row.cols ?? 2) - 1;
+      else if (row.merge) row.merge = false;
+      else break;
+      console.log(`  第 ${row.id} 关太松（随手 ${(t.rate * 100).toFixed(0)}%）：改成 ${row.cols} 列、合并${row.merge ? '开' : '关'}，重挑`);
+      t = tune(row, model);
+    }
+    pick = t;
     row.bury = pick.bury;
     row.deal = pick.seed;
     row.cap = pick.cap;
@@ -143,7 +158,7 @@ if (out.length === 0) throw new Error('这个范围里没有关');
 // 几个范围可以同时跑（252 上最多 4 个），互不覆盖
 if (tuned) {
   const now = JSON.parse(readFileSync(file, 'utf8')) as typeof table;
-  const mine = new Map(table.levels.filter((r) => r.id >= from && r.id <= to).map((r) => [r.id, r]));
+  const mine = new Map(table.levels.filter((r) => done.has(r.id)).map((r) => [r.id, r]));
   const ids = new Set(now.levels.map((r) => r.id));
   now.levels = now.levels.map((r) => mine.get(r.id) ?? r).concat([...mine.values()].filter((r) => !ids.has(r.id)));
   now.levels.sort((a, b) => a.id - b.id);

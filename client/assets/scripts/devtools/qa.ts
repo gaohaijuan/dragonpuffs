@@ -54,7 +54,7 @@ const POPUPS: Record<string, () => void> = {
   },
   buySkill: () => {
     const g = game();
-    if (g) Flow.qaPopups.buySkill(g, 'shuffle');
+    if (g) Flow.qaPopups.buySkill(g, 'clear');
   },
 };
 

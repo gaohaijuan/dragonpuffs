@@ -60,10 +60,10 @@ export const gameplay: GameplayModule = {
   saveCodec,
   // 没有步数也没有倒计时：进度（打掉几成）画在场地里
   counter: 'none',
-  // 道具（顺序 = 道具栏顺序，和 economy.json 的 skills.order 一致）：点名（后排的也能叫）、洗牌、加一个栖位
+  // 道具（顺序 = 道具栏顺序，和 economy.json 的 skills.order 一致）：点名（后排的也能叫）、清色（一种颜色全清）、加一个栖位
   skills: [
     { id: 'pick', icon: 'icon/skill_pick' },
-    { id: 'shuffle', icon: 'icon/skill_shuffle' },
+    { id: 'clear', icon: 'icon/skill_clear' },
     { id: 'bay', icon: 'icon/skill_bay' },
   ],
   createView: (host, level) => new VoxelField(host, level as VoxelLevel),

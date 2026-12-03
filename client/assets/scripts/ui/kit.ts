@@ -425,6 +425,8 @@ const IMG_ALIAS: Record<string, string> = {
   'icon/chest': 'a/icon_chest',
   'icon/skill_pick': 'a/icon_skill_pick',
   'icon/skill_shuffle': 'a/icon_skill_shuffle',
+  // 清色：Codex 出正式图前用 client/tools/art/clear_icon.py 拼的临时图
+  'icon/skill_clear': 'a/icon_skill_clear',
   'icon/skill_bay': 'a/icon_skill_bay',
   'icon/lock': 'a/lock',
   'icon/avatar': 'a/x_avatar',
