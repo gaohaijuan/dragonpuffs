@@ -8,4 +8,5 @@
 - 来历：用户说首页 A 版中间的浮岛场景可以试做图标 → 试画 3 张（`art/prompts/icon_island_1–3.prompt.txt`：整景 / 大头 / 吹泡泡）→ 手机桌面 + Google Play 搜索样机检验（`art/review/icon_check/`，用户定的新检验法，基准 03 第 8.4 节第 3b 条）→ 真实大小下「大头」最清楚 → 用户问「现在的和新的二选一选哪个」，项目负责人选新的（主体在真实大小下认得出、大头角色更招人点；旧图只有底色更跳）→ 小改：底色换亮天蓝（保留旧图最跳的一点）、去掉草地上的宝石和云（`icon_island_2b.prompt.txt`）。
 - 定稿：`art/raw/icon_island_2b.png`（1024 母版）；样机 `art/review/icon_check/home_5.png`、`store_5.png`、`overview_final.png`。
 - **送审中不换**：1.4.5 过审后跟下一版一起换（Play 512、安卓自适应前景 / 背景、iOS 1024 届时按基准 03 第 8.4 节第 5 条切）。
+- 2026-12-03 用户放大看：两只龙的大腿和脚是四个球（像气球动物 / 泰迪熊），不合理 → 改成连着肚子的胖腿 + 平放的龙脚（三个短趾、牙白小爪，没有肉垫），别的不动（`icon_island_2c.prompt.txt` → `art/raw/icon_island_2c.png`，样机 home_6 / store_6）；改好后 2c 是定稿。
 - 上线后用 Play「商品详情实验」拿新旧两个图标对测点击率。

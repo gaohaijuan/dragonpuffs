@@ -2,7 +2,8 @@
 // 全部程序画：竖向渐变用运行时生成的一张小贴图拉伸（不占包体）。
 import { Color, Node, Sprite, SpriteFrame, Texture2D } from 'cc';
 import type { LevelKind } from '../../../core/gameplay';
-import { at, box, img, lazyImg, opacity, plate } from '../../../ui/kit';
+import * as fx from '../../../ui/fx';
+import { at, box, img, lazyImg, opacity } from '../../../ui/kit';
 import { hasFrame } from '../../../ui/res';
 
 /** 三种关卡的背景色（上、下）：普通深紫灰，难关偏红，超难偏紫（docs/11 第 2 节） */
@@ -134,18 +135,18 @@ export function bayPad(parent: Node, s: number, state: PadState): Node {
 export function paintPad(n: Node, s: number, state: PadState): void {
   n.destroyAllChildren();
   // 编织龙巢（docs/11 7.1，art/raw/ui_kit_ready/nests）：空巢、锁着的巢、快满的巢；巢心（龙坐的点）对到 nestGeom 的位置
-  const art = state === 'warn' ? 'a/nest_warning' : state === 'locked' ? 'a/nest_locked' : 'a/nest_open';
+  // 锁着的巢用空巢图压暗（用户 2026-12-03：不要锁 + 电视广告牌两个图标）
+  const art = state === 'warn' ? 'a/nest_warning' : 'a/nest_open';
   const g = nestGeom(s);
   const k = g.w / NEST.w;
   const nest = img(n, art, g.w, NEST.h * k, 'rim');
   at(nest, (NEST.w / 2 - NEST.cx) * k, g.cy - (NEST.h / 2 - NEST.cy) * k);
   if (state === 'locked') {
-    // 锁着的巢就是「看广告 +1」的入口（docs/01 1.6）：巢前沿压一块黄色小牌，牌上只放一个大号广告图标
-    // （用户 2026-12-02：原来「▶ +1」图标和字都太小；只留图标、放大）。收在格子里，不出界
-    // 1.4.3 用户又嫌小：黄牌、图标各放大约三成，往上挪一点免得出格
-    const pill = plate(n, 'a/btn_yellow', s * 0.72, s * 0.46, 'pill');
-    at(pill, 0, g.cy - s * 0.27);
-    const ic = img(pill, 'a/icon_video', s * 0.52, s * 0.4, 'video');
-    at(ic, 0, 2);
+    // 锁着的巢就是「看广告 +1」的入口（docs/01 1.6）：巢压暗，巢心上方只放一个圆形播放按钮（0.44 个巢宽），
+    // 整个收在巢里、不往下压到下排的龙；轻轻呼吸招手
+    nest.getComponent(Sprite)!.color = new Color(150, 140, 175, 255);
+    const play = img(n, 'a/ad_play', s * 0.44, s * 0.44, 'play');
+    at(play, 0, -s * 0.05);
+    fx.breathe(play, 0.06, 1.4);
   }
 }
