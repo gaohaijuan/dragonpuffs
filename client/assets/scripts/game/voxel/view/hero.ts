@@ -8,7 +8,7 @@ import { at, box, img, onTap, opacity } from '../../../ui/kit';
 import { dragon } from './dragon';
 import { frameAsync, hasFrame } from '../../../ui/res';
 import { gridOf } from '../rules/rules';
-import { COLOR_CHARS, type VoxelLevel } from '../rules/types';
+import { COLOR_CHARS, SAMPLE_FROM, type VoxelLevel } from '../rules/types';
 import { GEM_BLOCKS, blockTiles, pieceRgb } from './field';
 import { DEFAULT_LOOK, VoxelModel, type ModelLook } from './model3d';
 import { unitFrame } from './unit';
@@ -41,7 +41,9 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
   });
   const cfg = App.config;
   // 雕像的材质和局内同一套：宝石块图集 + tuning.json 的 look（原来这里用默认质感，和局内不是一个样）
-  const ready = Promise.all([cfg.loadLevel(Meta.levelFile(levelId, cfg.levelCount)), frameAsync(GEM_BLOCKS).catch(() => null)]);
+  // 样板关（编号 900 起，首页固定摆的那只宝箱）不在主线里，文件号原样用
+  const file = levelId >= SAMPLE_FROM ? levelId : Meta.levelFile(levelId, cfg.levelCount);
+  const ready = Promise.all([cfg.loadLevel(file), frameAsync(GEM_BLOCKS).catch(() => null)]);
   void ready.then(([lv]) => {
     if (!root.isValid) return;
     const level = lv as VoxelLevel;
@@ -81,8 +83,11 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
  * 压住雕像底边一截。小龙是活的（dragon.ts）：呼吸、眨眼、扑翅、歪头、小跳，点它会开心地扑翅蹦一下
  */
 function homeDuo(root: Node, level: VoxelLevel, side: number, footY: number): void {
+  // 首页固定摆宝箱时，两只小龙也固定（tuning.json 的 homeDuo，照首页定稿：青、红）；否则是这一关最先出场的两种颜色
+  const fixed = App.config.tuning.homeDuo;
   const colors: number[] = [];
-  for (const u of level.queue) if (!colors.includes(u.color)) colors.push(u.color);
+  if (Array.isArray(fixed)) for (const c of fixed) colors.push(Number(c));
+  else for (const u of level.queue) if (!colors.includes(u.color)) colors.push(u.color);
   const duo = colors.slice(0, 2).filter((c) => hasFrame(unitFrame(c)));
   const s = side * 0.48;
   duo.forEach((c, i) => {

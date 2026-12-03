@@ -52,6 +52,9 @@
   "sweepMin": 0.8,
   "sweepMax": 2,
   "sweepChips": 160,
+  "_homeComment": "首页主视觉（docs/11 第 3 节）：homeStatue = 固定摆哪一关的雕像（关卡文件号；900 = 样板关宝箱，就是首页定稿浮岛上那只；0 = 摆下一关的）；homeDuo = 雕像脚下两只小龙的颜色编号（照定稿：青 7、红 0；不写 = 这一关最先出场的两种）",
+  "homeStatue": 900,
+  "homeDuo": [7, 0],
   "_lookComment": "方块外观（game/voxel/view/model3d.ts）：2026-12-03 用户要首页宝箱那种一颗颗发亮的糖果块——倒角加宽、暗面更暗、左上加一团柔光（gloss）、四边加暗缝（seam）、面和面的明暗差拉大（diffuse）。1.5.2 起面贴的是宝石块图集（docs/11「宝石块材质」），bevel / gloss / seam / grad 这些只在图集没读到、退回程序画时用；maxLight 保持 1（大于 1 时红通道顶到头、绿往上走，金色会偏柠檬）；shade = 背光面红绿蓝各按亮度的几次方变暗",
   "look": {
     "light": [0.35, 0.6, 0.72],

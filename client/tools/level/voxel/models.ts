@@ -5,6 +5,9 @@
 import { Canvas3, bandsY, box, cylX, cylY, cylZ, deepen, depthMap, ell, hiddenShare, inner, onionize, recolor, skin, stamp, stats, thicken, variegate } from './shapes';
 import { BASE51 } from './models51';
 import { puff, readPixels } from './pixel';
+import { SAMPLE_FROM } from '../../../assets/scripts/game/voxel/rules/types';
+
+export { SAMPLE_FROM };
 export { Canvas3 };
 
 export interface ModelSpec {
@@ -1005,9 +1008,6 @@ const HARD = new Set([8, 13, 16, 24, 28, 32, 36, 44, 48, 52, 56, 64, 68, 72, 76,
 // 2026-12-03 按部位配色后第 2、5、11、18、34 关（苹果、蘑菇屋、灯塔、火箭、风车，薄）随手玩还是 90–100%，也加厚
 const THICK = new Set([2, 5, 11, 12, 15, 18, 21, 24, 62, 25, 29, 31, 38, 43, 49, 119, ...Array.from({ length: 16 }, (_v, i) => 101 + i).filter((id) => ![112, 116].includes(id))]);
 const BOSS = new Set([20, 40, 60, 80, 100, 120]);
-/** 样板关从这个编号起（gen.json 的 samples）：不进主线、不进索引，雕像原样用（不加工配色） */
-export const SAMPLE_FROM = 900;
-
 export function hiddenMin(id: number): number {
   if (id < 8 || id >= SAMPLE_FROM) return 0;
   return BOSS.has(id) ? 0.55 : HARD.has(id) ? 0.5 : 0.35;

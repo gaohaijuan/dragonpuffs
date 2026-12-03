@@ -6,6 +6,8 @@ import type { LevelBase } from '../../../core/gameplay';
 export const MAX_COLORS = 12;
 /** 模型每边最多几格（再大手机上方块太小，机器人量难度也慢） */
 export const MAX_SIDE = 32;
+/** 样板关的编号从这里起（gen.json 的 samples）：有关卡文件，不进主线和索引 */
+export const SAMPLE_FROM = 900;
 /** 备选区最多几列 */
 export const MAX_COLS = 5;
 /** 射击位：开局默认几个（一排）、加位道具和复活最多加到几个（多的开在下排两端的正上方，docs/01 1.2） */
