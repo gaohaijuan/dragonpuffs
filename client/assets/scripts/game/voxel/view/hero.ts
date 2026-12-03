@@ -6,7 +6,7 @@ import { App } from '../../../services/app';
 import * as fx from '../../../ui/fx';
 import { at, box, img, onTap, opacity } from '../../../ui/kit';
 import { dragon } from './dragon';
-import { frameAsync, hasFrame } from '../../../ui/res';
+import { frameAsync, hasFrame, peek } from '../../../ui/res';
 import { gridOf } from '../rules/rules';
 import { COLOR_CHARS, SAMPLE_FROM, type VoxelLevel } from '../rules/types';
 import { GEM_BLOCKS, blockTiles, pieceRgb } from './field';
@@ -41,7 +41,7 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
   });
   const cfg = App.config;
   // 雕像的材质和局内同一套：宝石块图集 + tuning.json 的 look（原来这里用默认质感，和局内不是一个样）
-  // 样板关（编号 900 起，首页固定摆的那只宝箱）不在主线里，文件号原样用
+  // 样板关（编号 900 起）不在主线里，文件号原样用
   const file = levelId >= SAMPLE_FROM ? levelId : Meta.levelFile(levelId, cfg.levelCount);
   const ready = Promise.all([cfg.loadLevel(file), frameAsync(GEM_BLOCKS).catch(() => null)]);
   void ready.then(([lv]) => {
@@ -79,15 +79,33 @@ export function statueHero(parent: Node, w: number, h: number, levelId: number, 
 }
 
 /**
+ * 首页主视觉用一张画好的场景图（用户 2026-12-03：「我要的是那一张效果图，不是关卡图」；首页定稿 A：浮岛 + 宝箱 + 两只小龙）：
+ * 图按原比例放进主视觉区，背后一圈很淡的光芒慢慢转、一团柔光，整张图轻轻上下浮
+ */
+export function sceneHero(parent: Node, w: number, h: number, art: string): Node {
+  const root = box('scene', parent, w, h);
+  const side = Math.min(w, h);
+  const rays = img(root, 'kit/fx_rays', side * 1.9, side * 1.9, 'rays');
+  opacity(rays).opacity = 140;
+  tween(rays).repeatForever(tween(rays).by(40, { angle: 360 })).start();
+  const halo = img(root, 'kit/fx_glow', side * 1.5, side * 1.5, 'halo');
+  opacity(halo).opacity = 120;
+  const size = peek(art)?.originalSize;
+  const ratio = size && size.height > 0 ? size.width / size.height : 1;
+  const pw = Math.min(w, h * ratio);
+  const pic = img(root, art, pw, pw / ratio, 'pic');
+  fx.popIn(pic, 0.05, 0.45);
+  fx.delay(pic, 0.6, () => fx.bob(pic, 8, 3.4, 0));
+  return root;
+}
+
+/**
  * 首页（定稿 ui_page_home_launch.png；2026-12-03 用户嫌单薄后放大）：下一关最先出场的两种颜色的小龙坐在雕像脚下，
  * 压住雕像底边一截。小龙是活的（dragon.ts）：呼吸、眨眼、扑翅、歪头、小跳，点它会开心地扑翅蹦一下
  */
 function homeDuo(root: Node, level: VoxelLevel, side: number, footY: number): void {
-  // 首页固定摆宝箱时，两只小龙也固定（tuning.json 的 homeDuo，照首页定稿：青、红）；否则是这一关最先出场的两种颜色
-  const fixed = App.config.tuning.homeDuo;
   const colors: number[] = [];
-  if (Array.isArray(fixed)) for (const c of fixed) colors.push(Number(c));
-  else for (const u of level.queue) if (!colors.includes(u.color)) colors.push(u.color);
+  for (const u of level.queue) if (!colors.includes(u.color)) colors.push(u.color);
   const duo = colors.slice(0, 2).filter((c) => hasFrame(unitFrame(c)));
   const s = side * 0.48;
   duo.forEach((c, i) => {

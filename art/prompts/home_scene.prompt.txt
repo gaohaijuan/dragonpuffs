@@ -1,0 +1,10 @@
+LAYOUT: One square image, 1024x1024. A single isolated illustration group, centred, on a perfectly flat solid magenta #FF00FF background. The whole group (island, chest, dragons, cloud base) fills about 88% of the image width and must sit completely inside the frame with at least 5% clean magenta margin on every side; nothing touches or is cut by the image border.
+
+SCENE: The FIRST attached image is our own finished picture: redraw exactly this picture — same floating grass island on its lavender cloud base, same treasure chest built of small glossy gem cubes (purple body, two golden straps, golden belt and lock, three red faceted gems, cyan corner cubes), same two baby dragons (cyan-teal on the left, red on the right), same loose gems on the grass, same composition, proportions, colours and camera angle.
+CHANGE ONLY THE DRAGONS' LEGS AND FEET: in the first image each hind leg is just a round ball with a round sole, which looks wrong. Give both dragons proper little legs and feet like the dragons in the SECOND attached image (our own app icon): a short chubby thigh at each side of the belly that clearly continues into a small flat paw resting on the grass, each paw with three small rounded cream-coloured claws at the front. No spherical ball feet, no big round sole pads facing the viewer, no ball-shaped legs. The small front arms stay at the chest. Everything else about the dragons (heads, eyes, horns, wings, bellies, happy open mouths) stays exactly as in the first image.
+
+STYLE: Identical to the attached images: glossy soft-candy 3D casual mobile game art, bright saturated colours, one light source from the upper left, soft inner shading, clean crisp edges, no outlines.
+
+DO NOT: no text, no letters, no numbers, no logo, no buttons, no bubbles, no icons, no interface, no frame, no sky, no clouds other than the island's own cloud base, no light rays, no sparkles or glow outside the group, no cast shadow on the background, no magenta or hot-pink tones inside the group. Original design only.
+
+Use your image generation tool to draw ONE image in one go, do not composite from parts. Reply with only the saved file path.

@@ -9,14 +9,15 @@ import { rules, saveCodec } from './rules/index';
 import { MAX_BAYS, type VoxelLevel } from './rules/types';
 import { VoxelField, unitImg } from './view/field';
 import { backdrop } from './view/stage';
-import { statueHero } from './view/hero';
+import { sceneHero, statueHero } from './view/hero';
+import { hasFrame } from '../../ui/res';
 import { App } from '../../services/app';
 
 /** 首页主视觉（docs/11 第 5 节）：下一关的雕像在中间慢慢转；没给关卡号时退回几个单位排两排 */
 function homeHero(parent: Node, w: number, h: number, level?: number): Node {
-  // 首页固定摆一只雕像（tuning.json 的 homeStatue = 关卡文件号，样板关 900 = 首页浮岛上那只宝箱）；0 = 摆下一关的雕像
-  const fixed = Number(App.config.tuning.homeStatue ?? 0);
-  if (fixed > 0) return statueHero(parent, w, h, fixed, 1, 'duo');
+  // 首页主视觉用一张画好的场景图（tuning.json 的 homeArt，首页定稿 A 的浮岛 + 宝箱 + 两只小龙）；没写或图没进包就摆下一关的雕像
+  const art = typeof App.config.tuning.homeArt === 'string' ? App.config.tuning.homeArt : '';
+  if (art && hasFrame(art)) return sceneHero(parent, w, h, art);
   if (level !== undefined) return statueHero(parent, w, h, level, 1, 'duo');
   const root = box('hero', parent, w, h);
   const s = Math.min(w / 3.6, h / 2.6);
