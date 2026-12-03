@@ -63,6 +63,49 @@ export interface TileAtlas {
   pad: number;
 }
 
+/** 用图集画面时的选项：gems 按颜色编号（1 = 这种颜色画成镶嵌宝石）；spans 是 gemSpans 算好的「大宝石」分格 */
+export interface TileOpts {
+  atlas: TileAtlas;
+  gems?: Uint8Array | null;
+  spans?: Map<number, Float32Array> | null;
+}
+
+/**
+ * 大宝石：同一个面上连成一片的宝石色方块合起来画一颗宝石（每块画宝石贴图的一部分），打掉几块，剩下的还是原来那一部分。
+ * 按开局的格子算一次：键 = 格子下标 × 6 + 朝向，值 = 这一格占贴图的 [u0, v0, u1, v1]（0–1）。
+ * 一片不是正方形时按长边算、短边取中间那一段（不拉伸）。单独一格的不进表（整张贴图）
+ */
+export function gemSpans(g: Grid, gems: Uint8Array): Map<number, Float32Array> {
+  const out = new Map<number, Float32Array>();
+  const { sx, sy, sz, cells } = g;
+  const colorAt = (x: number, y: number, z: number): number => (x < 0 || y < 0 || z < 0 || x >= sx || y >= sy || z >= sz ? -1 : cells[(y * sz + z) * sx + x]);
+  for (let y = 0; y < sy; y++)
+    for (let z = 0; z < sz; z++)
+      for (let x = 0; x < sx; x++) {
+        const i = (y * sz + z) * sx + x;
+        const c = cells[i];
+        if (c < 0 || !gems[c]) continue;
+        for (let d = 0; d < DIRS.length; d++) {
+          const [tu, tv] = TANGENTS[d];
+          const run = (t: readonly [number, number, number], sign: number): number => {
+            let n = 0;
+            while (colorAt(x + t[0] * sign * (n + 1), y + t[1] * sign * (n + 1), z + t[2] * sign * (n + 1)) === c) n++;
+            return n;
+          };
+          const left = run(tu, -1);
+          const nu = left + 1 + run(tu, 1);
+          const above = run(tv, 1);
+          const nv = above + 1 + run(tv, -1);
+          if (nu === 1 && nv === 1) continue;
+          const n = Math.max(nu, nv);
+          const ou = (n - nu) / 2;
+          const ov = (n - nv) / 2;
+          out.set(i * 6 + d, new Float32Array([(ou + left) / n, (ov + above) / n, (ou + left + 1) / n, (ov + above + 1) / n]));
+        }
+      }
+  return out;
+}
+
 export function solidAt(g: Grid, x: number, y: number, z: number): boolean {
   if (x < 0 || y < 0 || z < 0 || x >= g.sx || y >= g.sy || z >= g.sz) return false;
   return g.cells[(y * g.sz + z) * g.sx + x] >= 0;
@@ -81,10 +124,12 @@ export function maxQuadsOf(g: Grid): number {
  * @param ao 遮蔽四档的亮度（最暗 → 不遮），如 [0.62, 0.78, 0.9, 1]
  * @param skip 不画的格子，可以不给
  * @param warm 遮蔽的暗处偏暖多少（0 = 纯灰）
- * @param tiles 给了就用图集：颜色由贴图出（顶点色只留遮蔽），UV 指到这种颜色的那一格；朝上的面用顶面那一组
- * @param gems 按颜色编号：1 = 这种颜色画成镶嵌宝石
+ * @param opts 给了就用图集：颜色由贴图出（顶点色只留遮蔽），UV 指到这种颜色的那一格；朝上的面用顶面那一组
  */
-export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: readonly number[], out: FaceMesh, skip?: Uint8Array | null, warm = 0, tiles?: TileAtlas | null, gems?: Uint8Array | null): FaceMesh {
+export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: readonly number[], out: FaceMesh, skip?: Uint8Array | null, warm = 0, opts?: TileOpts | null): FaceMesh {
+  const tiles = opts ? opts.atlas : null;
+  const gems = opts ? opts.gems : null;
+  const spans = opts ? opts.spans : null;
   const [nx, ny, nz] = DIRS[dir];
   const [tu, tv] = TANGENTS[dir];
   const { sx, sy, sz, cells } = g;
@@ -121,6 +166,13 @@ export function buildFaces(g: Grid, dir: number, rgb: readonly number[], ao: rea
           v0 = (group * 2 + Math.floor(c / tiles.cols) + tiles.pad) / tiles.rows;
           du = (1 - 2 * tiles.pad) / tiles.cols;
           dv = (1 - 2 * tiles.pad) / tiles.rows;
+          const span = spans ? spans.get(i * 6 + dir) : undefined;
+          if (span) {
+            u0 += span[0] * du;
+            v0 += span[1] * dv;
+            du *= span[2] - span[0];
+            dv *= span[3] - span[1];
+          }
         }
         const cr0 = tiles ? 1 : rgb[c * 3];
         const cg0 = tiles ? 1 : rgb[c * 3 + 1];

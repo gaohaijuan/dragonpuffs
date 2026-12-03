@@ -910,7 +910,7 @@ describe('体素玩法：关卡格式和自动配队（level.ts）', () => {
     assert.deepEqual(ammoBy(c.level?.queue ?? []).slice(0, 3), [4, 2, 3]);
     assert.equal(fromPixels(px, { id: 6 }).level?.size[2], 3, '不写 depth 厚 3 层');
     // 太大、厚度不对、core 不是颜色字符：报错，不硬算
-    assert.ok(fromPixels({ w: 25, h: 2, cells: [], palette: [] }, { id: 5 }).issues[0].msg.includes('超出范围'));
+    assert.ok(fromPixels({ w: 33, h: 2, cells: [], palette: [] }, { id: 5 }).issues[0].msg.includes('超出范围'));
     assert.ok(fromPixels(px, { id: 5, depth: 0 }).issues[0].msg.includes('depth'));
     assert.ok(fromPixels(px, { id: 5, core: 'x' }).issues[0].msg.includes('core'));
   });

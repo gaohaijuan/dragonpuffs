@@ -5,7 +5,7 @@
 import { Director, Material, MeshRenderer, Node, director, Texture2D, UIMeshRenderer, UITransform, Vec3, Vec4, Layers, gfx, utils } from 'cc';
 import type { Mesh, primitives } from 'cc';
 import type { Grid } from '../rules/types';
-import { DIRS, buildFaces, emptyFaceMesh, faceLight, maxQuadsOf, projectPoint, type FaceMesh, type TileAtlas } from './mesher';
+import { DIRS, buildFaces, emptyFaceMesh, faceLight, gemSpans, maxQuadsOf, projectPoint, type FaceMesh, type TileAtlas, type TileOpts } from './mesher';
 
 export interface ModelLook {
   /** 光从哪来（屏幕坐标：x 右、y 上、z 朝相机），环境光、漫反射 */
@@ -29,6 +29,8 @@ export interface ModelLook {
   grad?: number;
   /** 受光面最亮能到原色的几倍（> 1 时顶面会泛亮，像首页宝箱；默认 1） */
   maxLight?: number;
+  /** 背光面怎么暗：红、绿、蓝各按亮度的几次方暗下去（绿暗得最多 = 暗处往紫红偏：黄变橙金、紫更浓、青变蓝，不发灰；不写就按 warm） */
+  shade?: [number, number, number];
 }
 
 export const DEFAULT_LOOK: ModelLook = {
@@ -125,6 +127,7 @@ export class VoxelModel {
   /** 贴图是不是自己建的（图集是公用的，不归自己销毁） */
   private readonly ownTex: boolean;
   private readonly rgb: number[];
+  private readonly tileOpts: TileOpts | null;
   /** 显示用的格子（自己的一份） */
   private readonly grid: Grid;
   private yawDeg = 0;
@@ -137,7 +140,7 @@ export class VoxelModel {
    * @param cell 一格在界面上多大（设计单位）
    * @param tiles 宝石块图集（没读到就不给，退回程序画的面贴图）
    */
-  constructor(parent: Node, src: Grid, colors: readonly number[], private cell: number, private readonly look: ModelLook = DEFAULT_LOOK, private readonly tiles: ModelTiles | null = null) {
+  constructor(parent: Node, src: Grid, colors: readonly number[], private cell: number, private readonly look: ModelLook = DEFAULT_LOOK, tiles: ModelTiles | null = null) {
     this.rgb = [];
     for (const c of colors) this.rgb.push(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
     this.grid = { sx: src.sx, sy: src.sy, sz: src.sz, cells: src.cells.slice() };
@@ -147,6 +150,7 @@ export class VoxelModel {
     this.tilt.setScale(cell, cell, cell);
     this.ownTex = !tiles;
     this.tex = tiles ? tiles.tex : faceTexture(look);
+    this.tileOpts = tiles ? { atlas: GEM_ATLAS, gems: tiles.gems, spans: tiles.gems && tiles.gems.some((v) => v > 0) ? gemSpans(this.grid, tiles.gems) : null } : null;
     const scale = tiles ? 1 : 1 / toLinear(look.faceBase);
     const maxQuads = maxQuadsOf(src);
     for (let d = 0; d < DIRS.length; d++) {
@@ -221,7 +225,8 @@ export class VoxelModel {
       f.light = v;
       // 暗面往暖色偏一点（红少暗、蓝多暗）：黄不发绿、白不发灰
       const w = this.look.warm;
-      f.mat.setProperty('mainColor', new Vec4(toLinear(Math.pow(v, 1 - w)), toLinear(v), toLinear(Math.pow(v, 1 + w)), 1));
+      const e = v >= 1 ? [1, 1, 1] : this.look.shade ?? [1 - w, 1, 1 + w];
+      f.mat.setProperty('mainColor', new Vec4(toLinear(Math.pow(v, e[0])), toLinear(Math.pow(v, e[1])), toLinear(Math.pow(v, e[2])), 1));
     }
   }
 
@@ -254,7 +259,7 @@ export class VoxelModel {
     this.dirty = false;
     for (let d = 0; d < this.faces.length; d++) {
       const f = this.faces[d];
-      buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, null, this.look.warm, this.tiles ? GEM_ATLAS : null, this.tiles?.gems);
+      buildFaces(this.grid, d, this.rgb, this.look.ao, f.data, null, this.look.warm, this.tileOpts);
       const used = f.data.vertexCount;
       if (used === 0) {
         this.show(f, false);
