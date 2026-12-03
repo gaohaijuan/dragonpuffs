@@ -67,6 +67,36 @@ function apple(): ModelSpec {
   return spec('苹果 Apple', m);
 }
 
+/**
+ * 第 1 关「宝箱」：照首页 A 版浮岛上那只宝箱做成真正的立体箱子（用户 2026-12-03：关卡从平面图吹出来的太扁、看不出是什么，
+ * 要首页宝箱那种质感、上面的装饰也要有）。紫箱身、金箍带（左右两道竖箍绕过顶面到背面、箱盖接缝一圈横箍）、
+ * 八个角包青色角片、箍带上镶红宝石、正面金锁扣凸出一格中间一颗红宝石、箱盖前后两条棱削掉成弧顶；
+ * 外壳里面一层金币（橙，藏色，「打穿外壳露出芯」），再往里是空的（块数压在 900 左右，一两分钟打完）。
+ */
+function chestBox(): ModelSpec {
+  const X = 13, Y = 10, Z = 9;
+  const m = new Canvas3(X, Y, Z + 1);
+  box(m, 0, 0, 0, X - 1, Y - 1, Z - 1, '4');
+  box(m, 0, Y - 1, 0, X - 1, Y - 1, 0, '.');
+  box(m, 0, Y - 1, Z - 1, X - 1, Y - 1, Z - 1, '.');
+  const edge = (v: number, n: number) => v <= 1 || v >= n - 2;
+  skin(m, (x, y, z) => {
+    if (edge(x, X) && edge(y, Y) && edge(z, Z)) return '7';
+    if (x === 3 || x === X - 4 || y === 6) {
+      // 箍带上的红宝石：正面、背面、顶面各镶两颗
+      const gem = (x === 3 || x === X - 4) && (y === 3 || (y >= Y - 2 && (z === 3 || z === Z - 4)));
+      return gem ? '0' : '2';
+    }
+    return null;
+  });
+  m.core('5');
+  box(m, 2, 2, 2, X - 3, Y - 3, Z - 3, '.');
+  // 正面锁扣：箱盖接缝正中凸出一格，中间一颗红宝石
+  box(m, 5, 4, Z, 7, 7, Z, '2');
+  m.set(6, 5, Z, '0');
+  return spec('宝箱 Treasure Chest', m);
+}
+
 /** 3「小黄鸭」：黄身子、橙嘴、黑眼睛 */
 function duckling(): ModelSpec {
   const m = new Canvas3(9, 10, 10);
@@ -785,7 +815,7 @@ function theme(name: string, n: number, label: string): () => ModelSpec {
 const BASE: Record<number, () => ModelSpec> = {
   // 2026-12-03 前 3 关重排（docs/01 2.4、4.2b）：第 1 关宝箱（里面藏金色 = 打穿外壳露出芯），第 2 关蘑菇屋（转过去看背面），
   // 苹果挪到第 5 关；原第 1 关的星星金币先不用
-  1: theme('chest_closed', 10, '宝箱 Treasure Chest'),
+  1: chestBox,
   2: toadstool,
   3: theme('ruby', 12, '红宝石 Ruby'),
   4: theme('diamond', 12, '钻石 Diamond'),
@@ -949,7 +979,7 @@ export function hiddenMin(id: number): number {
  * 参考游戏第 1 关 3 色（外面两色、芯一色），第 3–10 关 5–8 色，第 1–28 关中位数 7 色，每关 1–4 种藏色。
  * 这些关不再走下面的 deepen / onionize（一层包一层）
  */
-const PARTS: Record<number, [number, number]> = { 1: [3, 1], 2: [4, 1], 3: [5, 1], 4: [5, 2], 5: [6, 2], 6: [6, 2], 7: [6, 2], 8: [7, 3], 9: [7, 2], 10: [6, 2] };
+const PARTS: Record<number, [number, number]> = { 2: [4, 1], 3: [5, 1], 4: [5, 2], 5: [6, 2], 6: [6, 2], 7: [6, 2], 8: [7, 3], 9: [7, 2], 10: [6, 2] };
 // 第 05 批大物件放的难关、超难关也按部位配色（不走一层包一层）
 for (const id of [44, 48, 52, 56, 64, 68, 72, 76, 80, 84, 88, 92, 112, 116]) PARTS[id] = BOSS.has(id) ? [10, 4] : [9, 3];
 for (let id = 11; id <= 40; id++) {
