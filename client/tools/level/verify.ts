@@ -46,12 +46,30 @@ export function verify(from?: number, to?: number): string[] {
   return bad;
 }
 
+/** 命令行的关号范围：都不给 = 全部；给了就必须是整数、1 ≤ 起 ≤ 止 ≤ 总关数（#6：原来写错了也报「全部可解」） */
+export function verifyRange(args: string[], total: number): { from: number; to: number } | string {
+  if (args.length === 0) return { from: 1, to: total };
+  const n = args.slice(0, 2).map((x) => (/^\d+$/.test(x) ? Number(x) : NaN));
+  const from = n[0];
+  const to = n.length > 1 ? n[1] : from;
+  if (!Number.isInteger(from) || !Number.isInteger(to)) return `关号要是正整数：${args.join(' ')}`;
+  if (from < 1 || to > total || from > to) return `范围不对：${from}–${to}（共 ${total} 关，要 1 ≤ 起 ≤ 止 ≤ ${total}）`;
+  return { from, to };
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { pos } = parseArgs(process.argv.slice(2));
-  const bad = verify(pos[0] ? Number(pos[0]) : undefined, pos[1] ? Number(pos[1]) : undefined);
+  const total = readIndex().total;
+  const range = verifyRange(pos, total);
+  if (typeof range === 'string') {
+    console.error(`✗ ${range}`);
+    process.exit(1);
+  }
+  const bad = verify(range.from, range.to);
   if (bad.length) {
     for (const b of bad) console.error(`✗ ${b}`);
     process.exit(1);
   }
-  console.log(`✓ ${readIndex().total} 关全部可解（按参考解重放）`);
+  const n = range.to - range.from + 1;
+  console.log(n === total ? `✓ ${total} 关全部可解（按参考解重放）` : `✓ 第 ${range.from}–${range.to} 关（${n} 关，共 ${total} 关）可解（按参考解重放）`);
 }
