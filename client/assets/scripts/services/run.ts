@@ -25,6 +25,10 @@ export interface RunSave {
   clock?: number;
   /** 复活过几次 */
   revives?: number;
+  /** 存的是已经赢了、还没结算的局面（#4）：启动后不问「接着打？」，直接进场结算 */
+  won?: boolean;
+  /** 其中看广告复活的几次（每局有上限，续局要接着算，#5；旧现场没有按 0） */
+  adRevived?: number;
 }
 
 export function readRun(): RunSave | null {

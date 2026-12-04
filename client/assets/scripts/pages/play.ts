@@ -299,6 +299,7 @@ export class PlayPage extends Page implements GameHost {
       this.used = { ...run.used };
       this.freebies = run.freebies;
       this.revives = run.revives ?? 0;
+      this.adRevived = run.adRevived ?? 0;
       this.combo = Combo.load(run.combo);
       this.clock = typeof run.clock === 'number' && run.clock > 0 ? run.clock : 0;
       this.moved = run.fresh !== true;
@@ -1107,12 +1108,16 @@ export class PlayPage extends Page implements GameHost {
 
   // ---------------------------------------------------------------- 续局现场
 
-  /** 写续局现场（主线、走过步或用过道具；每日挑战不续）；卡住的（还能用道具救）也存 */
+  /**
+   * 写续局现场（主线、走过步或用过道具；每日挑战不续）；卡住的（还能用道具救）也存。
+   * 刚赢的那一步也存（#4）：赢了到结算之间还要播收块动画 + 0.6 秒，这期间被杀，下次续上就是已经赢了的局面，
+   * 一进场就结算一次（存档里 playing 结算时清零，续局只认 playing 对得上的现场，不会结算两次）
+   */
   saveRun(): void {
     const v = this.view;
     if (!v || this.arg.daily || this.ended) return;
     const st = v.status();
-    if (st === 'won' || (st === 'lost' && v.result().reason !== 'stuck')) return;
+    if (st === 'lost' && v.result().reason !== 'stuck') return;
     if (!this.moved && this.usedAll === 0) return;
     writeRun({
       v: 2,
@@ -1126,6 +1131,8 @@ export class PlayPage extends Page implements GameHost {
       fresh: !this.moved,
       clock: this.clock,
       revives: this.revives,
+      adRevived: this.adRevived,
+      won: st === 'won' || undefined,
     });
   }
 

@@ -23,7 +23,7 @@ import { App } from '../services/app';
 import * as Store from '../services/store';
 import { playMusic, sfx } from '../services/audio';
 import { adNow, now, today } from '../services/clock';
-import { clearRun, clearRunLater, pendingRun } from '../services/run';
+import { clearRunLater, pendingRun } from '../services/run';
 import { gameplay } from '../ui/gameHost';
 import { tr } from '../ui/i18n';
 import { COLOR, at, box, button, fit, hex, img, keyButton, plate, progressBar, rounded, text } from '../ui/kit';
@@ -84,6 +84,12 @@ export function startLevel(level: number): void {
 export function offerResume(): boolean {
   const run = pendingRun();
   if (!run || popupCount() > 0) return false;
+  // 已经赢了、没来得及结算就被关掉（#4）：不问，直接进场结算（问了玩家点「放弃」反倒扣命）
+  if (run.won) {
+    pendingCards.length = 0;
+    ui.go('game', { level: run.level, resume: true });
+    return true;
+  }
   const s = App.save.data;
   const eco = App.config.eco;
   // fresh（只用了道具、没走步）的现场不算开局，放弃不扣命
@@ -92,8 +98,9 @@ export function offerResume(): boolean {
     pendingCards.length = 0;
     ui.go('game', { level: run.level, resume: true });
   }, () => {
+    // 放弃：主档写成功了才清现场（#8）；写失败时现场留着，下次启动按存档核对
     Meta.settleAbandoned(s, eco, now());
-    clearRun();
+    clearRunLater();
     App.save.write();
     ui.refresh();
   });
@@ -438,7 +445,8 @@ function buySkill(g: PlayPage, id: string): void {
 // ---------------------------------------------------------------- 暂停、离开
 
 export function pause(g: PlayPage): void {
-  if (g.ended) return;
+  // 已经赢了、庆祝和结算还没出（收块动画 + 0.6 秒）：不弹暂停，免得点「回主页」被当成中途离开扣命（#4）
+  if (g.ended || g.ending || g.view?.status() === 'won') return;
   g.paused = true;
   settingsPopup('pause', {
     onClose: () => {
