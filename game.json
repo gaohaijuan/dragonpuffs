@@ -36,7 +36,7 @@
       "en"
     ]
   },
-  "version": "1.5.4",
+  "version": "1.5.5",
   "build": 5,
   "ios": {
     "bundleId": "com.tengdagames.dragonloot",
