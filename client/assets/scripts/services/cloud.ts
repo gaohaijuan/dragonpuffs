@@ -95,7 +95,11 @@ export class CloudSync {
   private async pull(): Promise<void> {
     if (this.uploading) await this.uploading;
     const text = await this.platform.cloudLoad();
-    if (text === null) return; // 读不到：不知道云端有什么，先不传
+    // 读不到：不知道云端有什么，先不传——上次比成功留下的「可以传」也作废，等下次读成功（#9：原来切后台照样传，可能盖掉别的设备新传的）
+    if (text === null) {
+      this.pulled = false;
+      return;
+    }
     const cloud = Cloud.unpack(text);
     const choice = Cloud.choose(this.save.data, cloud, this.syncedAt >= 0);
     this.pulledAt = now();
