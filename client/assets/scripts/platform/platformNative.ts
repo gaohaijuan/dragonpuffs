@@ -60,8 +60,13 @@ const EV = {
   iapLate: 'game.iapLate',
 } as const;
 
-/** 等原生回复最多几秒：看一条激励视频连加载带播放不会超过这么久，超时按没看完算 */
-const AD_TIMEOUT = 120;
+/**
+ * 激励视频等原生回复最多几秒（1.5.7，#7）：原来 120 秒，玩家看得久（广告结尾页停留、中途切出去再回来）时
+ * 先按「没拉到」结束，随后到的「看完了」被丢掉、奖励没发。原生每条路径都会回复：没加载好马上回 unavailable，
+ * 播出来以后关掉回 done / skipped，播不出来回 unavailable（GameAds.java、GameBridge.mm），
+ * 这个上限只防原生出 bug 一直不回，所以放到 15 分钟，正常看广告碰不到
+ */
+const AD_TIMEOUT = 900;
 /**
  * 插屏等多久：原生没加载好时马上回「没播」；播出来以后丢了关闭回调，转场最多等这么久就照常往下走
  * （原来和激励视频一样等 120 秒，结算后卡两分钟）。插屏真的还在播也没关系：它盖在游戏上面，关掉时游戏已经到下一页
@@ -171,7 +176,8 @@ export class PlatformNative extends PlatformBase {
       bridge.addNativeEventListener(ev, (arg: string) => {
         const done = this.waiting.get(ev);
         this.waiting.delete(ev);
-        done?.(arg);
+        if (done) done(arg);
+        else console.warn(`[native] ${ev} 的回复来晚了（已经超时结束），丢掉：${arg}`);
       });
     }
     // 脚本错误按 Crashlytics 非致命问题上报（工作室基线第 35 条）：Cocos 原生在脚本异常时调 __errorHandler(文件, 行, 信息, 调用栈)
