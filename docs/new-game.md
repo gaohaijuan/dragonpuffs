@@ -79,7 +79,7 @@ cd client && npm ci && cd ..
 
 ## 不要做的事
 
-- 不改外壳的版式和组件（`docs/09`）；要改先问用户。
+- 外壳的版式和组件（`docs/09`）没有理由不改；要改就改，改完同步文档。
 - 不在玩法块里另写粒子、震屏、弹窗动效（用 `ui/fx.ts`、`ui/motion.ts`、主题表的 `motion`）。
 - 不把数值、文案、颜色写进代码；不在 `core/` 里用 `cc`、时间、`Math.random`、存储。
 - 不为平台开分支；平台差异只放 `platform/`、`client/native/`、`game.json`。
