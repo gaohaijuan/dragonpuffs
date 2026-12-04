@@ -1,9 +1,9 @@
 ﻿# 开发用网页构建（Windows，win-orca）：拉 252 上的提交 → Cocos 构建调试版 web-mobile → 还原 Cocos 改写的文件。
 # 和 build-web-play.ps1 的区别：不碰桌面试玩目录和快捷方式，只为 Orca 浏览器点测（docs/10 第 4.1 节）。
-# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File tools\windows\build-web-dev.ps1 [-Ref origin/dev] [-Clean]
+# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File tools\windows\build-web-dev.ps1 [-Ref origin/master] [-Clean]
 # 结果：最后一行 BUILD_RESULT=OK|FAIL；日志在 <仓库>\client\temp-build-logs\。
 param(
-    [string]$Ref = 'origin/dev',
+    [string]$Ref = 'origin/master',
     [string]$Engine = 'C:\ProgramData\cocos\editors\Creator\3.8.8\CocosCreator.exe',
     # 清掉 library / temp 重新导入（换了大量资源、构建结果不对时用；平时增量构建快得多）
     [switch]$Clean

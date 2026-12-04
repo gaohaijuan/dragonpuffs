@@ -1,9 +1,9 @@
 name: CI
 
-# 只在向 main 提 PR 时跑。规则见 docs/05-开发规范.md 第 4 节，不要往这里加 job。
+# 只在向主干 master 提 PR 时跑。规则见 docs/05-开发规范.md 第 4 节，不要往这里加 job。
 on:
   pull_request:
-    branches: [main]
+    branches: [master]
 
 concurrency:
   group: ci-${{ github.ref }}
